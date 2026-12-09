@@ -1,0 +1,41 @@
+import Foundation
+import SwiftData
+
+/// Applies -uiTesting launch arguments to the in-memory store. DEBUG builds only parse them.
+@MainActor
+enum TestSeeder {
+    static func seed(_ context: ModelContext, profile: UserProfile, launch: LaunchConfig) {
+        profile.onboardingCompleted = !launch.showOnboarding
+        if let kind = launch.profile { profile.profileKind = kind }
+        if let duration = launch.duration { profile.preferredVariant = duration }
+        if let breathing = launch.breathing { profile.breathingComfort = breathing }
+        if let region = launch.region { profile.regionOverride = region }
+
+        if launch.seed.contains("ifThenPlan") {
+            context.insert(ToolkitItem(kind: ToolkitItem.planKind, title: "Argument plan",
+                                       ifCue: "I'm in an argument", thenAction: "say \"I need a break\" and leave for 20 minutes",
+                                       emotionTag: .anger, isPinned: true, sortIndex: 0))
+        }
+        if launch.seed.contains("trustedContact") {
+            context.insert(TrustedContact(name: "Sam", phone: "07700 900123", canText: true, sortIndex: 0))
+        }
+        if launch.seed.contains("worseBreathing") {
+            let now = Date()
+            context.insert(ExerciseFeedback(exerciseID: .breathSlowExhale, rating: .worse,
+                                            ratedAt: now.addingTimeInterval(-3 * 86_400),
+                                            intensityBefore: 8, intensityAfter: 9))
+            context.insert(ExerciseFeedback(exerciseID: .breathSlowExhale, rating: .worse,
+                                            ratedAt: now.addingTimeInterval(-86_400),
+                                            intensityBefore: 7, intensityAfter: 8))
+        }
+        if launch.seed.contains("journal") {
+            let trigger = TriggerItem(name: "Work email")
+            context.insert(trigger)
+            let entry = JournalEntry(intensity: 6)
+            entry.triggerNames = ["Work email"]
+            entry.note = "Seeded entry"
+            context.insert(entry)
+        }
+        try? context.save()
+    }
+}

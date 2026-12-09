@@ -1,0 +1,173 @@
+name: iOS
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  XCODE_VERSION: "26.6"            # default on the macos-26 image (checked 2026-12-09)
+  PROJECT: Steady.xcodeproj
+  SCHEME: Steady
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+  HOMEBREW_NO_ANALYTICS: "1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+
+jobs:
+  test:
+    name: Unit + UI tests
+    runs-on: macos-26              # pinned; macos-latest will move to macOS 27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: |
+          if [ -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
+            sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          else
+            NEWEST="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
+            if [ -n "$NEWEST" ]; then
+              echo "::warning::Xcode ${XCODE_VERSION} not installed; using newest installed: $NEWEST"
+              sudo xcode-select -s "$NEWEST/Contents/Developer"
+            else
+              echo "::warning::No Xcode_*.app found; using the image default"
+            fi
+          fi
+          xcodebuild -version
+          echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate --spec project.yml 2>&1 | tee xcodegen.log
+          if grep -qi "warning" xcodegen.log; then
+            echo "::warning::XcodeGen printed warnings, see the log above"
+          fi
+
+      - name: Offline guard
+        run: bash Scripts/check-no-network.sh
+
+      - name: Pick simulator
+        run: bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+
+      - name: Boot simulator
+        run: |
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild build-for-testing \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            | $FMT
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild test-without-building \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:SteadyTests \
+            -resultBundlePath build/results/UnitTests.xcresult \
+            | $FMT
+
+      - name: UI tests
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild test-without-building \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:SteadyUITests \
+            -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath build/results/UITests.xcresult \
+            | $FMT
+
+      - name: Test summary
+        if: always()
+        run: |
+          for r in build/results/*.xcresult; do
+            [ -d "$r" ] || continue
+            echo "== $r"
+            xcrun xcresulttool get test-results summary --path "$r" 2>/dev/null || true
+          done
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcresults-${{ github.run_number }}
+          path: build/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  simulator-app:
+    name: Simulator .app (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: |
+          if [ -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
+            sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          else
+            NEWEST="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
+            if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen and generate
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Build (Debug, iphonesimulator, unsigned)
+        run: |
+          set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild build \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | $FMT
+
+      - name: Zip .app
+        run: |
+          APP="build/DerivedData/Build/Products/Debug-iphonesimulator/Steady.app"
+          test -d "$APP"
+          test -f "$APP/PrivacyInfo.xcprivacy" || echo "::warning::PrivacyInfo.xcprivacy missing from the bundle"
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/Steady-simulator-${GITHUB_SHA:0:7}.app.zip"
+
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v7
+        with:
+          name: Steady-simulator-app
+          path: dist/*.zip
+          retention-days: 30

@@ -1,0 +1,263 @@
+import Foundation
+import Observation
+import SwiftData
+import UIKit
+
+/// Value snapshot of an if-then plan (no @Model objects cross into the flow).
+struct PlanSnapshot: Identifiable, Equatable {
+    let id: UUID
+    let text: String
+    let tag: EmotionTag?
+    let isPinned: Bool
+}
+
+struct ContactSnapshot: Identifiable, Equatable {
+    let id: UUID
+    let name: String
+    let phone: String
+    let canText: Bool
+}
+
+struct SessionSettings: Equatable {
+    var autoAdvance = true
+    var timeScale = 1.0
+    var pace: BreathingPace = .medium
+    var testing = false
+    var storeHistory = true
+    var journalPrompt = true
+}
+
+/// Owns the pure EmergencyFlow, performs its effects (recording, cues) and drives timers.
+@MainActor
+@Observable
+final class EmergencyViewModel: Identifiable {
+    let id = UUID()
+    private(set) var flow: EmergencyFlow
+    private(set) var runner: ExerciseRunner?
+    private(set) var finishedOutcome: SessionOutcome?
+    var shouldDismiss = false
+    var showExitConfirm = false
+    var selectedIntensity: Int?
+    var selectedTag: EmotionTag?
+    var finalIntensity: Int?
+    private(set) var lastRating: HelpRating?
+
+    let settings: SessionSettings
+    let plans: [PlanSnapshot]
+    let contacts: [ContactSnapshot]
+
+    private let recorder: SessionRecorder
+    private let haptics: any HapticsPlaying
+    private let voice: any VoiceGuiding
+    @ObservationIgnored private var interruptTask: Task<Void, Never>?
+
+    init(flow: EmergencyFlow, settings: SessionSettings, plans: [PlanSnapshot], contacts: [ContactSnapshot],
+         recorder: SessionRecorder, haptics: any HapticsPlaying, voice: any VoiceGuiding) {
+        self.flow = flow
+        self.settings = settings
+        self.plans = plans
+        self.contacts = contacts
+        self.recorder = recorder
+        self.haptics = haptics
+        self.voice = voice
+    }
+
+    /// Builds a session from the current profile, ratings and favourites.
+    static func make(context: ModelContext, env: AppEnvironment, includePersonal: Bool = true) -> EmergencyViewModel {
+        let profile = ProfileStore.current(context)
+        env.applyFeedbackSettings(profile)
+        let stats = ProfileStore.feedbackStats(context)
+        let favourites = ProfileStore.favourites(context)
+        let recommender = EngineRecommender(profile: profile.flags, stats: stats, favourites: favourites)
+        let state = EmergencyState(variant: profile.preferredVariant)
+        let flow = EmergencyFlow(state: state, config: FlowConfig.forProfile(profile.profileKind),
+                                 recommender: recommender)
+
+        var plans: [PlanSnapshot] = []
+        var contacts: [ContactSnapshot] = []
+        if includePersonal {
+            let items = (try? context.fetch(FetchDescriptor<ToolkitItem>())) ?? []
+            plans = items
+                .filter { $0.kindRaw == ToolkitItem.planKind }
+                .sorted { a, b in
+                    if a.isPinned != b.isPinned { return a.isPinned }
+                    return a.sortIndex < b.sortIndex
+                }
+                .map { PlanSnapshot(id: $0.id, text: $0.planText, tag: $0.emotionTag, isPinned: $0.isPinned) }
+            let people = (try? context.fetch(FetchDescriptor<TrustedContact>())) ?? []
+            contacts = people
+                .sorted { $0.sortIndex < $1.sortIndex }
+                .map { ContactSnapshot(id: $0.id, name: $0.name, phone: $0.phone, canText: $0.canText) }
+        }
+
+        let auto = AutoAdvancePolicy.isEnabled(userSetting: profile.autoAdvance && env.launch.autoAdvanceAllowed,
+                                               voiceOverRunning: UIAccessibility.isVoiceOverRunning,
+                                               switchControlRunning: UIAccessibility.isSwitchControlRunning)
+        let settings = SessionSettings(autoAdvance: auto,
+                                       timeScale: env.launch.timeScale,
+                                       pace: profile.breathingPace,
+                                       testing: env.launch.isUITesting,
+                                       storeHistory: profile.storeHistory,
+                                       journalPrompt: profile.journalPromptEnabled)
+        let recorder = SessionRecorder(context: context, enabled: profile.storeHistory, variant: state.variant)
+        let vm = EmergencyViewModel(flow: flow, settings: settings, plans: plans, contacts: contacts,
+                                    recorder: recorder, haptics: env.haptics, voice: env.voice)
+        env.haptics.play(.tap)
+        return vm
+    }
+
+    // MARK: - Derived
+
+    var state: EmergencyState { flow.state }
+    var stage: EmergencyStage { flow.state.stage }
+    var effectiveIntensity: Int { flow.effectiveIntensity }
+    var switchOptions: [ExerciseID] { Array(flow.switchOptions.prefix(3)) }
+    var sessionID: UUID? { recorder.sessionID }
+
+    /// Plans matching the session's emotion tag first, then pinned, max 3.
+    var orderedPlans: [PlanSnapshot] {
+        let tag = flow.state.tag
+        let sorted = plans.enumerated().sorted { a, b in
+            let am = tag != nil && a.element.tag == tag
+            let bm = tag != nil && b.element.tag == tag
+            if am != bm { return am }
+            return a.offset < b.offset
+        }
+        return Array(sorted.map(\.element).prefix(3))
+    }
+
+    var textableContact: ContactSnapshot? { contacts.first { $0.canText && !$0.phone.isEmpty } }
+
+    var progressIndex: Int {
+        switch stage {
+        case .dangerCheck: return 0
+        case .intensity(.initial): return 1
+        case .interrupt: return 2
+        case .regulate: return 3
+        case .intensity(.recheck): return 4
+        case .refocus: return 5
+        case .understand: return 6
+        case .choose: return 7
+        case .feedback, .alternative: return 8
+        case .crisis, .done: return 8
+        }
+    }
+
+    // MARK: - Events
+
+    func send(_ event: EmergencyEvent) {
+        let previousStage = flow.state.stage
+        if case .rateSession(let rating, _) = event { lastRating = rating }
+        let effects = flow.send(event)
+        for effect in effects { perform(effect, event: event) }
+        syncRunner()
+        if flow.state.stage != previousStage {
+            selectedIntensity = nil
+            selectedTag = nil
+            showExitConfirm = false
+            if flow.state.stage != .crisis && flow.state.stage != .done { haptics.play(.tap) }
+            scheduleInterruptIfNeeded()
+        }
+    }
+
+    func confirmExit() {
+        showExitConfirm = false
+        send(.exit)
+    }
+
+    func closeAfterDone() {
+        shouldDismiss = true
+    }
+
+    /// Called when the view disappears (for example the user swiped the app away mid-session).
+    func tearDown() {
+        interruptTask?.cancel()
+        runner?.stop()
+        runner = nil
+        haptics.stop()
+        voice.stop()
+        if finishedOutcome == nil, stage != .done {
+            recorder.finish(.abandoned, state: flow.state, rating: nil)
+        }
+    }
+
+    // MARK: - Effects
+
+    private func perform(_ effect: EmergencyEffect, event: EmergencyEvent) {
+        switch effect {
+        case .stopCues:
+            haptics.stop()
+            voice.stop()
+        case .startExercise:
+            break // syncRunner() starts the player
+        case .recordStage(let stage, let exercise, let completion):
+            recorder.recordStage(stage, exercise: exercise, completion: completion,
+                                 intensity: flow.state.latestIntensity)
+        case .rate(let id, let rating):
+            if case .rateSession = event {
+                recorder.rate(id, rating, before: flow.state.initialIntensity, after: flow.state.latestIntensity)
+            } else {
+                recorder.rate(id, rating, before: flow.state.latestIntensity, after: nil)
+            }
+        case .recordChoice(let option):
+            recorder.recordChoice(option)
+        case .recordDanger(let answer):
+            recorder.recordDanger(answer)
+        case .markCrisisShown:
+            recorder.markCrisisShown()
+            haptics.play(.firm)
+        case .finish(let outcome):
+            interruptTask?.cancel()
+            recorder.finish(outcome, state: flow.state, rating: lastRating)
+            finishedOutcome = outcome
+            if outcome != .completed { shouldDismiss = true }
+        }
+    }
+
+    private func syncRunner() {
+        let st = flow.state
+        let isExerciseStage = st.stage == .regulate || st.stage == .refocus
+        guard isExerciseStage, let id = st.currentExercise else {
+            runner?.stop()
+            runner = nil
+            return
+        }
+        if runner?.exercise.id != id {
+            runner?.stop()
+            let newRunner = ExerciseRunner(exercise: ExerciseCatalog.exercise(id), variant: st.variant,
+                                           pace: settings.pace, timeScale: settings.timeScale,
+                                           autoAdvance: settings.autoAdvance, haptics: haptics, voice: voice)
+            newRunner.onComplete = { [weak self] in
+                self?.exerciseCompleted()
+            }
+            runner = newRunner
+            newRunner.start()
+        }
+        if st.isPaused {
+            runner?.pause()
+        } else {
+            runner?.resume()
+        }
+    }
+
+    private func exerciseCompleted() {
+        guard settings.autoAdvance else { return }
+        let stageAtCompletion = flow.state.stage
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            guard let self, self.flow.state.stage == stageAtCompletion, !self.flow.state.isPaused else { return }
+            self.send(.finished)
+        }
+    }
+
+    private func scheduleInterruptIfNeeded() {
+        interruptTask?.cancel()
+        guard stage == .interrupt, settings.autoAdvance else { return }
+        let delay = UInt64(max(0.5, 8.0 / settings.timeScale) * 1_000_000_000)
+        interruptTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: delay)
+            guard !Task.isCancelled, let self, self.stage == .interrupt, !self.flow.state.isPaused else { return }
+            self.send(.finished)
+        }
+    }
+}

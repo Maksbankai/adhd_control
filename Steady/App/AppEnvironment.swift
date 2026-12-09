@@ -1,0 +1,100 @@
+import Foundation
+import Observation
+import SwiftData
+import SwiftUI
+
+/// Service container injected with .environment(_:).
+@MainActor
+@Observable
+final class AppEnvironment {
+    let launch: LaunchConfig
+    let container: ModelContainer
+    let crisisDirectory: CrisisDirectory
+    let haptics: any HapticsPlaying
+    let voice: any VoiceGuiding
+    let appLock: AppLock
+    var storeWarning: String?
+    /// Set by the steady://emergency deep link; Home opens Emergency Mode.
+    var emergencyRequested = false
+
+    init(launch: LaunchConfig) {
+        self.launch = launch
+        self.crisisDirectory = (try? CrisisDirectory.loadBundled()) ?? .builtInFallback
+        if launch.isUITesting || launch.isUnitTesting {
+            haptics = NoopHaptics()
+            voice = NoopVoice()
+        } else {
+            haptics = CoreHapticsPlayer()
+            voice = SpeechGuide()
+        }
+        appLock = AppLock(disabled: launch.isUITesting || launch.isUnitTesting)
+
+        var made: ModelContainer
+        var warning: String?
+        do {
+            if launch.resetData { try? PersistenceController.removeStoreFiles() }
+            made = try PersistenceController.makeContainer(inMemory: launch.useInMemoryStore)
+        } catch {
+            // Emergency Mode and crisis numbers must still work: fall back to memory.
+            warning = "Your saved data could not be opened. Nothing will be saved this time."
+            do {
+                made = try PersistenceController.makeContainer(inMemory: true)
+            } catch {
+                fatalError("Could not create even an in-memory store: \(error)")
+            }
+        }
+        container = made
+        storeWarning = warning
+
+        let context = container.mainContext
+        let profile = ProfileStore.current(context)
+        if launch.isUITesting {
+            TestSeeder.seed(context, profile: profile, launch: launch)
+        } else if launch.isUnitTesting {
+            profile.onboardingCompleted = true
+            try? context.save()
+        }
+        applyFeedbackSettings(profile)
+    }
+
+    func crisisInfo(regionOverride: String?) -> ResolvedCrisisInfo {
+        CrisisResolver(directory: crisisDirectory)
+            .resolve(regionOverride: regionOverride, locale: Locale.current)
+    }
+
+    func applyFeedbackSettings(_ profile: UserProfile) {
+        // Sensory mode keeps only selection and crisis haptics; breathing pulses are off.
+        haptics.enabled = profile.hapticsEnabled && !profile.sensoryMode
+        haptics.strength = Float(min(max(profile.hapticStrength, 0.2), 1.0))
+        voice.enabled = profile.voiceGuidance && !profile.sensoryMode
+    }
+
+    func deleteAllData() throws {
+        haptics.stop()
+        voice.stop()
+        try DataEraser.deleteAll(in: container.mainContext)
+        if let id = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: id)
+        }
+        appLock.setEnabled(false)
+        if launch.isUITesting {
+            // Keep UI tests on the Home screen after deleting.
+            let profile = ProfileStore.current(container.mainContext)
+            profile.onboardingCompleted = !launch.showOnboarding
+            try? container.mainContext.save()
+        }
+    }
+
+    func sceneBecameActive() {
+        if !launch.useInMemoryStore { PersistenceController.protectStoreFiles() }
+        try? container.mainContext.save()
+        appLock.sceneDidBecomeActive()
+    }
+
+    func sceneWentToBackground() {
+        haptics.stop()
+        voice.stop()
+        try? container.mainContext.save()
+        appLock.sceneDidEnterBackground()
+    }
+}

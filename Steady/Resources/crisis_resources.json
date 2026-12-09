@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "2026-12-09",
+  "fallback": {
+    "emergency": [
+      {
+        "label": "Emergency",
+        "number": "112",
+        "status": "unverified"
+      }
+    ],
+    "directoryURL": "https://findahelpline.com",
+    "note": "112 works across the EU and in many other countries. If it does not connect, call your local emergency number. findahelpline.com lists support lines in many countries (needs internet)."
+  },
+  "countries": [
+    {
+      "region": "US",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "911",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "988 Suicide & Crisis Lifeline",
+          "call": "988",
+          "text": "988",
+          "textBody": null,
+          "hours": "24/7",
+          "note": null,
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.nimh.nih.gov/health/find-help"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "CA",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "911",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "988 Suicide Crisis Helpline",
+          "call": "988",
+          "text": "988",
+          "textBody": null,
+          "hours": "24/7",
+          "note": "English and French",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.canada.ca/en/public-health/services/mental-health-services/mental-health-get-help.html"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "GB",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "999",
+          "status": "verified"
+        },
+        {
+          "label": "NHS 111, mental health option",
+          "number": "111",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Samaritans",
+          "call": "116 123",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free to call",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "Childline",
+          "call": "0800 1111",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": "For people under 19",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "Shout",
+          "call": null,
+          "text": "85258",
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "unverified"
+        }
+      ],
+      "sources": [
+        "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
+        "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "IE",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "verified"
+        },
+        {
+          "label": "Emergency",
+          "number": "999",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Samaritans",
+          "call": "116 123",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": null,
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "Text line",
+          "call": null,
+          "text": "50808",
+          "textBody": "HELLO",
+          "hours": null,
+          "note": "Text HELLO to 50808",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "Childline",
+          "call": "1800 66 66 66",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": "For children and young people",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.hse.ie/mental-health/services-support/get-urgent-help/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "DE",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "unverified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "TelefonSeelsorge",
+          "call": "0800 111 0 111",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free to call",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "TelefonSeelsorge",
+          "call": "0800 111 0 222",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free to call",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "TelefonSeelsorge",
+          "call": "116 123",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free to call",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.telefonseelsorge.de/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "FR",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "unverified"
+        },
+        {
+          "label": "SAMU",
+          "number": "15",
+          "status": "unverified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "3114 Suicide prevention",
+          "call": "3114",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free, health professionals",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://3114.fr/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "ES",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Línea 024",
+          "call": "024",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.sanidad.gob.es/linea024/home.htm"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "IT",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "unverified"
+        }
+      ],
+      "lines": [],
+      "sources": [],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "NL",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "unverified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "113 Zelfmoordpreventie",
+          "call": "113",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": "Free to call",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "113 Zelfmoordpreventie",
+          "call": "0800 0113",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "unverified"
+        }
+      ],
+      "sources": [
+        "https://www.113.nl/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "AU",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "000",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Lifeline",
+          "call": "13 11 14",
+          "text": "0477 13 11 14",
+          "textBody": null,
+          "hours": "24/7",
+          "note": null,
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.lifeline.org.au/get-help/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "NZ",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "111",
+          "status": "verified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "1737, Need to talk?",
+          "call": "1737",
+          "text": "1737",
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://1737.org.nz/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "RU",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "directory"
+        }
+      ],
+      "lines": [
+        {
+          "name": "EMERCOM psychological help",
+          "call": "+7 495 989-50-50",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "Telefon doveriya",
+          "call": "8-800-220-8000",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "Children and teens helpline",
+          "call": "8-800-2000-122",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": "Children and teens only",
+          "active": true,
+          "status": "directory"
+        }
+      ],
+      "sources": [
+        "https://findahelpline.com/countries/ru"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "UA",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "unverified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Lifeline Ukraine",
+          "call": "7333",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": "Temporarily not accepting calls or chats",
+          "active": false,
+          "status": "paused"
+        }
+      ],
+      "sources": [
+        "https://www.lifelineukraine.com/"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "PL",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "directory"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Helpline for adults",
+          "call": "116 123",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "Helpline for children and young people",
+          "call": "116 111",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "Crisis support",
+          "call": "800 70 2222",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        }
+      ],
+      "sources": [
+        "https://findahelpline.com/countries/pl"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "KZ",
+      "emergency": [
+        {
+          "label": "Medical emergency",
+          "number": "103",
+          "status": "directory"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Counselling for women and children",
+          "call": "111",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "unverified"
+        }
+      ],
+      "sources": [
+        "https://findahelpline.com/countries/kz"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "BY",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "directory"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Helpline",
+          "call": "133",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free",
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "Minsk helpline",
+          "call": "+375 17 311-00-99",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        }
+      ],
+      "sources": [
+        "https://findahelpline.com/countries/by"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "IN",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "112",
+          "status": "unverified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Tele-MANAS",
+          "call": "14416",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "Tele-MANAS",
+          "call": "1-800-891-4416",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://pib.gov.in/PressReleasePage.aspx?PRID=2022057"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "JP",
+      "emergency": [
+        {
+          "label": "Emergency",
+          "number": "119",
+          "status": "directory"
+        }
+      ],
+      "lines": [
+        {
+          "name": "Kokoro no Kenko Sodan",
+          "call": "0570-064-556",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "#Inochi SOS",
+          "call": "0120-061-338",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "Yorisoi Hotline",
+          "call": "0120-279-338",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": null,
+          "active": true,
+          "status": "directory"
+        },
+        {
+          "name": "TELL Lifeline (English)",
+          "call": "0800-300-8355",
+          "text": null,
+          "textBody": null,
+          "hours": null,
+          "note": "Limited hours",
+          "active": true,
+          "status": "directory"
+        }
+      ],
+      "sources": [
+        "https://findahelpline.com/countries/jp"
+      ],
+      "verifiedOn": "2026-12-09"
+    },
+    {
+      "region": "BR",
+      "emergency": [
+        {
+          "label": "Emergency (SAMU)",
+          "number": "192",
+          "status": "unverified"
+        },
+        {
+          "label": "Police",
+          "number": "190",
+          "status": "unverified"
+        }
+      ],
+      "lines": [
+        {
+          "name": "CVV",
+          "call": "188",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://cvv.org.br/"
+      ],
+      "verifiedOn": "2026-12-09"
+    }
+  ]
+}
