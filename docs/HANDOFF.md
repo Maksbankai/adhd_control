@@ -13,20 +13,11 @@ Paused on 2026-12-09 at the owner's request.
 | 6. iOS app (SwiftUI, XcodeGen, tests, CI) | Written, **never compiled** | this repo |
 | 7. Validation report | Not started | — |
 
-## The code has never been built
+## Build status
 
-There is no Mac in the cloud container. The only check was a syntax parse (45 Swift files, 0 parse errors). The first real compile happens on GitHub Actions (`.github/workflows/ios.yml`, runner `macos-26`, Xcode 26.6 with fallback to newest).
+CI (`.github/workflows/ios.yml`, runner `macos-26`, Xcode 26.6) is the only compiler; there is no Mac in the cloud container. `fix/ui-test05` was green (run 48479789084). `feat/research-update` was green on its first run (run 48483701481): 76 unit tests (82 with parameterised cases) and 18 UI tests passed, none skipped.
 
-Next step: open the Actions tab, read the first run's errors, and fix until both jobs are green. Fix only failing tests on re-runs.
-
-Most likely first-compile problems:
-1. SwiftData `ModelConfiguration(url:cloudKitDatabase:)` / `ModelContainer` initialiser signatures.
-2. Swift Testing: `@MainActor` suites, parameterised `arguments:`, `#expect` on optionals.
-3. XCUIElement main-actor isolation in Xcode 26 UI tests.
-4. `.accessibilityValue` on `Text` being read as `XCUIElement.value` in UI tests.
-5. UI-test scrolling in long Forms/ScrollViews; timing on a slow simulator.
-6. XcodeGen placing `PrivacyInfo.xcprivacy` in resources; simulator signing with no team.
-7. Swift Charts y-axis domain type.
+When CI fails, read the job log through the REST API (`gh api repos/Maksbankai/adhd_control/actions/jobs/<id>/logs`) and fix only the failing tests. UI-test tips: use accessibility identifiers; put `.accessibilityElement(children: .contain)` before a container's `.accessibilityIdentifier`, or SwiftUI copies the identifier onto every child.
 
 ## Research update (2026-12-10, branch `feat/research-update`)
 
