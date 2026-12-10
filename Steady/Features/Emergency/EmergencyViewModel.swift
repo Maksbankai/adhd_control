@@ -112,6 +112,7 @@ final class EmergencyViewModel: Identifiable {
     var stage: EmergencyStage { flow.state.stage }
     var effectiveIntensity: Int { flow.effectiveIntensity }
     var switchOptions: [ExerciseID] { Array(flow.switchOptions.prefix(3)) }
+    var showsDistanceOption: Bool { flow.showsDistanceOption }
     var sessionID: UUID? { recorder.sessionID }
 
     /// Plans matching the session's emotion tag first, then pinned, max 3.
@@ -134,7 +135,7 @@ final class EmergencyViewModel: Identifiable {
         case .intensity(.initial): return 1
         case .interrupt: return 2
         case .regulate: return 3
-        case .intensity(.recheck): return 4
+        case .intensity(.recheck), .keepGoingOffer: return 4
         case .refocus: return 5
         case .understand: return 6
         case .choose: return 7

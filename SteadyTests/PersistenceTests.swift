@@ -54,6 +54,9 @@ struct PersistenceTests {
         var state = EmergencyState(variant: .standard)
         state.initialIntensity = 9
         state.latestIntensity = 5
+        state.provoked = true
+        state.urgeOutcome = .partly
+        state.extendedFromQuick = true
         recorder.recordDanger(.no)
         recorder.recordStage(.regulate, exercise: .tenseRelease, completion: .completed, intensity: 9)
         recorder.rate(.tenseRelease, .helped, before: 9, after: 5)
@@ -66,6 +69,9 @@ struct PersistenceTests {
         #expect(session.initialIntensity == 9)
         #expect(session.finalIntensity == 5)
         #expect(session.choiceRaw == "okForNow")
+        #expect(session.provoked == true)
+        #expect(session.urgeOutcome == .partly)
+        #expect(session.extendedFromQuick)
         #expect(session.stages.count == 1)
         let feedback = try context.fetch(FetchDescriptor<ExerciseFeedback>())
         #expect(feedback.count == 1)
@@ -157,8 +163,10 @@ struct PersistenceTests {
         done.outcome = .completed
         done.initialIntensity = 8
         done.finalIntensity = 4
+        done.urgeOutcome = .yes
         let stopped = EmergencySession(startedAt: now)
         stopped.outcome = .exited
+        stopped.urgeOutcome = .no
         context.insert(done)
         context.insert(stopped)
         var feedback: [ExerciseFeedback] = []
@@ -175,6 +183,10 @@ struct PersistenceTests {
         #expect(summary.stoppedEarly == 1)
         #expect(summary.averageBefore == 8)
         #expect(summary.averageAfter == 4)
+        #expect(summary.urgeAvoided == 1)
+        #expect(summary.urgePartly == 0)
+        #expect(summary.urgeActedOn == 1)
+        #expect(summary.urgeAnswered == 2)
         #expect(summary.tools.first?.id == .tenseRelease)
         #expect(summary.tools.first?.helped == 3)
     }

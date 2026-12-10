@@ -39,12 +39,18 @@ struct StatsSummary: Equatable {
     var supportOpened = 0
     var averageBefore: Double?
     var averageAfter: Double?
+    /// Answers to "Did you avoid doing the thing you felt the urge to do?"
+    var urgeAvoided = 0
+    var urgePartly = 0
+    var urgeActedOn = 0
+    var urgeAnswered: Int { urgeAvoided + urgePartly + urgeActedOn }
     var tools: [Tool] = []
     var triggers: [(name: String, count: Int)] = []
 
     static func == (a: StatsSummary, b: StatsSummary) -> Bool {
         a.sessions == b.sessions && a.completed == b.completed && a.stoppedEarly == b.stoppedEarly
             && a.supportOpened == b.supportOpened && a.tools == b.tools
+            && a.urgeAvoided == b.urgeAvoided && a.urgePartly == b.urgePartly && a.urgeActedOn == b.urgeActedOn
             && a.triggers.map(\.name) == b.triggers.map(\.name)
     }
 
@@ -56,6 +62,9 @@ struct StatsSummary: Equatable {
         s.completed = inRange.filter { $0.outcome == .completed }.count
         s.stoppedEarly = inRange.filter { $0.outcome == .exited || $0.outcome == .abandoned }.count
         s.supportOpened = inRange.filter { $0.crisisShown }.count
+        s.urgeAvoided = inRange.filter { $0.urgeOutcome == .yes }.count
+        s.urgePartly = inRange.filter { $0.urgeOutcome == .partly }.count
+        s.urgeActedOn = inRange.filter { $0.urgeOutcome == .no }.count
         let paired = inRange.compactMap { session -> (Int, Int)? in
             guard let before = session.initialIntensity, let after = session.finalIntensity else { return nil }
             return (before, after)
@@ -153,6 +162,24 @@ struct StatsView: View {
                             .font(.callout)
                             .foregroundStyle(Color.textSecondary)
                     }
+                }
+
+                Card {
+                    Text("Did you avoid acting on the urge?")
+                        .font(.headline)
+                        .foregroundStyle(Color.textPrimary)
+                    if s.urgeAnswered == 0 {
+                        Text("Shows up after you answer this optional question at the end of a session.")
+                            .font(.callout)
+                            .foregroundStyle(Color.textSecondary)
+                    } else {
+                        statRow("Yes", "\(s.urgeAvoided)", id: "stats.urge.yes")
+                        statRow("Partly", "\(s.urgePartly)", id: "stats.urge.partly")
+                        statRow("No", "\(s.urgeActedOn)", id: "stats.urge.no")
+                    }
+                    Text("How you rate a feeling is one signal. What you did is another.")
+                        .font(.footnote)
+                        .foregroundStyle(Color.textSecondary)
                 }
 
                 Card {

@@ -42,7 +42,8 @@ struct RecommendationEngineTests {
         #expect(withWorse < untouched)
         let rec = engine.recommend(input(stats: stats))
         #expect(rec.primary != .breathSlowExhale)
-        #expect(rec.primary == .tenseRelease)
+        // Equal priors: the next option is the next equal-scored item in catalogue order.
+        #expect(rec.primary == .breathEasy)
     }
 
     @Test func twoWorseRatingsIn30DaysRemoveFromPrimaryButKeepAsAlternative() {
@@ -183,6 +184,96 @@ struct RecommendationEngineTests {
         #expect(stats?.worseLast90d == 2)
         #expect(stats?.lastRatingWasWorse == true)
         #expect(stats?.meanIntensityDrop == 1.5)   // (−1 + 4) / 2, missing ratings ignored
+    }
+
+    // MARK: - Research update 2026-12-10
+
+    @Test func calmingTechniquesStartWithEqualPriors() {
+        // Addendum B1: no technique is ranked above another by evidence category.
+        let calming = ExerciseCatalog.regulate.filter { !$0.traits.contains(.requiresHealthCaution) }
+        #expect(calming.count >= 7)
+        #expect(calming.allSatisfy { $0.priorPoints == ExerciseCatalog.calmingPrior })
+        // Equal inputs give equal scores across breathing, relaxation, counting and grounding.
+        let ids: [ExerciseID] = [.breathSlowExhale, .breathEasy, .tenseRelease, .pulseCounting, .pressPalms]
+        let scores = Set(ids.map { engine.score(ExerciseCatalog.exercise($0), input(intensity: 8)) })
+        #expect(scores.count == 1)
+    }
+
+    @Test func quickHasNoBuiltInPreferenceForShorterItems() {
+        // No dose-response evidence: Quick does not boost short items over equal ones.
+        let quick = engine.score(ExerciseCatalog.exercise(.pressPalms), input(variant: .quick))
+        let standard = engine.score(ExerciseCatalog.exercise(.pressPalms), input(variant: .standard))
+        #expect(quick == standard)
+        #expect(engine.recommend(input(variant: .quick)).primary == .breathSlowExhale)
+    }
+
+    @Test func autoPickableRegulateItemsGuideAttention() {
+        // Addendum A4: count, pacer, "notice ..." rather than silent holding.
+        let items = ExerciseCatalog.regulate.filter { !$0.neverAutoPromote }
+        #expect(!items.isEmpty)
+        for ex in items {
+            #expect(ex.traits.contains(.guidedAttention), "\(ex.id.rawValue) has no guided attention")
+        }
+    }
+
+    @Test func joggingAndVentingAreNeverRecommended() {
+        // Nothing in a route mentions jogging, running, venting or hitting.
+        let banned = ["jog", "running", "vent", "punch", "hit "]
+        for ex in ExerciseCatalog.all where !ex.libraryOnly {
+            let copy = ([ex.name, ex.purpose] + ex.steps.map(\.text)).joined(separator: " ").lowercased()
+            for word in banned {
+                #expect(!copy.contains(word), "\(ex.id.rawValue) mentions \(word)")
+            }
+        }
+        // Play-style movement is a library-only "later, when calm" item.
+        let play = ExerciseCatalog.exercise(.playLater)
+        #expect(play.libraryOnly)
+        #expect(play.neverAutoPromote)
+        #expect(play.traits.contains(.raisesArousal))
+        #expect(play.stage == .later)
+
+        var profiles: [ProfileFlags] = [ProfileFlags()]
+        var cold = ProfileFlags()
+        cold.coldCautionAccepted = true
+        cold.selfDescribed = [.adhd, .bpd]
+        profiles.append(cold)
+        let loved: [ExerciseID: ExerciseStats] = [
+            .playLater: ExerciseStats(ratedUses: 10, helped: 10, neutral: 0, worse: 0, worseLast30d: 0,
+                                      worseLast90d: 0, lastRatingWasWorse: false, meanIntensityDrop: 5)
+        ]
+        for stage in ExerciseStage.allCases {
+            for intensity in [0, 3, 5, 7, 10] {
+                for variant in DurationVariant.allCases {
+                    for profile in profiles {
+                        let i = input(stage, intensity: intensity, profile: profile, tag: .anger, variant: variant,
+                                      stats: loved, favourites: [.playLater])
+                        let rec = engine.recommend(i)
+                        let ranked = engine.rankedExercises(i)
+                        #expect(ranked.allSatisfy { !$0.libraryOnly && !$0.traits.contains(.raisesArousal) })
+                        #expect(rec.primary != .playLater)
+                        #expect(!rec.alternatives.contains(.playLater))
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func userFacingCopyIsPlainAndMakesNoMindfulnessClaims() {
+        // Addendum D2 and D5: no therapy jargon, no claim that mindfulness helps emotions in ADHD.
+        let jargon = ["DBT", "STOP", "Opposite action", "PMR", "TIPP", "dialectical"]
+        for ex in ExerciseCatalog.all {
+            let copy = ([ex.name, ex.purpose, ex.evidenceNote] + ex.warnings + ex.steps.map(\.text))
+                .joined(separator: " ")
+            for word in jargon {
+                #expect(!copy.contains(word), "\(ex.id.rawValue) uses \(word)")
+            }
+            #expect(!copy.lowercased().contains("mindful"), "\(ex.id.rawValue) mentions mindfulness")
+        }
+        #expect(ExerciseCatalog.exercise(.tenseRelease).name.lowercased().contains("relaxation"))
+        #expect(ExerciseCatalog.exercise(.letGo).name.lowercased().contains("relaxation"))
+        #expect(Disclaimer.text.contains("practice aid"))
+        #expect(Disclaimer.text.contains("alongside care"))
+        #expect(Disclaimer.text.contains("not treatment"))
     }
 
     @Test func engineRecommenderUsesSessionState() {

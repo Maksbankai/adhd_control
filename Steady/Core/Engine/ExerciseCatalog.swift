@@ -3,9 +3,18 @@ import Foundation
 // Static exercise catalogue. Text comes from docs/03-PRD.md section 8.3.
 // All copy, thresholds and gates are [CR]: subject to clinical review.
 //
-// Excluded on purpose (research rule): venting or punching, intense exercise for
-// anger, breath-holds (box breathing), body scan, long meditation, expressive
-// writing at peak intensity.
+// Excluded on purpose (research rule): venting or punching, jogging/running or other
+// solo intense cardio for anger, breath-holds (box breathing), body scan, long
+// meditation, expressive writing at peak intensity.
+//
+// Priors (addendum 2026-12-10, B1): calming techniques start equal. The anger
+// meta-analysis found category differences but with heavily overlapping CIs, and
+// breathing / muscle relaxation have no separate estimate, so no technique is ranked
+// above another by evidence. Order among equals comes from the user's own ratings,
+// then the deterministic tie-breaks in RecommendationEngine.
+//
+// Every auto-pickable Regulate item guides attention (count, pacer, "notice ...")
+// instead of silent holding (addendum A4).
 
 enum ExerciseCatalog {
     static func exercise(_ id: ExerciseID) -> Exercise {
@@ -18,17 +27,20 @@ enum ExerciseCatalog {
         all.filter { $0.stage == stage }
     }
 
-    static let all: [Exercise] = regulate + refocus + understand + choose
+    static let all: [Exercise] = regulate + refocus + understand + choose + later
+
+    /// Equal starting prior for calming techniques (addendum B1).
+    static let calmingPrior = 600
 
     // MARK: - Regulate
 
     static let regulate: [Exercise] = [
         make(.breathSlowExhale, code: "REG-01", name: "Slow out-breath",
              purpose: "Slow your body down with a longer breath out.",
-             stage: .regulate, kind: .breathing, index: 0, prior: 800, seconds: 60, load: .low,
-             traits: [.usesBreath, .externallyPaced], fits: [.adhd, .bpd], best: 4...10,
+             stage: .regulate, kind: .breathing, index: 0, prior: calmingPrior, seconds: 60, load: .low,
+             traits: [.usesBreath, .externallyPaced, .guidedAttention], fits: [.adhd, .bpd], best: 4...10,
              durations: [.quick, .standard, .deep],
-             evidence: .moderate, note: "Moderate for stress (healthy samples); preliminary for anger. Tested doses were 5 minutes or longer.",
+             evidence: .moderate, note: "Moderate for stress (healthy samples); preliminary for anger. Breathing has no separate estimate in the anger review. Tested doses were 5 minutes or longer.",
              healthy: true,
              warnings: ["Stop if you feel dizzy, tingly or have chest pain. Breathe normally.",
                         "Focusing on the breath can feel uncomfortable with panic or trauma. You can switch any time.",
@@ -37,7 +49,7 @@ enum ExerciseCatalog {
                 ExerciseStep(text: "Let's slow things down. Sit or stand comfortably."),
                 ExerciseStep(text: "Breathe in through your nose. Follow the circle."),
                 ExerciseStep(text: "Now breathe out slowly. Make it longer."),
-                ExerciseStep(text: "Keep going. The circle sets the pace."),
+                ExerciseStep(text: "Count each breath out: one, two, three. At five, start again."),
                 ExerciseStep(text: "You're doing fine. Your own pace is okay."),
                 ExerciseStep(text: "Dizzy or tingly? Breathe normally. Or switch."),
                 ExerciseStep(text: "Well done. Let's check how you feel.")
@@ -46,33 +58,34 @@ enum ExerciseCatalog {
 
         make(.breathEasy, code: "REG-02", name: "Easy breathing",
              purpose: "Let your breath be natural while something steady moves.",
-             stage: .regulate, kind: .breathing, index: 1, prior: 600, seconds: 60, load: .low,
-             traits: [.usesBreath], fits: [.bpd], best: 4...10,
+             stage: .regulate, kind: .breathing, index: 1, prior: calmingPrior, seconds: 60, load: .low,
+             traits: [.usesBreath, .externallyPaced, .guidedAttention], fits: [.bpd], best: 4...10,
              durations: [.quick, .standard],
              evidence: .theoretical, note: "Based on theory. No counting, no breath control.",
              healthy: false,
              warnings: ["No specific warnings. There is no counting."],
              steps: [
                 ExerciseStep(text: "Breathe the way your body wants."),
-                ExerciseStep(text: "No counting. Just watch the circle move."),
+                ExerciseStep(text: "No counting. Keep your eyes on the circle as it moves."),
+                ExerciseStep(text: "Notice the cool air at your nose as you breathe in."),
                 ExerciseStep(text: "If you like, let your breath out a little slower."),
                 ExerciseStep(text: "You're okay to stop any time."),
                 ExerciseStep(text: "Nice. Let's check in.")
              ],
              player: .breathing(easy: true)),
 
-        make(.tenseRelease, code: "REG-03", name: "Tense and release",
-             purpose: "Let go of tension you're carrying in your body.",
-             stage: .regulate, kind: .body, index: 2, prior: 700, seconds: 75, load: .low,
-             traits: [.bodyActive], fits: [.adhd, .bpd], best: 5...10,
+        make(.tenseRelease, code: "REG-03", name: "Relaxation: tense and let go",
+             purpose: "Relax your body by gently tensing, then letting go.",
+             stage: .regulate, kind: .body, index: 2, prior: calmingPrior, seconds: 75, load: .low,
+             traits: [.bodyActive, .guidedAttention], fits: [.adhd, .bpd], best: 5...10,
              durations: [.quick, .standard],
-             evidence: .moderate, note: "Moderate, from a press summary of an anger meta-analysis.",
+             evidence: .moderate, note: "Moderate for relaxation as a group: in an anger meta-analysis, relaxation activities lowered anger. This exact routine has no separate estimate. Not tested in ADHD or BPD; studied sessions were 5 minutes or longer.",
              healthy: true,
              warnings: ["Skip any painful or injured area.", "Never tense hard. Stop if you get a cramp."],
              steps: [
                 ExerciseStep(text: "Let's use your body. Skip any part that hurts.", seconds: 4),
                 ExerciseStep(text: "Make two fists. Squeeze gently for 5 seconds.", seconds: 5),
-                ExerciseStep(text: "Now let go. Feel your hands soften.", seconds: 10),
+                ExerciseStep(text: "Now let go. Notice your hands. Feel them soften.", seconds: 10),
                 ExerciseStep(text: "Lift your shoulders toward your ears. Hold gently.", seconds: 5),
                 ExerciseStep(text: "Drop them. Notice the difference.", seconds: 10),
                 ExerciseStep(text: "Press your feet into the floor. Hold. Then release.", seconds: 10),
@@ -80,19 +93,19 @@ enum ExerciseCatalog {
              ],
              player: .steps),
 
-        make(.letGo, code: "REG-04", name: "Let go of tension",
-             purpose: "Soften your body without tensing anything.",
-             stage: .regulate, kind: .body, index: 3, prior: 550, seconds: 90, load: .low,
-             traits: [.inwardBodyFocus], fits: [.bpd], best: 0...10,
+        make(.letGo, code: "REG-04", name: "Relaxation: just let go",
+             purpose: "Relax your body without tensing anything.",
+             stage: .regulate, kind: .body, index: 3, prior: calmingPrior, seconds: 90, load: .low,
+             traits: [.inwardBodyFocus, .guidedAttention], fits: [.bpd], best: 0...10,
              durations: [.standard],
-             evidence: .theoretical, note: "Release-only variant of tense and release.",
+             evidence: .theoretical, note: "Release-only variant of the relaxation routine. Relaxation as a group lowered anger; this variant itself is untested.",
              healthy: false,
              warnings: ["Release only. Nothing to tense."],
              steps: [
                 ExerciseStep(text: "We'll only let go. Nothing to tense.", seconds: 5),
                 ExerciseStep(text: "Let your jaw loosen.", seconds: 8),
                 ExerciseStep(text: "Let your shoulders drop.", seconds: 8),
-                ExerciseStep(text: "Let your hands open.", seconds: 8),
+                ExerciseStep(text: "Let your hands open. Notice how they feel.", seconds: 8),
                 ExerciseStep(text: "Let your feet rest on the floor.", seconds: 8),
                 ExerciseStep(text: "Good. Let's check in.")
              ],
@@ -100,8 +113,8 @@ enum ExerciseCatalog {
 
         make(.pulseCounting, code: "REG-05", name: "Pulse counting",
              purpose: "Give your attention a steady beat instead of the breath.",
-             stage: .regulate, kind: .attention, index: 4, prior: 650, seconds: 60, load: .low,
-             traits: [.externallyPaced, .externalAnchor], fits: [.adhd], best: 4...10,
+             stage: .regulate, kind: .attention, index: 4, prior: calmingPrior, seconds: 60, load: .low,
+             traits: [.externallyPaced, .externalAnchor, .guidedAttention], fits: [.adhd], best: 4...10,
              durations: [.quick, .standard],
              evidence: .preliminary, note: "Preliminary: haptic pacing studied in healthy students.",
              healthy: true,
@@ -117,8 +130,8 @@ enum ExerciseCatalog {
 
         make(.pressPalms, code: "REG-09", name: "Press your palms",
              purpose: "Ground yourself through touch, without focusing on the breath.",
-             stage: .regulate, kind: .grounding, index: 5, prior: 600, seconds: 45, load: .low,
-             traits: [.bodyActive, .externalAnchor], fits: [.adhd, .bpd], best: 4...10,
+             stage: .regulate, kind: .grounding, index: 5, prior: calmingPrior, seconds: 45, load: .low,
+             traits: [.bodyActive, .externalAnchor, .guidedAttention], fits: [.adhd, .bpd], best: 4...10,
              durations: [.quick, .standard],
              evidence: .clinical, note: "Grounding through touch is common clinical practice. Not directly tested. Added for people who prefer not to focus on breathing [CR].",
              healthy: false,
@@ -139,7 +152,7 @@ enum ExerciseCatalog {
              traits: [.requiresHealthCaution, .bodyActive], fits: [], best: 7...10,
              durations: [.standard],
              neverAuto: true,
-             evidence: .preliminary, note: "Preliminary. Not tested for anger. Needs a health check first.",
+             evidence: .preliminary, note: "Preliminary. Not tested for anger, ADHD or BPD. Needs a health check first. Never suggested automatically.",
              healthy: true,
              warnings: ["Cold can affect your heart.",
                         "Skip this if you have a heart rhythm condition, heart or lung disease, blood pressure problems, seizures, or are pregnant.",
@@ -156,8 +169,8 @@ enum ExerciseCatalog {
 
         make(.breathSigh, code: "REG-07", name: "Sigh breathing",
              purpose: "A longer sigh out can help you settle.",
-             stage: .regulate, kind: .breathing, index: 7, prior: 450, seconds: 120, load: .low,
-             traits: [.usesBreath], fits: [.adhd], best: 0...6,
+             stage: .regulate, kind: .breathing, index: 7, prior: calmingPrior, seconds: 120, load: .low,
+             traits: [.usesBreath, .guidedAttention], fits: [.adhd], best: 0...6,
              durations: [.deep],
              neverAuto: true,
              evidence: .preliminary, note: "Preliminary: cyclic sighing studied in healthy students. Opt-in only.",
@@ -175,17 +188,17 @@ enum ExerciseCatalog {
 
         make(.slowStretch, code: "REG-08", name: "Slow stretch",
              purpose: "Move gently to ease tension, not to burn energy.",
-             stage: .regulate, kind: .body, index: 8, prior: 350, seconds: 120, load: .low,
-             traits: [.bodyActive], fits: [.adhd, .bpd], best: 0...6,
+             stage: .regulate, kind: .body, index: 8, prior: calmingPrior, seconds: 120, load: .low,
+             traits: [.bodyActive, .guidedAttention], fits: [.adhd, .bpd], best: 0...6,
              durations: [.standard],
              neverAuto: true,
-             evidence: .preliminary, note: "Preliminary, from a press summary: slow movement reduced anger.",
+             evidence: .preliminary, note: "Preliminary. Yoga lowered anger in an anger meta-analysis, mostly over several sessions; a short stretch like this is untested. Opt-in only.",
              healthy: true,
              warnings: ["Move gently. Skip painful areas.", "This is not intense exercise."],
              steps: [
                 ExerciseStep(text: "Stand or sit. Move slowly.", seconds: 4),
                 ExerciseStep(text: "Reach both arms up. Slow breath in.", seconds: 6),
-                ExerciseStep(text: "Lower them slowly. Let your shoulders drop.", seconds: 6),
+                ExerciseStep(text: "Lower them slowly. Notice your shoulders drop.", seconds: 6),
                 ExerciseStep(text: "Tilt your head gently to one side. Then the other.", seconds: 10),
                 ExerciseStep(text: "Slow down any move that feels sharp. Skip it if it hurts.", seconds: 6),
                 ExerciseStep(text: "Good. Let's check in.")
@@ -286,7 +299,7 @@ enum ExerciseCatalog {
              stage: .refocus, kind: .attention, index: 14, prior: 500, seconds: 60, load: .low,
              traits: [.externalAnchor], fits: [], best: 0...6,
              durations: [.quick, .standard],
-             evidence: .preliminary, note: "Preliminary: brief mindfulness, mostly lab studies.",
+             evidence: .preliminary, note: "Preliminary: brief attention practice, mostly lab studies in people without ADHD. A practice, not a treatment.",
              healthy: true,
              warnings: ["Eyes open, outside object only. Stop if feelings grow."],
              steps: [
@@ -343,9 +356,10 @@ enum ExerciseCatalog {
              durations: [.deep],
              evidence: .preliminary, note: "Preliminary: expressive writing has small effects.",
              healthy: true,
-             warnings: ["Only after calming down. Skip it if it feels like going round in circles."],
+             warnings: ["Only after calming down. No need to go back over details.",
+                        "Skip it if it feels like going round in circles."],
              steps: [
-                ExerciseStep(text: "In one line: what happened? Skip if you like."),
+                ExerciseStep(text: "In a few words: what set this off? No details needed. Skip if you like."),
                 ExerciseStep(text: "In one line: what do you need next?"),
                 ExerciseStep(text: "You can save it in the Journal. It stays on this device.")
              ],
@@ -355,19 +369,19 @@ enum ExerciseCatalog {
     // MARK: - Choose
 
     static let choose: [Exercise] = [
-        make(.stopSkill, code: "CHO-05", name: "STOP",
-             purpose: "Interrupt the urge before you act.",
+        make(.stopSkill, code: "CHO-05", name: "Stop and step back",
+             purpose: "Pause the urge before you act.",
              stage: .choose, kind: .actionPlan, index: 18, prior: 600, seconds: 40, load: .low,
              traits: [], fits: [.adhd, .bpd], best: 4...10,
              durations: [.quick],
-             evidence: .clinical, note: "Clinical practice (DBT skill). No direct trials.",
+             evidence: .clinical, note: "Clinical practice: a skill taught in skills-based therapy. No trials of this skill on its own.",
              healthy: false,
              warnings: [],
              steps: [
-                ExerciseStep(text: "S: Stop. Don't move. Don't react yet."),
-                ExerciseStep(text: "T: Take a step back. Breathe once."),
-                ExerciseStep(text: "O: Observe. What is happening in me? What is around me?"),
-                ExerciseStep(text: "P: Proceed with care. What is one small, safe next step?")
+                ExerciseStep(text: "Stop. Don't move. Don't react yet."),
+                ExerciseStep(text: "Take a step back. Breathe out once, slowly."),
+                ExerciseStep(text: "Notice: what is happening in me? What is around me?"),
+                ExerciseStep(text: "Go on with care. What is one small, safe next step?")
              ],
              player: .steps),
 
@@ -376,7 +390,7 @@ enum ExerciseCatalog {
              stage: .choose, kind: .actionPlan, index: 19, prior: 550, seconds: 45, load: .low,
              traits: [], fits: [.adhd, .bpd], best: 0...10,
              durations: [.quick, .standard],
-             evidence: .clinical, note: "Clinical practice: time-out lowers arousal in anger reviews.",
+             evidence: .clinical, note: "Clinical practice. There is no research estimate for breaks on their own; use it as part of your own plan.",
              healthy: false,
              warnings: [ChooseCopy.breakCaveat],
              steps: [
@@ -426,7 +440,7 @@ enum ExerciseCatalog {
              stage: .choose, kind: .actionPlan, index: 22, prior: 450, seconds: 120, load: .high,
              traits: [], fits: [.bpd], best: 0...3,
              durations: [.standard, .deep],
-             evidence: .clinical, note: "Clinical practice (DBT skill). Only at low intensity.",
+             evidence: .clinical, note: "Clinical practice: a skill taught in skills-based therapy. Only at low intensity.",
              healthy: false,
              warnings: ["Only when you feel 3 or lower. Skippable."],
              steps: [
@@ -438,12 +452,12 @@ enum ExerciseCatalog {
              ],
              player: .steps),
 
-        make(.oppositeAction, code: "CHO-07", name: "Opposite action",
+        make(.oppositeAction, code: "CHO-07", name: "Do the opposite of the urge",
              purpose: "Try the opposite of the urge when it's safe.",
              stage: .choose, kind: .actionPlan, index: 23, prior: 450, seconds: 120, load: .high,
              traits: [], fits: [.bpd], best: 0...3,
              durations: [.standard, .deep],
-             evidence: .clinical, note: "Clinical practice; one small uncontrolled app study.",
+             evidence: .preliminary, note: "Preliminary: one small uncontrolled app study. Also used in clinical practice.",
              healthy: false,
              warnings: ["Only if it is safe and kind to you. Never to reconcile with someone who hurts you."],
              steps: [
@@ -459,7 +473,7 @@ enum ExerciseCatalog {
              stage: .choose, kind: .actionPlan, index: 24, prior: 500, seconds: 90, load: .low,
              traits: [.externalAnchor], fits: [.bpd], best: 0...6,
              durations: [.standard],
-             evidence: .clinical, note: "Clinical practice (DBT skill).",
+             evidence: .clinical, note: "Clinical practice: a skill taught in skills-based therapy. No trials of this skill on its own.",
              healthy: false,
              warnings: ["Skip any sense that feels unwelcome."],
              steps: [
@@ -471,6 +485,30 @@ enum ExerciseCatalog {
              player: .steps)
     ]
 
+    // MARK: - Later, when calm
+
+    /// Library only. Never part of Emergency Mode and never auto-picked (addendum A1/A2) [CR].
+    static let later: [Exercise] = [
+        make(.playLater, code: "LAT-01", name: "Play or move with others",
+             purpose: "For later, when you feel calmer: playful or social movement.",
+             stage: .later, kind: .body, index: 25, prior: 300, seconds: 600, load: .low,
+             traits: [.bodyActive, .raisesArousal], fits: [], best: 0...3,
+             durations: [.deep],
+             neverAuto: true, libraryOnly: true,
+             evidence: .preliminary, note: "Preliminary: in one anger meta-analysis, ball sports, PE classes and aerobic exercise lowered anger a little, while jogging raised it. Small studies. This is not a calming step [CR].",
+             healthy: true,
+             warnings: ["Not for the heat of the moment. Use it when you feel 3 or lower.",
+                        "Skip solo running when you're angry: in studies it tended to raise anger.",
+                        "Check with your doctor if you have a heart condition or an injury."],
+             steps: [
+                ExerciseStep(text: "This is for a calm moment, not the peak."),
+                ExerciseStep(text: "Pick something playful or social: a ball game, a class, dancing, a walk with a friend."),
+                ExerciseStep(text: "Keep it fun. It's not about burning off anger."),
+                ExerciseStep(text: "Stop if you feel more wound up. That's useful to know.")
+             ],
+             player: .steps)
+    ]
+
     // MARK: - Builder
 
     // swiftlint:disable:next function_parameter_count
@@ -478,13 +516,14 @@ enum ExerciseCatalog {
                              stage: ExerciseStage, kind: ExerciseKind, index: Int, prior: Int,
                              seconds: Int, load: CognitiveLoad, traits: Set<ExerciseTrait>,
                              fits: Set<FitTag>, best: ClosedRange<Int>, durations: Set<DurationVariant>,
-                             neverAuto: Bool = false, hiddenFor: Set<EmotionTag> = [],
+                             neverAuto: Bool = false, libraryOnly: Bool = false,
+                             hiddenFor: Set<EmotionTag> = [],
                              evidence: EvidenceGrade, note: String, healthy: Bool,
                              warnings: [String], steps: [ExerciseStep], player: PlayerStyle) -> Exercise {
         Exercise(id: id, code: code, name: name, purpose: purpose, stage: stage, kind: kind,
                  catalogIndex: index, priorPoints: prior, typicalSeconds: seconds, cognitiveLoad: load,
                  traits: traits, fits: fits, bestIntensity: best, durations: durations,
-                 neverAutoPromote: neverAuto, hiddenForTags: hiddenFor, evidence: evidence,
+                 neverAutoPromote: neverAuto, libraryOnly: libraryOnly, hiddenForTags: hiddenFor, evidence: evidence,
                  evidenceNote: note, healthySamplesOnly: healthy, warnings: warnings,
                  steps: steps, player: player)
     }

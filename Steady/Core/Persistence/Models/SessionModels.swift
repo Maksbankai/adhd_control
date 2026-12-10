@@ -20,6 +20,12 @@ final class EmergencySession {
     var refocusLoops: Int = 0
     var choiceRaw: String?
     var helpRatingRaw: String?
+    /// "Someone provoked this / it's about a person". nil = not answered.
+    var provoked: Bool?
+    /// "Did you avoid doing the thing you felt the urge to do?" (UrgeOutcome raw). nil = skipped.
+    var urgeOutcomeRaw: String?
+    /// Started as Quick, then chose "Keep going".
+    var extendedFromQuick: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \StageResult.session)
     var stages: [StageResult] = []
@@ -48,6 +54,11 @@ final class EmergencySession {
     var variant: DurationVariant {
         get { DurationVariant(rawValue: variantRaw) ?? .standard }
         set { variantRaw = newValue.rawValue }
+    }
+
+    var urgeOutcome: UrgeOutcome? {
+        get { urgeOutcomeRaw.flatMap(UrgeOutcome.init(rawValue:)) }
+        set { urgeOutcomeRaw = newValue?.rawValue }
     }
 }
 

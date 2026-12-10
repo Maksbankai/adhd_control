@@ -10,10 +10,14 @@ enum ExerciseID: String, Codable, Sendable, CaseIterable {
     case nameFeeling, anotherWay, twoLineNote
     // Choose (action plans)
     case stopSkill, takeBreak, pauseBeforeReplying, reachOut, prosCons, oppositeAction, sootheSenses
+    // Later, when calm (library only, never part of Emergency Mode)
+    case playLater
 }
 
 enum ExerciseStage: String, Codable, Sendable, CaseIterable {
     case regulate, refocus, understand, choose
+    /// Library-only items for calm moments. Emergency Mode never offers them.
+    case later
 
     var title: String {
         switch self {
@@ -21,6 +25,7 @@ enum ExerciseStage: String, Codable, Sendable, CaseIterable {
         case .refocus: return "Refocus"
         case .understand: return "Understand"
         case .choose: return "Choose a next step"
+        case .later: return "Later, when calm"
         }
     }
 }
@@ -32,7 +37,11 @@ enum CognitiveLoad: Int, Sendable, Comparable {
 
 enum ExerciseTrait: String, Sendable {
     case usesBreath, externalAnchor, bodyActive, inwardBodyFocus, gameLike,
-         externallyPaced, raisesArousal, requiresHealthCaution
+         externallyPaced, raisesArousal, requiresHealthCaution,
+         /// Attention is guided (counting, a pacer, "notice your hands") rather than silent holding.
+         /// Activities with this kind of cognitive component did better in the anger meta-analysis
+         /// (addendum 2026-12-10, A4).
+         guidedAttention
 }
 
 enum FitTag: String, Sendable, CaseIterable {
@@ -145,6 +154,8 @@ struct Exercise: Identifiable, Sendable, Hashable {
     let durations: Set<DurationVariant>
     /// Cold exposure and physical exercise are never promoted automatically (research rule).
     let neverAutoPromote: Bool
+    /// Library only: never eligible in Emergency Mode or as an alternative (addendum A1/A2).
+    let libraryOnly: Bool
     let hiddenForTags: Set<EmotionTag>
     let evidence: EvidenceGrade
     let evidenceNote: String

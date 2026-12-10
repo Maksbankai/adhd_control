@@ -79,6 +79,24 @@ struct IntensityStageView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .leading, spacing: Spacing.s) {
+                    Text("Did someone provoke this, or is it about a person? (optional)")
+                        .font(.headline)
+                        .foregroundStyle(Color.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: Spacing.s) {
+                        ChipButton(title: "Yes", isSelected: vm.state.provoked == true,
+                                   identifier: "provoked.yes") {
+                            vm.send(.setProvoked(vm.state.provoked == true ? nil : true))
+                        }
+                        ChipButton(title: "No", isSelected: vm.state.provoked == false,
+                                   identifier: "provoked.no") {
+                            vm.send(.setProvoked(vm.state.provoked == false ? nil : false))
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: Spacing.s) {
                     Text("How long?")
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
@@ -106,9 +124,11 @@ struct IntensityStageView: View {
     }
 }
 
-// MARK: - Interrupt (STOP)
+// MARK: - Interrupt
 
 struct InterruptView: View {
+    var showDistance = false
+    var onDistance: () -> Void = {}
     let onNext: () -> Void
 
     var body: some View {
@@ -119,19 +139,73 @@ struct InterruptView: View {
                 .accessibilityHidden(true)
             StageHeading(text: "Stop. Step back.", subtitle: "Don't act yet. Take one slow breath out.")
             VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("S  Stop. Don't react yet.")
-                Text("T  Take a step back.")
-                Text("O  Observe what is around you.")
-                Text("P  Proceed with care.")
+                Text("Stop. Don't react yet.")
+                Text("Take a step back.")
+                Text("Notice what is around you.")
+                Text("Then choose with care.")
             }
             .font(.title3)
             .foregroundStyle(Color.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
 
+            if showDistance {
+                DistanceCard(onStepAway: onDistance)
+            }
+
             Button("Next", action: onNext)
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("interrupt.next")
+        }
+    }
+}
+
+// MARK: - Get some distance
+
+/// Offered next to breathing when someone provoked this and intensity is high [CR].
+struct DistanceCard: View {
+    let onStepAway: () -> Void
+
+    var body: some View {
+        Card {
+            Text("Get some distance")
+                .font(.headline)
+                .foregroundStyle(Color.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text("If you can, leave the room or step away for a few minutes. Take your phone. Breathe out slowly as you go.")
+                .font(.body)
+                .foregroundStyle(Color.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(ChooseCopy.breakCaveat)
+                .font(.callout)
+                .foregroundStyle(Color.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("I'm stepping away", action: onStepAway)
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("distance.stepAway")
+        }
+        // .contain first, so the card's identifier is not copied onto the button.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("distance.card")
+    }
+}
+
+// MARK: - Keep going after Quick
+
+struct KeepGoingView: View {
+    let onKeepGoing: () -> Void
+    let onNotNow: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.l) {
+            StageHeading(text: "That was a first step.",
+                         subtitle: "Calming often takes a few minutes. Want to keep going?")
+            Button("Keep going (about 5 min)", action: onKeepGoing)
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("keepGoing.yes")
+            Button("Not now", action: onNotNow)
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("keepGoing.no")
         }
     }
 }
@@ -151,6 +225,16 @@ struct ExerciseStageView: View {
                 .font(.headline)
                 .foregroundStyle(Color.textSecondary)
 
+            if isRegulate {
+                // Expectation-setting (addendum D1) [CR copy].
+                Text(EmergencyCopy.expectation)
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("regulate.expectation")
+            }
+
             if vm.state.showBreatheNormally {
                 Text("Breathe normally. You're okay to stop.")
                     .font(.title3.weight(.semibold))
@@ -167,6 +251,10 @@ struct ExerciseStageView: View {
                                    testing: vm.settings.testing) {
                     vm.send(.finished)
                 }
+            }
+
+            if isRegulate && vm.showsDistanceOption {
+                DistanceCard { vm.send(.getDistance) }
             }
 
             VStack(spacing: Spacing.s) {
@@ -277,8 +365,8 @@ struct UnderstandView: View {
                 nextButton
             case 3 where mode == .labelAndReframe:
                 StageHeading(text: "Facts or story?",
-                             subtitle: "Facts are what a camera would see. The story is what your mind adds. Both are optional.")
-                TextField("What happened, just the facts", text: $facts, axis: .vertical)
+                             subtitle: "Facts are what a camera would see. The story is what your mind adds. A few words is enough. No need to go over details. Both are optional.")
+                TextField("A few words: what a camera would see", text: $facts, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...3)
                     .accessibilityIdentifier("understand.facts")
@@ -420,7 +508,7 @@ struct ChooseView: View {
                 .accessibilityIdentifier("choose.textSupport")
             }
 
-            Button("STOP: pause before you act") { vm.send(.chose(.stopSkill)) }
+            Button("Stop, step back, then choose") { vm.send(.chose(.stopSkill)) }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("choose.stop")
 
@@ -428,7 +516,7 @@ struct ChooseView: View {
                 Button("Two-sided pros and cons") { vm.send(.chose(.prosCons)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("choose.prosCons")
-                Button("Opposite action, if it's safe and kind to you") { vm.send(.chose(.oppositeAction)) }
+                Button("Do the opposite of the urge, if it's safe and kind to you") { vm.send(.chose(.oppositeAction)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("choose.opposite")
             }
@@ -455,6 +543,24 @@ struct FeedbackView: View {
                 IntensityPicker(selection: $vm.finalIntensity, idPrefix: "feedback.intensity",
                                 previous: vm.state.initialIntensity)
             }
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Did you avoid doing the thing you felt the urge to do? (optional)")
+                    .font(.headline)
+                    .foregroundStyle(Color.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Spacing.s) {
+                    ForEach(UrgeOutcome.allCases, id: \.self) { outcome in
+                        ChipButton(title: outcome.title, isSelected: vm.state.urgeOutcome == outcome,
+                                   identifier: "feedback.urge.\(outcome.rawValue)") {
+                            vm.send(.setUrgeOutcome(vm.state.urgeOutcome == outcome ? nil : outcome))
+                        }
+                    }
+                    ChipButton(title: "Skip", isSelected: false, identifier: "feedback.urge.skip") {
+                        vm.send(.setUrgeOutcome(nil))
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: Spacing.m) {
                 Button("Helped") { vm.send(.rateSession(.helped, finalIntensity: vm.finalIntensity)) }
                     .buttonStyle(PrimaryButtonStyle())
@@ -510,8 +616,10 @@ struct AlternativeView: View {
 
 struct DoneView: View {
     let vm: EmergencyViewModel
+    @Environment(AppEnvironment.self) private var env
     @State private var showJournal = false
     @State private var noteSaved = false
+    @State private var showCrisis = false
 
     var body: some View {
         VStack(spacing: Spacing.l) {
@@ -521,6 +629,7 @@ struct DoneView: View {
                 .accessibilityHidden(true)
             StageHeading(text: "You made it through this. That took effort.",
                          subtitle: "Support is always one tap away.")
+            InDangerButton(identifier: "done.inDanger") { showCrisis = true }
             Button("Back to Home") { vm.closeAfterDone() }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("done.home")
@@ -536,6 +645,11 @@ struct DoneView: View {
                     .accessibilityIdentifier("done.noteSaved")
             }
         }
+        .fullScreenCover(isPresented: $showCrisis) {
+            CrisisScreen()
+                .environment(env)
+                .modelContainer(env.container)
+        }
         .sheet(isPresented: $showJournal) {
             NavigationStack {
                 JournalEntryEditor(entry: nil, sessionID: vm.sessionID,
@@ -545,4 +659,10 @@ struct DoneView: View {
             }
         }
     }
+}
+
+/// Short Emergency Mode copy. [CR] wording.
+enum EmergencyCopy {
+    /// Calming was weaker in provoked participants (addendum 2026-12-10, D1).
+    static let expectation = "In the heat of the moment, calming can feel weaker. That's normal. Keep going, or get some distance."
 }

@@ -35,7 +35,7 @@ enum DurationVariant: String, Codable, Sendable, CaseIterable {
 
     var subtitle: String {
         switch self {
-        case .quick: return "About 1 min"
+        case .quick: return "About 1 min. A first step"
         case .standard: return "2-3 min"
         case .deep: return "5-10 min"
         }
@@ -50,7 +50,7 @@ enum DurationVariant: String, Codable, Sendable, CaseIterable {
         case (.standard, .refocus): return 120
         case (.deep, .regulate): return 600
         case (.deep, .refocus): return 180
-        case (_, .understand), (_, .choose): return 600
+        case (_, .understand), (_, .choose), (_, .later): return 600
         }
     }
 
@@ -83,12 +83,27 @@ enum HelpRating: String, Codable, Sendable, CaseIterable {
     }
 }
 
+/// Optional behavioural check on the feedback screen: "Did you avoid doing the thing
+/// you felt the urge to do?" Self-rated intensity alone is not proof of benefit
+/// (addendum 2026-12-10, B3). nil = not answered.
+enum UrgeOutcome: String, Codable, Sendable, CaseIterable {
+    case yes, partly, no
+
+    var title: String {
+        switch self {
+        case .yes: return "Yes"
+        case .partly: return "Partly"
+        case .no: return "No"
+        }
+    }
+}
+
 enum SessionOutcome: String, Codable, Sendable {
     case completed, exited, crisis, abandoned
 }
 
 enum StageCompletion: String, Codable, Sendable {
-    case completed, skipped, stopped, madeWorse, declinedBreathing, physicalSymptom, switched
+    case completed, skipped, stopped, madeWorse, declinedBreathing, physicalSymptom, switched, steppedAway
 }
 
 enum BreathingComfort: String, Codable, Sendable, CaseIterable {

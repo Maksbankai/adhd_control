@@ -20,6 +20,8 @@ enum EmergencyStage: Equatable, Hashable, Sendable {
     case refocus
     case understand(UnderstandMode)
     case choose
+    /// After a Quick regulate: "That was a first step. Keep going (about 5 min)?"
+    case keepGoingOffer
     case feedback
     /// Shown right after "Made it worse" on the feedback screen.
     case alternative
@@ -35,6 +37,7 @@ enum EmergencyStage: Equatable, Hashable, Sendable {
         case .refocus: return "refocus"
         case .understand(let m): return "understand.\(m.rawValue)"
         case .choose: return "choose"
+        case .keepGoingOffer: return "keepGoingOffer"
         case .feedback: return "feedback"
         case .alternative: return "alternative"
         case .crisis: return "crisis"
@@ -52,6 +55,8 @@ enum EmergencyStage: Equatable, Hashable, Sendable {
 enum EmergencyEvent: Equatable, Sendable {
     case answeredDanger(DangerAnswer)
     case setVariant(DurationVariant)
+    /// Optional "Did someone provoke this / is it about a person?" on the first rating. nil = unanswered.
+    case setProvoked(Bool?)
     case rated(Int?, tag: EmotionTag?)
     case finished
     case skip, back, pause, resume, exit
@@ -60,6 +65,12 @@ enum EmergencyEvent: Equatable, Sendable {
     case labelled(String?)
     case chose(ChoiceOption)
     case rateSession(HelpRating?, finalIntensity: Int?)
+    /// Optional behavioural outcome on the feedback screen. nil = skipped.
+    case setUrgeOutcome(UrgeOutcome?)
+    /// Quick was a first step: continue into a longer (about 5 min) regulate sequence.
+    case keepGoing
+    /// "Get some distance": step away / leave the room (offered when provoked and high).
+    case getDistance
     case stopForNow
     case openCrisis, leaveCrisis
 }
@@ -81,15 +92,21 @@ struct FlowConfig: Sendable, Equatable {
     var maxRefocusLoops = 2        // 1 for self-described ADHD + BPD [CR]
     var unknownIntensity = 7
     var maxAlternatives = 2
+    /// After Quick, offer "Keep going" when the re-rating is at or above this (addendum C2) [CR].
+    var keepGoingThreshold = 4
 
     init(highThreshold: Int = 7, lowThreshold: Int = 3, maxRefocusLoops: Int = 2,
-         unknownIntensity: Int = 7, maxAlternatives: Int = 2) {
+         unknownIntensity: Int = 7, maxAlternatives: Int = 2, keepGoingThreshold: Int = 4) {
         self.highThreshold = highThreshold
         self.lowThreshold = lowThreshold
         self.maxRefocusLoops = maxRefocusLoops
         self.unknownIntensity = unknownIntensity
         self.maxAlternatives = maxAlternatives
+        self.keepGoingThreshold = keepGoingThreshold
     }
+
+    /// Variant used when the user keeps going after Quick: about 5 min of Regulate.
+    static let keepGoingVariant: DurationVariant = .deep
 
     static func forProfile(_ kind: ProfileKind) -> FlowConfig {
         FlowConfig(maxRefocusLoops: kind == .both ? 1 : 2)
@@ -103,6 +120,12 @@ struct EmergencyState: Equatable, Sendable {
     var initialIntensity: Int?
     var latestIntensity: Int?
     var tag: EmotionTag?
+    /// "Someone provoked this / it's about a person". nil = not answered.
+    var provoked: Bool?
+    /// Answer to "Did you avoid doing the thing you felt the urge to do?". nil = skipped.
+    var urgeOutcome: UrgeOutcome?
+    /// The user started with Quick and chose "Keep going".
+    var extendedFromQuick = false
     var refocusLoops = 0
     var recheckAfter: EmergencyStage = .regulate
     var currentExercise: ExerciseID?
@@ -144,6 +167,15 @@ struct EmergencyFlow: Sendable {
     }
 
     var effectiveIntensity: Int { state.latestIntensity ?? config.unknownIntensity }
+
+    /// "Get some distance" is shown next to breathing on Interrupt and Regulate when the
+    /// user said someone provoked this and intensity is high: calming alone was not
+    /// significant in provoked participants (addendum 2026-12-10, B4) [CR].
+    var showsDistanceOption: Bool {
+        guard state.provoked == true else { return false }
+        guard state.stage == .interrupt || state.stage == .regulate else { return false }
+        return effectiveIntensity >= config.highThreshold
+    }
 
     /// Alternatives for "Try something else" in the current exercise stage.
     var switchOptions: [ExerciseID] {
@@ -201,6 +233,9 @@ struct EmergencyFlow: Sendable {
         case (.intensity(.initial), .setVariant(let v)):
             state.variant = v
             return []
+        case (.intensity(.initial), .setProvoked(let value)):
+            state.provoked = value
+            return []
         case (.intensity(.initial), .rated(let n, let tag)):
             state.initialIntensity = n
             state.latestIntensity = n
@@ -213,9 +248,30 @@ struct EmergencyFlow: Sendable {
         case (.intensity(.initial), .skip):
             return send(.rated(nil, tag: nil))
 
-        // Interrupt (STOP).
+        // Interrupt.
         case (.interrupt, .finished), (.interrupt, .skip):
             return enterExercise(.regulate)
+
+        // Get some distance (provoked + high), from Interrupt or Regulate.
+        case (.interrupt, .getDistance), (.regulate, .getDistance):
+            guard showsDistanceOption else { return [] }
+            let record = EmergencyEffect.recordStage(state.stage, state.currentExercise, .steppedAway)
+            push()
+            state.lastExercise = state.currentExercise ?? state.lastExercise
+            state.currentExercise = nil
+            state.showBreatheNormally = false
+            state.returnToFeedback = false
+            state.choice = .timeOut
+            state.stage = .feedback
+            return [.stopCues, record, .recordChoice(.timeOut)]
+
+        // Keep going after Quick.
+        case (.keepGoingOffer, .keepGoing):
+            state.variant = FlowConfig.keepGoingVariant
+            state.extendedFromQuick = true
+            return [.recordStage(.keepGoingOffer, nil, .completed)] + enterExercise(.regulate)
+        case (.keepGoingOffer, .skip):
+            return [.recordStage(.keepGoingOffer, nil, .skipped)] + advance(to: .choose)
 
         // Regulate / Refocus.
         case (.regulate, .finished), (.regulate, .skip), (.refocus, .finished), (.refocus, .skip):
@@ -294,6 +350,9 @@ struct EmergencyFlow: Sendable {
             return advance(to: .feedback)
 
         // Feedback.
+        case (.feedback, .setUrgeOutcome(let value)):
+            state.urgeOutcome = value
+            return []
         case (.feedback, .rateSession(let rating, let finalValue)):
             if let finalValue { state.latestIntensity = finalValue }
             var effects: [EmergencyEffect] = []
@@ -365,8 +424,11 @@ struct EmergencyFlow: Sendable {
     }
 
     private mutating func routeAfterRecheck() -> [EmergencyEffect] {
-        if state.variant == .quick { return advance(to: .choose) }
         let i = effectiveIntensity
+        if state.variant == .quick {
+            // Quick is a first step: offer to continue while intensity stays up.
+            return advance(to: i >= config.keepGoingThreshold ? .keepGoingOffer : .choose)
+        }
         if i >= config.highThreshold {
             if state.refocusLoops < config.maxRefocusLoops { return enterExercise(.refocus) }
             state.suggestSafetyPlan = true

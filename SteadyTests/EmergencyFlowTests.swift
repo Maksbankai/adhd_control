@@ -49,8 +49,118 @@ struct EmergencyFlowTests {
         var flow = EmergencyFlow.make(.quick)
         flow.run([.answeredDanger(.no), .rated(7, tag: nil)])
         #expect(flow.state.stage == .regulate)
-        flow.run([.finished, .rated(4, tag: nil)])
+        flow.run([.finished, .rated(3, tag: nil)])
+        // Calm enough: no "keep going" offer, straight to Choose.
         #expect(flow.state.stage == .choose)
+    }
+
+    @Test func quickThenKeepGoingContinuesIntoLongerRegulate() {
+        var flow = EmergencyFlow.make(.quick)
+        flow.run([.answeredDanger(.no), .rated(8, tag: nil), .finished, .rated(6, tag: nil)])
+        #expect(flow.state.stage == .keepGoingOffer)
+        let effects = flow.send(.keepGoing)
+        #expect(flow.state.stage == .regulate)
+        #expect(flow.state.variant == FlowConfig.keepGoingVariant)
+        #expect(flow.state.extendedFromQuick)
+        #expect(flow.state.currentExercise != nil)
+        #expect(effects.contains(.recordStage(.keepGoingOffer, nil, .completed)))
+        #expect(effects.contains { if case .startExercise = $0 { return true } else { return false } })
+        // Now a full sequence: re-rate, then normal routing (not Quick's shortcut to Choose).
+        flow.run([.finished, .rated(2, tag: nil)])
+        #expect(flow.state.stage == .understand(.labelAndReframe))
+    }
+
+    @Test func quickKeepGoingNotNowGoesToChoose() {
+        var flow = EmergencyFlow.make(.quick)
+        flow.run([.answeredDanger(.no), .rated(8, tag: nil), .finished, .rated(5, tag: nil)])
+        #expect(flow.state.stage == .keepGoingOffer)
+        let effects = flow.send(.skip)
+        #expect(flow.state.stage == .choose)
+        #expect(!flow.state.extendedFromQuick)
+        #expect(flow.state.variant == .quick)
+        #expect(effects.contains(.recordStage(.keepGoingOffer, nil, .skipped)))
+        // Crisis is still one tap away from the offer.
+        var offer = EmergencyFlow.make(.quick)
+        offer.run([.answeredDanger(.no), .rated(8, tag: nil), .finished, .skip])
+        #expect(offer.state.stage == .keepGoingOffer)
+        _ = offer.send(.openCrisis)
+        #expect(offer.state.stage == .crisis)
+        _ = offer.send(.leaveCrisis)
+        #expect(offer.state.stage == .keepGoingOffer)
+    }
+
+    @Test func keepGoingIsIgnoredOutsideTheOffer() {
+        var flow = EmergencyFlow.make()
+        flow.run([.answeredDanger(.no), .rated(8, tag: nil), .finished])
+        #expect(flow.send(.keepGoing).isEmpty)
+        #expect(flow.state.stage == .regulate)
+        #expect(flow.state.variant == .standard)
+    }
+
+    @Test func provokedAndHighSurfacesDistanceOption() {
+        var flow = EmergencyFlow.make()
+        flow.run([.answeredDanger(.no), .setProvoked(true), .rated(8, tag: .anger)])
+        #expect(flow.state.provoked == true)
+        #expect(flow.state.stage == .interrupt)
+        #expect(flow.showsDistanceOption)
+        _ = flow.send(.finished)
+        #expect(flow.state.stage == .regulate)
+        #expect(flow.state.currentExercise != nil)   // breathing still offered alongside
+        #expect(flow.showsDistanceOption)
+        let current = flow.state.currentExercise
+        let effects = flow.send(.getDistance)
+        #expect(flow.state.stage == .feedback)
+        #expect(flow.state.choice == .timeOut)
+        #expect(effects.contains(.recordChoice(.timeOut)))
+        #expect(effects.contains(.recordStage(.regulate, current, .steppedAway)))
+        #expect(effects.contains(.stopCues))
+    }
+
+    @Test func provokedQuickHighShowsDistanceOnRegulate() {
+        var flow = EmergencyFlow.make(.quick)
+        flow.run([.answeredDanger(.no), .setProvoked(true), .rated(9, tag: nil)])
+        #expect(flow.state.stage == .regulate)
+        #expect(flow.showsDistanceOption)
+    }
+
+    @Test("No distance option unless provoked and 7+",
+          arguments: [(Bool?.none, 9), (Bool?.some(false), 9), (Bool?.some(true), 6)])
+    func noDistanceOptionOtherwise(provoked: Bool?, intensity: Int) {
+        var flow = EmergencyFlow.make()
+        flow.run([.answeredDanger(.no), .setProvoked(provoked), .rated(intensity, tag: nil)])
+        #expect(flow.state.stage == .interrupt)
+        #expect(!flow.showsDistanceOption)
+        #expect(flow.send(.getDistance).isEmpty)
+        #expect(flow.state.stage == .interrupt)
+        _ = flow.send(.finished)
+        #expect(!flow.showsDistanceOption)
+    }
+
+    @Test func distanceOptionNotShownOnRefocusOrLaterStages() {
+        var flow = EmergencyFlow.make()
+        flow.run([.answeredDanger(.no), .setProvoked(true), .rated(9, tag: nil), .finished, .finished,
+                  .rated(9, tag: nil)])
+        #expect(flow.state.stage == .refocus)
+        #expect(!flow.showsDistanceOption)
+    }
+
+    @Test func urgeOutcomeIsStoredOnFeedback() {
+        var flow = EmergencyFlow.make()
+        flow.run([.answeredDanger(.no), .rated(5, tag: nil), .finished, .finished,
+                  .rated(2, tag: nil), .skip, .chose(.okForNow)])
+        #expect(flow.state.stage == .feedback)
+        _ = flow.send(.setUrgeOutcome(.partly))
+        #expect(flow.state.urgeOutcome == .partly)
+        _ = flow.send(.setUrgeOutcome(nil))
+        #expect(flow.state.urgeOutcome == nil)
+        _ = flow.send(.setUrgeOutcome(.yes))
+        let effects = flow.send(.rateSession(.helped, finalIntensity: 2))
+        #expect(effects.contains(.finish(.completed)))
+        #expect(flow.state.urgeOutcome == .yes)
+        // Ignored outside the feedback screen.
+        var early = EmergencyFlow.make()
+        early.run([.answeredDanger(.no), .setUrgeOutcome(.no)])
+        #expect(early.state.urgeOutcome == nil)
     }
 
     @Test func skippedRatingIsTreatedAsHigh() {
@@ -264,7 +374,8 @@ struct EmergencyFlowTests {
             .chose(.okForNow), .chose(.prosCons), .chose(.timeOut),
             .rateSession(.helped, finalIntensity: 2), .rateSession(.worse, finalIntensity: 8),
             .switchExercise(.pressPalms), .switchExercise(.breathSlowExhale), .stopForNow,
-            .openCrisis, .leaveCrisis, .setVariant(.quick)
+            .openCrisis, .leaveCrisis, .setVariant(.quick),
+            .setProvoked(true), .keepGoing, .getDistance, .setUrgeOutcome(.partly)
         ]
         for _ in 0..<300 {
             var flow = EmergencyFlow.make()
@@ -277,6 +388,10 @@ struct EmergencyFlowTests {
                 // 1. No cognitive stage while intensity is high.
                 if s.stage.isCognitive {
                     #expect(flow.effectiveIntensity < 7)
+                }
+                // 2. "Get some distance" only with provoked + high, on Interrupt / Regulate.
+                if flow.showsDistanceOption {
+                    #expect(s.provoked == true && flow.effectiveIntensity >= 7)
                 }
                 // 3. Excluded exercises are never current.
                 if let current = s.currentExercise, s.stage == .regulate || s.stage == .refocus {

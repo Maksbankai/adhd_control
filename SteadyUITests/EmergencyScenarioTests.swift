@@ -67,6 +67,9 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.finishExercise()
 
         app.rate(4)
+        // Quick is a first step: at 4+ the app offers to keep going. Decline here.
+        XCTAssertTrue(app.waitFor("keepGoing.yes"))
+        app.tapElement("keepGoing.no")
         XCTAssertTrue(app.waitFor("choose.plan.0"))
         let plan = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "in an argument")).firstMatch
@@ -290,5 +293,56 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.finishExercise()
         app.rate(9)
         XCTAssertTrue(app.waitFor("choose.safetyPlanCard"))
+    }
+
+    // 12. Provoked and high: "Get some distance" next to breathing; urge question reaches Stats
+    @MainActor
+    func test12_provokedHighOffersDistance() {
+        let app = launch(["-profile", "none", "-region", "US"])
+        app.startEmergency()
+        app.tapElement("danger.no")
+        app.tapElement("intensity.8")
+        app.tapElement("provoked.yes")
+        app.tapElement("intensity.continue")
+
+        XCTAssertTrue(app.waitFor("interrupt.next"))
+        XCTAssertTrue(app.waitFor("distance.stepAway"), "Distance option missing on Interrupt")
+        app.skipInterrupt()
+
+        XCTAssertTrue(app.waitFor("regulate.exercise"), "Breathing/regulate exercise missing")
+        XCTAssertTrue(app.waitFor("distance.stepAway"), "Distance option missing on Regulate")
+        XCTAssertTrue(app.waitFor("regulate.expectation"))
+        XCTAssertTrue(app.waitFor("stage.inDanger"))
+        app.tapElement("distance.stepAway")
+
+        XCTAssertTrue(app.waitFor("feedback.helped"))
+        app.tapElement("feedback.urge.yes")
+        app.tapElement("feedback.helped")
+        XCTAssertTrue(app.waitFor("done.inDanger"), "Crisis button missing on Done")
+        app.tapElement("done.home")
+
+        app.tapElement("home.stats")
+        let row = app.node("stats.urge.yes")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Urge outcome row missing in Stats")
+        XCTAssertTrue(row.label.contains("1"), "Expected 1 avoided urge, got: \(row.label)")
+    }
+
+    // 13. Quick is a first step: "Keep going (about 5 min)" continues into a longer regulate
+    @MainActor
+    func test13_quickKeepGoing() {
+        let app = launch(["-profile", "none", "-duration", "quick"])
+        app.startEmergency()
+        app.answerNoAndRate(7)
+        XCTAssertTrue(app.waitFor("regulate.exercise"))
+        app.finishExercise()
+        app.rate(6)
+
+        XCTAssertTrue(app.waitFor("keepGoing.yes"))
+        XCTAssertTrue(app.waitFor("stage.inDanger"))
+        app.tapElement("keepGoing.yes")
+        XCTAssertTrue(app.waitFor("regulate.exercise"), "Keep going did not start a regulate exercise")
+        app.finishExercise()
+        app.rate(2)
+        XCTAssertTrue(app.waitFor("understand.label.angry"), "Keep going should continue into the full sequence")
     }
 }

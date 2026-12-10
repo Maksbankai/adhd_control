@@ -11,7 +11,7 @@
   - an alternative is offered at once on "made it worse";
   - breathing can be turned off, with a dizziness exit.
 - Recommendation engine: rule-based, integer scores, uses profile and history. Exercises the user rated "worse" are never auto-picked again.
-- Exercise library of 23 exercises with filters, search, detail view and a stand-alone player.
+- Exercise library (26 exercises after the 2026-12-10 research update) with filters, search, detail view and a stand-alone player.
 - Toolkit (favourites, if-then plans, break script, calm messages), Journal, Triggers, Stats (Swift Charts).
 - Safety:
   - safety plan and trusted contacts;
@@ -25,6 +25,31 @@
   - complete file protection, excluded from backup;
   - privacy cover in the app switcher;
   - PrivacyInfo.xcprivacy.
+
+## Done (research update, 2026-12-10)
+
+Applied from `docs/research-addendum-2026-12-10.md` (section 4). Items marked [CR] still need clinical review.
+
+- Engine: equal starting priors for all calming techniques (B1); no "shorter is better" tie-break or Quick bonus (no dose-response evidence). Ratings and the user's own history still personalise the order.
+- Jogging, venting and any arousal-raising activity are never eligible in a route. Play-style movement is a library-only "Later, when calm" item, never auto-picked (A1, A2) [CR].
+- Muscle relaxation items renamed to plain "Relaxation: ..." names (A3); every auto-pickable Regulate item guides attention (count, pacer, "notice ...") (A4).
+- Quick is framed as "a first step": after a Quick regulate with a re-rating of 4 or more, the app offers "Keep going (about 5 min)", which continues into a longer regulate (Deep variant) and then the full sequence (C2) [CR].
+- Optional "Did someone provoke this, or is it about a person?" on the first rating, stored on the session. When provoked and intensity is 7+, Interrupt and Regulate show "Get some distance" next to breathing (B2, B4) [CR].
+- Optional behavioural outcome on feedback ("Did you avoid doing the thing you felt the urge to do?" yes / partly / no / skip), stored on the session and shown in Stats (B3).
+- Expectation line on Regulate: calming can feel weaker in the heat of the moment, and that is normal (D1) [CR copy].
+- Plain language instead of DBT names (STOP, opposite action) in user-facing copy; internal ids unchanged (D2). Disclaimer now says "a practice aid to use alongside care, not treatment" (D3). No mindfulness benefit claims (D5).
+- "I'm in danger" added to the Done screen and the exit confirmation; Deep-mode prompts ask for "a few words", never detailed recall (D3, D6) [CR].
+- Evidence notes in the catalogue match the corrected report (relaxation category, no separate breathing/time-out estimate, opposite action preliminary).
+
+## Not done from the addendum (needs a decision or clinical review first)
+
+- B4 second half: do not repeat the same technique after two failed re-ratings.
+- B5 "used a skill outside the app?" secondary outcome; B6 frequency-based nudge to review with a clinician.
+- C3 "keep going" control inside the Standard variant (Regulate up to about 5 min).
+- A5 calm-state "Practice" module for longer mindfulness/meditation.
+- D4 onboarding line that structured psychotherapy is the recommended BPD treatment (names a diagnosis; needs [CR] wording).
+- D7 refresher prompts for plans and skills (overlaps with Next item 9).
+- Local analysis of outcomes by provoked vs not (data is stored; no analysis view yet).
 
 ## Next
 

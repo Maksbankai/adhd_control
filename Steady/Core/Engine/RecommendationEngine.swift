@@ -74,6 +74,9 @@ struct RecommendationEngine: Sendable {
     }
 
     /// Eligible exercises, best first. Deterministic and total ordering.
+    /// Length is not a tie-break: the anger meta-analysis found no dose-response
+    /// (addendum 2026-12-10), so shorter is not ranked as better. Catalogue order is
+    /// only the last, arbitrary tie-break between otherwise equal options.
     func rankedExercises(_ input: RecommendationInput) -> [Exercise] {
         let scored = catalog
             .filter { isEligible($0, input) }
@@ -84,7 +87,6 @@ struct RecommendationEngine: Sendable {
             if a.score != b.score { return a.score > b.score }
             if a.worse != b.worse { return a.worse < b.worse }
             if a.ex.cognitiveLoad != b.ex.cognitiveLoad { return a.ex.cognitiveLoad < b.ex.cognitiveLoad }
-            if a.ex.typicalSeconds != b.ex.typicalSeconds { return a.ex.typicalSeconds < b.ex.typicalSeconds }
             return a.ex.catalogIndex < b.ex.catalogIndex
         }
         return sorted.map { $0.ex }
@@ -96,16 +98,17 @@ struct RecommendationEngine: Sendable {
     }
 
     func isEligible(_ ex: Exercise, _ input: RecommendationInput) -> Bool {
+        // "Later, when calm" items (play-style movement) are never part of a route.
+        if ex.libraryOnly { return false }
         if ex.stage != input.stage { return false }
         if input.sessionExcluded.contains(ex.id) { return false }
         if let tag = input.tag, ex.hiddenForTags.contains(tag) { return false }
         let avoidBreath = input.profile.breathingComfort == .avoid || input.breathingDeclinedThisSession
         if avoidBreath && ex.traits.contains(.usesBreath) { return false }
         if ex.traits.contains(.requiresHealthCaution) && !input.profile.coldCautionAccepted { return false }
-        if input.intensity >= highIntensity {
-            if ex.cognitiveLoad == .high { return false }
-            if ex.traits.contains(.raisesArousal) { return false }
-        }
+        // Arousal-raising activity (jogging-type exercise, venting) is never recommended.
+        if ex.traits.contains(.raisesArousal) { return false }
+        if input.intensity >= highIntensity && ex.cognitiveLoad == .high { return false }
         if input.profile.dissociationProne && ex.traits.contains(.inwardBodyFocus) { return false }
         if ex.typicalSeconds > input.variant.maxSeconds(for: input.stage) { return false }
         return true
@@ -135,9 +138,8 @@ struct RecommendationEngine: Sendable {
             total += 100
         }
         if input.profile.breathingComfort == .likes && ex.traits.contains(.usesBreath) { total += 50 }
-        if input.variant == .quick && ex.typicalSeconds * 2 <= input.variant.maxSeconds(for: ex.stage) {
-            total += 50
-        }
+        // No bonus for shorter items in Quick: no evidence that shorter works better, and
+        // Quick shortens every exercise anyway (fewer cycles). Eligibility still respects the budget.
         return total
     }
 }

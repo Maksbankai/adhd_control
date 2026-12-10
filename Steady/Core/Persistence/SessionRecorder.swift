@@ -64,6 +64,9 @@ final class SessionRecorder {
         session.emotionTag = state.tag
         session.madeWorseCount = state.madeWorseCount
         session.refocusLoops = state.refocusLoops
+        session.provoked = state.provoked
+        session.urgeOutcome = state.urgeOutcome
+        session.extendedFromQuick = state.extendedFromQuick
         if let rating { session.helpRatingRaw = rating.rawValue }
         save()
     }

@@ -143,6 +143,7 @@ struct EmergencyFlowView: View {
         switch vm.stage {
         case .alternative: return "Stop for now"
         case .interrupt: return "Next"
+        case .keepGoingOffer: return "Not now"
         default: return "Skip this step"
         }
     }
@@ -186,6 +187,12 @@ struct EmergencyFlowView: View {
                 Button("Leave") { vm.confirmExit() }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("exit.confirm")
+                if vm.stage != .crisis {
+                    InDangerButton(identifier: "exit.inDanger", compact: true) {
+                        vm.showExitConfirm = false
+                        vm.send(.openCrisis)
+                    }
+                }
             }
             .padding(Spacing.l)
             .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -203,7 +210,12 @@ struct EmergencyFlowView: View {
         case .intensity(let purpose):
             IntensityStageView(vm: vm, purpose: purpose)
         case .interrupt:
-            InterruptView { vm.send(.finished) }
+            InterruptView(showDistance: vm.showsDistanceOption,
+                          onDistance: { vm.send(.getDistance) },
+                          onNext: { vm.send(.finished) })
+        case .keepGoingOffer:
+            KeepGoingView(onKeepGoing: { vm.send(.keepGoing) },
+                          onNotNow: { vm.send(.skip) })
         case .regulate, .refocus:
             ExerciseStageView(vm: vm)
         case .understand(let mode):

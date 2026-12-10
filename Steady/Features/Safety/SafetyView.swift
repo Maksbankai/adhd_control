@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 enum Disclaimer {
-    static let text = "Steady is a self-help tool. It is not a medical device, not a diagnosis, not treatment and not an emergency service. It does not monitor you and cannot send help. If you are in danger, call your local emergency number. For ongoing support, talk to a doctor or therapist."
+    static let text = "Steady is a practice aid to use alongside care, not treatment. It is not a medical device, not a diagnosis and not an emergency service. It does not monitor you and cannot send help. If you are in danger, call your local emergency number. For ongoing support, talk to a doctor or therapist."
 }
 
 struct SafetyView: View {
