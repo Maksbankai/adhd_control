@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "2026-12-09",
+  "dataVersion": "2026-12-10",
   "fallback": {
     "emergency": [
       {
@@ -113,18 +113,20 @@
           "name": "Shout",
           "call": null,
           "text": "85258",
-          "textBody": null,
-          "hours": null,
-          "note": null,
+          "textBody": "SHOUT",
+          "hours": "24/7",
+          "note": "Text SHOUT to 85258. Free",
           "active": true,
-          "status": "unverified"
+          "status": "verified",
+          "notePl": "Wyślij SMS o treści SHOUT na 85258. Bezpłatnie"
         }
       ],
       "sources": [
         "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
-        "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/"
+        "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+        "https://giveusashout.org/"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "IE",
@@ -189,7 +191,7 @@
           "label": "Emergency",
           "labelPl": "Numer alarmowy",
           "number": "112",
-          "status": "unverified"
+          "status": "verified"
         }
       ],
       "lines": [
@@ -228,9 +230,10 @@
         }
       ],
       "sources": [
-        "https://www.telefonseelsorge.de/"
+        "https://www.telefonseelsorge.de/",
+        "https://digital-strategy.ec.europa.eu/en/policies/112"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "FR",
@@ -239,7 +242,7 @@
           "label": "Emergency",
           "labelPl": "Numer alarmowy",
           "number": "112",
-          "status": "unverified"
+          "status": "verified"
         },
         {
           "label": "SAMU",
@@ -263,9 +266,10 @@
         }
       ],
       "sources": [
-        "https://3114.fr/"
+        "https://3114.fr/",
+        "https://digital-strategy.ec.europa.eu/en/policies/112"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "ES",
@@ -302,12 +306,41 @@
           "label": "Emergency",
           "labelPl": "Numer alarmowy",
           "number": "112",
-          "status": "unverified"
+          "status": "verified"
         }
       ],
-      "lines": [],
-      "sources": [],
-      "verifiedOn": "2026-12-09"
+      "lines": [
+        {
+          "name": "Telefono Amico Italia",
+          "namePl": "Telefono Amico Italia",
+          "call": "02 2327 2327",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free",
+          "notePl": "Bezpłatnie",
+          "active": true,
+          "status": "verified"
+        },
+        {
+          "name": "Telefono Azzurro",
+          "namePl": "Telefono Azzurro",
+          "call": "19696",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Children and teens up to 18, and adults with concerns",
+          "notePl": "Dla dzieci i młodzieży do 18 lat oraz dorosłych",
+          "active": true,
+          "status": "verified"
+        }
+      ],
+      "sources": [
+        "https://www.telefonoamico.it/",
+        "https://azzurro.it/",
+        "https://digital-strategy.ec.europa.eu/en/policies/112"
+      ],
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "NL",
@@ -316,7 +349,7 @@
           "label": "Emergency",
           "labelPl": "Numer alarmowy",
           "number": "112",
-          "status": "unverified"
+          "status": "verified"
         }
       ],
       "lines": [
@@ -325,7 +358,7 @@
           "call": "113",
           "text": null,
           "textBody": null,
-          "hours": null,
+          "hours": "24/7",
           "note": "Free to call",
           "notePl": "Bezpłatne połączenie",
           "active": true,
@@ -343,9 +376,11 @@
         }
       ],
       "sources": [
-        "https://www.113.nl/"
+        "https://www.113.nl/",
+        "https://www.rijksoverheid.nl/contact/contactgids/stichting-113-zelfmoordpreventie",
+        "https://digital-strategy.ec.europa.eu/en/policies/112"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "AU",
@@ -422,7 +457,7 @@
           "hours": "24/7",
           "note": null,
           "active": true,
-          "status": "directory"
+          "status": "verified"
         },
         {
           "name": "Telefon doveriya",
@@ -444,13 +479,15 @@
           "note": "Children and teens only",
           "notePl": "Tylko dla dzieci i nastolatków",
           "active": true,
-          "status": "directory"
+          "status": "verified"
         }
       ],
       "sources": [
-        "https://findahelpline.com/countries/ru"
+        "https://findahelpline.com/countries/ru",
+        "https://psi.mchs.gov.ru/deyatelnost/distancionnaya-pomoshch-naseleniyu",
+        "https://telefon-doveria.ru/"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "UA",
@@ -478,7 +515,7 @@
       "sources": [
         "https://www.lifelineukraine.com/"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "PL",
@@ -487,7 +524,13 @@
           "label": "Emergency",
           "labelPl": "Numer alarmowy",
           "number": "112",
-          "status": "directory"
+          "status": "verified"
+        },
+        {
+          "label": "Ambulance",
+          "labelPl": "Pogotowie ratunkowe",
+          "number": "999",
+          "status": "verified"
         }
       ],
       "lines": [
@@ -497,10 +540,11 @@
           "call": "116 123",
           "text": null,
           "textBody": null,
-          "hours": null,
-          "note": null,
+          "hours": "24/7",
+          "note": "Adults only (18+). Run by Niebieska Linia IPZ PTP for NASK.",
           "active": true,
-          "status": "directory"
+          "status": "verified",
+          "notePl": "Dla osób dorosłych. Dyżury pełni Niebieska Linia IPZ PTP (na zlecenie NASK)."
         },
         {
           "name": "Helpline for children and young people",
@@ -508,31 +552,43 @@
           "call": "116 111",
           "text": null,
           "textBody": null,
-          "hours": null,
-          "note": null,
+          "hours": "24/7",
+          "note": "Free and anonymous. Run by Fundacja Dajemy Dzieciom Siłę.",
           "active": true,
-          "status": "directory"
+          "status": "verified",
+          "notePl": "Bezpłatny i anonimowy. Prowadzi Fundacja Dajemy Dzieciom Siłę."
         },
         {
-          "name": "Crisis support",
-          "namePl": "Wsparcie w kryzysie psychicznym",
+          "name": "Support Centre for adults in mental health crisis",
+          "namePl": "Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym",
           "call": "800 70 2222",
           "text": null,
           "textBody": null,
-          "hours": null,
-          "note": null,
+          "hours": "24/7",
+          "note": "Adults only. Free. Run by Fundacja ITAKA.",
           "active": true,
-          "status": "directory"
+          "status": "verified",
+          "notePl": "Dla osób dorosłych. Bezpłatnie. Prowadzi Fundacja ITAKA."
         }
       ],
       "sources": [
-        "https://findahelpline.com/countries/pl"
+        "https://www.gov.pl/web/numer-alarmowy-112",
+        "https://www.gov.pl/web/zdrowie/gdzie-uzyskac-pomoc-psychologiczna-i-psychiatryczna",
+        "https://www.gov.pl/web/cyfryzacja/dwie-linie-pomocy-jeden-cel-rusza-ogolnopolska-kampania-ministerstwa-cyfryzacji",
+        "https://www.gov.pl/web/cyfryzacja/infolinia-116-123--pierwsza-pomoc-psychologiczna-w-zasiegu-telefonu-i-internetu2",
+        "https://www.gov.pl/web/cyfryzacja/jest-ktos-taki-jak-116-111-rusza-kampania-spoleczna-ministerstwa-cyfryzacji-zachecajaca-mlodych-do-korzystania-ze-wsparcia-specjalistycznego"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "KZ",
       "emergency": [
+        {
+          "label": "Emergency",
+          "labelPl": "Numer alarmowy",
+          "number": "112",
+          "status": "verified"
+        },
         {
           "label": "Medical emergency",
           "labelPl": "Pogotowie ratunkowe",
@@ -547,16 +603,18 @@
           "call": "111",
           "text": null,
           "textBody": null,
-          "hours": null,
-          "note": null,
+          "hours": "24/7",
+          "note": "Contact centre for family matters and the rights of women and children. Not a general suicide line.",
           "active": true,
-          "status": "unverified"
+          "status": "verified",
+          "notePl": "Centrum kontaktowe w sprawach rodziny oraz praw kobiet i dzieci. To nie jest ogólny telefon zaufania w kryzysie suicydalnym."
         }
       ],
       "sources": [
-        "https://findahelpline.com/countries/kz"
+        "https://findahelpline.com/countries/kz",
+        "https://www.gov.kz/situations/677/1457?lang=en"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "BY",
@@ -587,7 +645,7 @@
           "call": "+375 17 311-00-99",
           "text": null,
           "textBody": null,
-          "hours": null,
+          "hours": "24/7",
           "note": null,
           "active": true,
           "status": "directory"
@@ -596,7 +654,7 @@
       "sources": [
         "https://findahelpline.com/countries/by"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "IN",
@@ -652,46 +710,49 @@
           "text": null,
           "textBody": null,
           "hours": null,
-          "note": null,
+          "note": "Connects to the local prefectural mental health line. Hours vary by region. Not from 050 IP phones. Call charges apply.",
           "active": true,
-          "status": "directory"
+          "status": "verified",
+          "notePl": "Łączy z lokalną prefekturalną linią zdrowia psychicznego. Godziny zależą od regionu. Nie działa z telefonów IP 050. Połączenie jest płatne."
         },
         {
           "name": "#Inochi SOS",
           "call": "0120-061-338",
           "text": null,
           "textBody": null,
-          "hours": null,
+          "hours": "24/7",
           "note": null,
           "active": true,
-          "status": "directory"
+          "status": "verified"
         },
         {
           "name": "Yorisoi Hotline",
           "call": "0120-279-338",
           "text": null,
           "textBody": null,
-          "hours": null,
+          "hours": "24/7",
           "note": null,
           "active": true,
-          "status": "directory"
+          "status": "verified"
         },
         {
           "name": "TELL Lifeline (English)",
           "call": "0800-300-8355",
           "text": null,
           "textBody": null,
-          "hours": null,
+          "hours": "Tue-Thu 09:00-23:00, Fri 09:00-02:00, Sat 09:00-Mon 23:00",
           "note": "Limited hours",
           "notePl": "W ograniczonych godzinach",
           "active": true,
-          "status": "directory"
+          "status": "verified"
         }
       ],
       "sources": [
-        "https://findahelpline.com/countries/jp"
+        "https://findahelpline.com/countries/jp",
+        "https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html",
+        "https://telljp.com/lifeline/"
       ],
-      "verifiedOn": "2026-12-09"
+      "verifiedOn": "2026-12-10"
     },
     {
       "region": "BR",

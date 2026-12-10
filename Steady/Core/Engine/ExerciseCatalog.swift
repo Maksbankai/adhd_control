@@ -133,7 +133,7 @@ enum ExerciseCatalog {
              stage: .regulate, kind: .grounding, index: 5, prior: calmingPrior, seconds: 45, load: .low,
              traits: [.bodyActive, .externalAnchor, .guidedAttention], fits: [.adhd, .bpd], best: 4...10,
              durations: [.quick, .standard],
-             evidence: .clinical, note: "Grounding through touch is common clinical practice. Not directly tested. Added for people who prefer not to focus on breathing [CR].",
+             evidence: .clinical, note: "Grounding through touch is common clinical practice. Not directly tested. Added for people who prefer not to focus on breathing.",
              healthy: false,
              warnings: ["Press gently. Skip any part that hurts."],
              steps: [
@@ -495,7 +495,7 @@ enum ExerciseCatalog {
              traits: [.bodyActive, .raisesArousal], fits: [], best: 0...3,
              durations: [.deep],
              neverAuto: true, libraryOnly: true,
-             evidence: .preliminary, note: "Preliminary: in one anger meta-analysis, ball sports, PE classes and aerobic exercise lowered anger a little, while jogging raised it. Small studies. This is not a calming step [CR].",
+             evidence: .preliminary, note: "Preliminary: in one anger meta-analysis, ball sports, PE classes and aerobic exercise lowered anger a little, while jogging raised it. Small studies. This is not a calming step.",
              healthy: true,
              warnings: ["Not for the heat of the moment. Use it when you feel 3 or lower.",
                         "Skip solo running when you're angry: in studies it tended to raise anger.",

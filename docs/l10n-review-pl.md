@@ -227,7 +227,7 @@ Known compromises:
 
 ## Crisis data (`Steady/Resources/crisis_resources.json`)
 
-Numbers and proper names are data and are not translated. Only the descriptive fields below have a Polish version (`labelPl`, `namePl`, `notePl`). No numbers were added; Polish lines are still "directory" status (findahelpline.com only) and need an official source.
+Numbers and proper names are data and are not translated. Only the descriptive fields below have a Polish version (`labelPl`, `namePl`, `notePl`). Polish lines were verified against gov.pl on 2026-12-10 (see rows below); Italian Telefono Amico and Telefono Azzurro were added.
 
 | Field | English | Polish | Reviewer notes |
 |---|---|---|---|
@@ -248,9 +248,11 @@ Numbers and proper names are data and are not translated. Only the descriptive f
 | line name (RU, 8-800-2000-122) [CR] | Children and teens helpline | Telefon zaufania dla dzieci i nastolatków | OK (not changed; numbers are verified separately) |
 | line note [CR] | Children and teens only | Tylko dla dzieci i nastolatków | OK (not changed; numbers are verified separately) |
 | line note [CR] | Temporarily not accepting calls or chats | Chwilowo nie przyjmuje połączeń ani czatów | OK (not changed; numbers are verified separately) |
-| line name (PL, 116 123) [CR] | Helpline for adults | Telefon zaufania dla dorosłych | OK (not changed; numbers are verified separately) |
-| line name (PL, 116 111) [CR] | Helpline for children and young people | Telefon zaufania dla dzieci i młodzieży | OK (not changed; numbers are verified separately) |
-| line name (PL, 800 70 2222) [CR] | Crisis support | Wsparcie w kryzysie psychicznym | OK (not changed; numbers are verified separately) |
+| line name (PL, 116 123) [CR] | Helpline for adults | Telefon zaufania dla dorosłych | OK. Now `verified` (gov.pl), 24/7. New note (`notePl`): "Dla osób dorosłych. Dyżury pełni Niebieska Linia IPZ PTP (na zlecenie NASK)." Please check wording. |
+| line name (PL, 116 111) [CR] | Helpline for children and young people | Telefon zaufania dla dzieci i młodzieży | OK. Now `verified` (gov.pl), 24/7. New `notePl`: "Bezpłatny i anonimowy. Prowadzi Fundacja Dajemy Dzieciom Siłę." |
+| line name (PL, 800 70 2222) [CR] | Support Centre for adults in mental health crisis | Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym | Changed: Wsparcie w kryzysie psychicznym → Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym — Reason: official name from gov.pl (Ministry of Health); the audience (adults only) was missing. Now `verified`, 24/7, free. New `notePl`: "Dla osób dorosłych. Bezpłatnie. Prowadzi Fundacja ITAKA." This resolves open question 4. |
+| emergency label (PL, 999) [CR] | Ambulance | Pogotowie ratunkowe | Added: 999 (MoH page: "dzwoń na pogotowie ratunkowe"), `verified`. |
+| line notes (KZ 111, JP 0570-064-556, GB Shout, IT lines) [CR] | see `crisis_resources.json` | KZ: "Centrum kontaktowe w sprawach rodziny oraz praw kobiet i dzieci. To nie jest ogólny telefon zaufania w kryzysie suicydalnym."; JP: "Łączy z lokalną prefekturalną linią zdrowia psychicznego. Godziny zależą od regionu. Nie działa z telefonów IP 050. Połączenie jest płatne."; GB: "Wyślij SMS o treści SHOUT na 85258. Bezpłatnie"; IT: "Bezpłatnie", "Dla dzieci i młodzieży do 18 lat oraz dorosłych" | Added 2026-12-10: new or changed Polish notes for verified lines. Please check wording. |
 | emergency label [CR] | Medical emergency | Pogotowie ratunkowe | OK (not changed; numbers are verified separately) |
 | line name (KZ, 111) [CR] | Counselling for women and children | Poradnictwo dla kobiet i dzieci | OK (not changed; numbers are verified separately) |
 | line name (BY, 133) [CR] | Helpline | Telefon zaufania | OK (not changed; numbers are verified separately) |

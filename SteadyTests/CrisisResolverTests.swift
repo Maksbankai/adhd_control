@@ -24,8 +24,9 @@ struct CrisisResolverTests {
         let info = resolver.resolve(regionOverride: nil, regionCode: "GB")
         #expect(info.emergency.first?.number == "999")
         #expect(info.lines.contains { $0.call == "116 123" })
-        // Unverified Shout line is not shown.
-        #expect(!info.lines.contains { $0.text == "85258" })
+        // Shout is verified (giveusashout.org) and shown with its text body.
+        let shout = info.lines.first { $0.text == "85258" }
+        #expect(shout?.textBody == "SHOUT")
     }
 
     @Test func ukraineHidesPausedLifelineAndFallsBackToDirectory() {
@@ -53,7 +54,7 @@ struct CrisisResolverTests {
     }
 
     @Test func directoryOnlyLinesAreMarked() {
-        let info = resolver.resolve(regionOverride: "JP", regionCode: nil)
+        let info = resolver.resolve(regionOverride: "BY", regionCode: nil)
         #expect(!info.lines.isEmpty)
         #expect(info.lines.allSatisfy { $0.status == .directory })
         #expect(info.note != nil)   // no officially verified line
