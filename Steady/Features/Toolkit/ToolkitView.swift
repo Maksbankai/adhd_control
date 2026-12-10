@@ -19,11 +19,11 @@ struct ToolkitView: View {
     var body: some View {
         List {
             Section {
-                Text("Favourites are suggested first in Emergency Mode when they fit how you feel.")
+                Text(L10n.tr("toolkit.favourites.note"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
                 if favourites.isEmpty {
-                    Text("No favourites yet. Add them from Exercises.")
+                    Text(L10n.tr("toolkit.favourites.empty"))
                         .foregroundStyle(Color.textSecondary)
                 }
                 ForEach(favourites) { item in
@@ -42,12 +42,12 @@ struct ToolkitView: View {
                     try? context.save()
                 }
             } header: {
-                Text("Favourites")
+                Text(L10n.tr("toolkit.favourites"))
             }
 
             Section {
                 if plans.isEmpty {
-                    Text("Write a plan while you're calm: \"If ___, then I ___.\"")
+                    Text(L10n.tr("toolkit.plans.empty"))
                         .foregroundStyle(Color.textSecondary)
                 }
                 ForEach(plans) { plan in
@@ -58,7 +58,7 @@ struct ToolkitView: View {
                             if plan.isPinned {
                                 Image(systemName: "pin.fill")
                                     .foregroundStyle(Color.accentWarm)
-                                    .accessibilityLabel("Pinned")
+                                    .accessibilityLabel(L10n.tr("toolkit.pinned"))
                             }
                             Text(plan.planText)
                                 .foregroundStyle(Color.textPrimary)
@@ -73,43 +73,43 @@ struct ToolkitView: View {
                 Button {
                     showNewPlan = true
                 } label: {
-                    Label("Add an if-then plan", systemImage: "plus")
+                    Label(L10n.tr("toolkit.addPlan"), systemImage: "plus")
                 }
                 .accessibilityIdentifier("toolkit.addPlan")
             } header: {
-                Text("My if-then plans")
+                Text(L10n.tr("toolkit.plans"))
             }
 
             Section {
-                Text("\"\(ChooseCopy.breakScript)\"")
+                Text(L10n.f("common.quoted", ChooseCopy.breakScript))
                     .foregroundStyle(Color.textPrimary)
                 Text(ChooseCopy.breakCaveat)
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             } header: {
-                Text("Break script")
+                Text(L10n.tr("toolkit.breakScript"))
             }
 
             Section {
                 ForEach(ChooseCopy.calmMessages, id: \.self) { message in
-                    Text("\u{201C}\(message)\u{201D}")
+                    Text(L10n.f("common.quoted", message))
                         .textSelection(.enabled)
                 }
-                Text("You send any message yourself. Wait until you feel calmer if you can.")
+                Text(L10n.tr("toolkit.messages.note"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             } header: {
-                Text("Calm message examples")
+                Text(L10n.tr("choose.calmExamples"))
             }
 
             Section {
-                NavigationLink("Trusted people") { TrustedContactsView() }
-                NavigationLink("My safety plan") { SafetyPlanEditor() }
+                NavigationLink(L10n.tr("safety.trustedPeople")) { TrustedContactsView() }
+                NavigationLink(L10n.tr("safety.myPlan")) { SafetyPlanEditor() }
             } header: {
-                Text("Support")
+                Text(L10n.tr("toolkit.support"))
             }
         }
-        .navigationTitle("Toolkit")
+        .navigationTitle(L10n.tr("home.dest.toolkit"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingPlan) { plan in
             NavigationStack { PlanEditor(existing: plan) }
@@ -132,54 +132,52 @@ struct PlanEditor: View {
     @State private var pinned = false
     @State private var loaded = false
 
-    static let templates: [(String, String)] = [
-        ("I feel heat in my face", "breathe out slowly 5 times"),
-        ("I want to send a message while upset", "wait 20 minutes before sending"),
-        ("I notice my voice getting louder", "say \"I need a break\" and step outside for 10 minutes")
-    ]
+    static var templates: [(String, String)] {
+        (0..<3).map { (L10n.tr("plan.template.\($0).if"), L10n.tr("plan.template.\($0).then")) }
+    }
 
     var body: some View {
         Form {
-            Section("If") {
-                TextField("I notice...", text: $ifCue, axis: .vertical)
+            Section(L10n.tr("plan.editor.if")) {
+                TextField(L10n.tr("plan.editor.ifPlaceholder"), text: $ifCue, axis: .vertical)
                     .accessibilityIdentifier("plan.if")
             }
-            Section("Then I") {
-                TextField("will...", text: $thenAction, axis: .vertical)
+            Section(L10n.tr("plan.editor.then")) {
+                TextField(L10n.tr("plan.editor.thenPlaceholder"), text: $thenAction, axis: .vertical)
                     .accessibilityIdentifier("plan.then")
             }
-            Section("Feeling (optional)") {
-                Picker("Feeling", selection: $tag) {
-                    Text("Any").tag(EmotionTag?.none)
+            Section(L10n.tr("plan.editor.feelingOptional")) {
+                Picker(L10n.tr("plan.editor.feeling"), selection: $tag) {
+                    Text(L10n.tr("plan.editor.anyFeeling")).tag(EmotionTag?.none)
                     ForEach(EmotionTag.allCases, id: \.self) { t in
                         Text(t.title).tag(Optional(t))
                     }
                 }
-                Toggle("Pin to the top", isOn: $pinned)
+                Toggle(L10n.tr("plan.editor.pin"), isOn: $pinned)
             }
             if existing == nil {
-                Section("Ideas") {
+                Section(L10n.tr("plan.editor.ideas")) {
                     ForEach(Self.templates.indices, id: \.self) { index in
                         let template = Self.templates[index]
-                        Button("If \(template.0), then I \(template.1).") {
+                        Button(L10n.f("plan.text", template.0, template.1)) {
                             ifCue = template.0
                             thenAction = template.1
                         }
                     }
-                    Text("Plans are for calming yourself, not for pressuring anyone.")
+                    Text(L10n.tr("plan.editor.caveat"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
             }
         }
-        .navigationTitle(existing == nil ? "New plan" : "Edit plan")
+        .navigationTitle(existing == nil ? L10n.tr("plan.editor.new") : L10n.tr("plan.editor.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button(L10n.tr("common.cancel")) { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
+                Button(L10n.tr("common.save")) { save() }
                     .disabled(ifCue.trimmingCharacters(in: .whitespaces).isEmpty
                               || thenAction.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityIdentifier("plan.save")

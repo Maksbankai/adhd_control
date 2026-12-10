@@ -27,7 +27,7 @@ struct ExerciseDetailView: View {
                     .foregroundStyle(Color.textPrimary)
 
                 HStack(spacing: Spacing.m) {
-                    Label("About \(durationText(exercise.typicalSeconds))", systemImage: "clock")
+                    Label(L10n.f("library.about", durationText(exercise.typicalSeconds)), systemImage: "clock")
                     Label(exercise.stage.title, systemImage: "circle.dashed")
                 }
                 .font(.footnote)
@@ -35,11 +35,11 @@ struct ExerciseDetailView: View {
 
                 if !exercise.warnings.isEmpty {
                     Card {
-                        Label("Before you start", systemImage: "exclamationmark.circle")
+                        Label(L10n.tr("detail.beforeStart"), systemImage: "exclamationmark.circle")
                             .font(.headline)
                             .foregroundStyle(Color.textPrimary)
                         ForEach(exercise.warnings, id: \.self) { warning in
-                            Text("• \(warning)")
+                            Text(L10n.f("common.bullet", warning))
                                 .font(.callout)
                                 .foregroundStyle(Color.textPrimary)
                         }
@@ -49,7 +49,7 @@ struct ExerciseDetailView: View {
 
                 Card {
                     HStack {
-                        Text("Evidence: \(exercise.evidence.letter), \(exercise.evidence.title)")
+                        Text(L10n.f("detail.evidence", exercise.evidence.letter, exercise.evidence.title))
                             .font(.headline)
                             .foregroundStyle(Color.textPrimary)
                         Spacer()
@@ -59,7 +59,7 @@ struct ExerciseDetailView: View {
                             Image(systemName: "questionmark.circle")
                                 .frame(minWidth: 44, minHeight: 44)
                         }
-                        .accessibilityLabel("What does this mean?")
+                        .accessibilityLabel(L10n.tr("detail.whatDoesThisMean"))
                         .accessibilityIdentifier("exercise.evidenceInfo")
                     }
                     Text(exercise.evidenceNote)
@@ -70,18 +70,18 @@ struct ExerciseDetailView: View {
                             .font(.callout)
                             .foregroundStyle(Color.textSecondary)
                         if exercise.healthySamplesOnly {
-                            Text("Studied mostly in people without ADHD or BPD.")
+                            Text(L10n.tr("detail.healthySamples"))
                                 .font(.callout)
                                 .foregroundStyle(Color.textSecondary)
                         }
-                        Text("No technique here has been tested as an in-the-moment tool in ADHD or BPD.")
+                        Text(L10n.tr("detail.noInMomentTrials"))
                             .font(.footnote)
                             .foregroundStyle(Color.textSecondary)
                     }
                 }
 
                 Card {
-                    Text("Steps")
+                    Text(L10n.tr("detail.steps"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     ForEach(Array(exercise.steps.enumerated()), id: \.offset) { index, step in
@@ -103,14 +103,14 @@ struct ExerciseDetailView: View {
                         .foregroundStyle(Color.textSecondary)
                 }
 
-                Button("Start") { start() }
+                Button(L10n.tr("detail.start")) { start() }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("exercise.start")
 
                 Button {
                     ProfileStore.toggleFavourite(exerciseID, context: context)
                 } label: {
-                    Label(isFavourite ? "Remove from Toolkit" : "Add to Toolkit",
+                    Label(isFavourite ? L10n.tr("detail.removeFavourite") : L10n.tr("detail.addFavourite"),
                           systemImage: isFavourite ? "star.slash" : "star")
                 }
                 .buttonStyle(SecondaryButtonStyle())
@@ -127,7 +127,7 @@ struct ExerciseDetailView: View {
                 Button {
                     showCrisis = true
                 } label: {
-                    Label("I'm in danger", systemImage: "exclamationmark.triangle.fill")
+                    Label(L10n.tr("danger.button"), systemImage: "exclamationmark.triangle.fill")
                         .labelStyle(.titleAndIcon)
                         .foregroundStyle(Color.dangerBg)
                 }
@@ -144,24 +144,24 @@ struct ExerciseDetailView: View {
                 .environment(env)
                 .modelContainer(env.container)
         }
-        .alert("Cold can affect your heart", isPresented: $showColdGate) {
-            Button("I understand, continue") {
+        .alert(L10n.tr("cold.alert.title"), isPresented: $showColdGate) {
+            Button(L10n.tr("common.understandContinue")) {
                 let profile = ProfileStore.current(context)
                 profile.coldCautionAccepted = true
                 try? context.save()
                 launch()
             }
-            Button("Skip this", role: .cancel) {}
+            Button(L10n.tr("cold.alert.skip"), role: .cancel) {}
         } message: {
-            Text("Skip this if you have a heart rhythm condition, heart or lung disease, blood pressure problems, seizures, or are pregnant. Not sure? Skip it or ask your doctor.")
+            Text(L10n.tr("cold.alert.message"))
         }
     }
 
     private var fitText: String {
         var parts: [String] = []
-        if exercise.fits.contains(.adhd) { parts.append("ADHD-friendly") }
-        if exercise.fits.contains(.bpd) { parts.append("BPD-friendly") }
-        return "Often suits: " + parts.joined(separator: ", ")
+        if exercise.fits.contains(.adhd) { parts.append(L10n.tr("fit.adhd")) }
+        if exercise.fits.contains(.bpd) { parts.append(L10n.tr("fit.bpd")) }
+        return L10n.f("detail.oftenSuits", parts.joined(separator: ", "))
     }
 
     private func start() {
@@ -231,30 +231,30 @@ struct ExerciseSessionView: View {
                             model.phase = .feedback
                         }
                     case .feedback:
-                        StageHeading(text: "Did that help?", subtitle: "Optional.")
-                        Button("Helped") { rate(.helped) }
+                        StageHeading(text: L10n.tr("library.feedback.title"), subtitle: L10n.tr("common.optional"))
+                        Button(HelpRating.helped.title) { rate(.helped) }
                             .buttonStyle(PrimaryButtonStyle())
                             .accessibilityIdentifier("library.feedback.helped")
-                        Button("No change") { rate(.neutral) }
+                        Button(HelpRating.neutral.title) { rate(.neutral) }
                             .buttonStyle(SecondaryButtonStyle())
                             .accessibilityIdentifier("library.feedback.neutral")
-                        Button("Made it worse") { rate(.worse) }
+                        Button(HelpRating.worse.title) { rate(.worse) }
                             .buttonStyle(SecondaryButtonStyle())
                             .accessibilityIdentifier("library.feedback.worse")
                     case .worse:
-                        StageHeading(text: "Thanks for telling me. That didn't work for you.",
-                                     subtitle: "Let's try something different.")
+                        StageHeading(text: L10n.tr("alternative.title"),
+                                     subtitle: L10n.tr("alternative.subtitle"))
                         ForEach(model.alternatives, id: \.self) { id in
                             Button(ExerciseCatalog.exercise(id).name) { switchTo(id) }
                                 .buttonStyle(SecondaryButtonStyle())
                                 .accessibilityIdentifier("library.alt.\(id.rawValue)")
                         }
-                        Button("Stop for now") { dismiss() }
+                        Button(L10n.tr("common.stopForNow")) { dismiss() }
                             .buttonStyle(PrimaryButtonStyle())
                             .accessibilityIdentifier("library.stop")
                     case .thanks:
-                        StageHeading(text: "Thanks. That's saved on this device.")
-                        Button("Close") { dismiss() }
+                        StageHeading(text: L10n.tr("library.feedback.saved"))
+                        Button(L10n.tr("common.close")) { dismiss() }
                             .buttonStyle(PrimaryButtonStyle())
                             .accessibilityIdentifier("library.close")
                     }
@@ -264,7 +264,7 @@ struct ExerciseSessionView: View {
             .background(Color.bgBase.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Exit") {
+                    Button(L10n.tr("stage.control.exit")) {
                         model.runner.stop()
                         dismiss()
                     }
@@ -272,7 +272,7 @@ struct ExerciseSessionView: View {
                 }
                 ToolbarItem(placement: .principal) {
                     if model.phase == .running {
-                        Button(model.runner.isPaused ? "Resume" : "Pause") {
+                        Button(model.runner.isPaused ? L10n.tr("stage.control.resume") : L10n.tr("stage.control.pause")) {
                             if model.runner.isPaused { model.runner.resume() } else { model.runner.pause() }
                         }
                         .accessibilityIdentifier("library.pause")
@@ -283,7 +283,7 @@ struct ExerciseSessionView: View {
                         model.runner.pause()
                         showCrisis = true
                     } label: {
-                        Label("I'm in danger", systemImage: "exclamationmark.triangle.fill")
+                        Label(L10n.tr("danger.button"), systemImage: "exclamationmark.triangle.fill")
                             .labelStyle(.titleAndIcon)
                             .foregroundStyle(Color.dangerBg)
                     }

@@ -113,7 +113,7 @@ final class ToolkitItem {
         set { emotionTagRaw = newValue?.rawValue }
     }
 
-    var planText: String { "If \(ifCue), then I \(thenAction)." }
+    var planText: String { L10n.f("plan.text", ifCue, thenAction) }
 }
 
 @Model

@@ -24,6 +24,16 @@ extension XCUIApplication {
         node(id).waitForExistence(timeout: timeout)
     }
 
+    /// Waits until the element's accessibility label equals the text (labels update after
+    /// a language switch without a relaunch).
+    func waitForLabel(_ id: String, _ label: String, timeout: TimeInterval = 10) -> Bool {
+        let el = node(id)
+        guard el.waitForExistence(timeout: timeout) else { return false }
+        let predicate = NSPredicate(format: "label == %@", label)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: el)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
     func valueOf(_ id: String, timeout: TimeInterval = 15) -> String? {
         let el = node(id)
         guard el.waitForExistence(timeout: timeout) else { return nil }
@@ -75,10 +85,12 @@ class SteadyUITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Polish is the app default. Existing scenarios assert English copy, so they pin
+    /// English with `-appLanguage en`; pass `language: nil` to launch in the default (Polish).
     @MainActor
-    func launch(_ extra: [String] = []) -> XCUIApplication {
+    func launch(_ extra: [String] = [], language: String? = "en") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"] + extra
+        app.launchArguments = ["-uiTesting"] + (language.map { ["-appLanguage", $0] } ?? []) + extra
         app.launch()
         return app
     }

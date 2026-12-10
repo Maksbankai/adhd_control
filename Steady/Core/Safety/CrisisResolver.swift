@@ -11,6 +11,11 @@ struct ResolvedCrisisInfo: Sendable, Equatable {
     var verifiedOn: String?
     var sources: [String]
     var note: String?
+    var notePl: String? = nil
+
+    func displayNote(_ lang: AppLanguage? = nil) -> String? {
+        (lang ?? AppLanguage.current) == .pl ? (notePl ?? note) : note
+    }
 
     var primaryEmergencyNumber: String { emergency.first?.number ?? "112" }
 }
@@ -29,7 +34,7 @@ struct CrisisResolver: Sendable {
         if let code, let country = directory.countries.first(where: { $0.region == code }) {
             let shown = country.lines.filter { Self.isShown($0) }
             let hasVerified = shown.contains { $0.status == .verified }
-            return ResolvedCrisisInfo(
+            var info = ResolvedCrisisInfo(
                 region: code,
                 emergency: country.emergency.isEmpty ? directory.fallback.emergency : country.emergency,
                 lines: shown,
@@ -38,8 +43,10 @@ struct CrisisResolver: Sendable {
                 verifiedOn: country.verifiedOn,
                 sources: country.sources,
                 note: hasVerified ? nil : directory.fallback.note)
+            if !hasVerified { info.notePl = directory.fallback.notePl }
+            return info
         }
-        return ResolvedCrisisInfo(region: code,
+        var info = ResolvedCrisisInfo(region: code,
                                   emergency: directory.fallback.emergency,
                                   lines: [],
                                   directoryURL: directoryURL,
@@ -47,6 +54,8 @@ struct CrisisResolver: Sendable {
                                   verifiedOn: nil,
                                   sources: [],
                                   note: directory.fallback.note)
+        info.notePl = directory.fallback.notePl
+        return info
     }
 
     func resolve(regionOverride: String?, locale: Locale) -> ResolvedCrisisInfo {

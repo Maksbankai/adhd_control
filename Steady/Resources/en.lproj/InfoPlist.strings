@@ -1,0 +1,4 @@
+/* Shown under the app icon. */
+"CFBundleDisplayName" = "Steady";
+/* Face ID permission prompt. */
+"NSFaceIDUsageDescription" = "Steady uses Face ID to keep your journal and plans private.";

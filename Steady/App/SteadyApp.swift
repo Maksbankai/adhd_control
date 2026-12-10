@@ -10,7 +10,12 @@ struct SteadyApp: App {
         let launch = LaunchConfig.parse(ProcessInfo.processInfo.arguments,
                                         environment: ProcessInfo.processInfo.environment)
         #if DEBUG
-        if launch.isUITesting { UIView.setAnimationsEnabled(false) }
+        if launch.isUITesting {
+            UIView.setAnimationsEnabled(false)
+            // Each UI test starts from the default language unless it passes -appLanguage.
+            UserDefaults.standard.removeObject(forKey: AppLanguage.defaultsKey)
+            LanguageStore.shared.reload()
+        }
         #endif
         _env = State(initialValue: AppEnvironment(launch: launch))
     }
@@ -45,6 +50,8 @@ struct RootView: View {
             }
         }
         .tint(Color.calmPrimary)
+        // Reading the store here makes the whole tree follow the in-app language.
+        .environment(\.locale, LanguageStore.shared.language.locale)
         .onChange(of: phase) { _, newPhase in
             switch newPhase {
             case .active: env.sceneBecameActive()
@@ -94,10 +101,10 @@ struct LockedView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(Color.calmPrimary)
                     .accessibilityHidden(true)
-                Text("Steady is locked")
+                Text(L10n.tr("lock.title"))
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
-                Button("I need to calm down") {
+                Button(L10n.tr("lock.calmDown")) {
                     emergency = EmergencyViewModel.make(context: context, env: env, includePersonal: false)
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -105,7 +112,7 @@ struct LockedView: View {
 
                 InDangerButton(identifier: "lock.inDanger") { showCrisis = true }
 
-                Button("Unlock") {
+                Button(L10n.tr("lock.unlock")) {
                     Task { await env.appLock.unlock() }
                 }
                 .buttonStyle(SecondaryButtonStyle())

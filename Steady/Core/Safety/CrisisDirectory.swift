@@ -12,6 +12,12 @@ struct CrisisDirectory: Codable, Sendable, Equatable {
         let label: String
         let number: String
         let status: Status
+        /// Polish label. Numbers and names stay data; only the words around them are translated.
+        var labelPl: String? = nil
+
+        func displayLabel(_ lang: AppLanguage? = nil) -> String {
+            (lang ?? AppLanguage.current) == .pl ? (labelPl ?? label) : label
+        }
     }
 
     struct Line: Codable, Sendable, Equatable {
@@ -23,6 +29,17 @@ struct CrisisDirectory: Codable, Sendable, Equatable {
         let note: String?
         let active: Bool
         let status: Status
+        /// Polish description for lines whose "name" is a description, not a proper name.
+        var namePl: String? = nil
+        var notePl: String? = nil
+
+        func displayName(_ lang: AppLanguage? = nil) -> String {
+            (lang ?? AppLanguage.current) == .pl ? (namePl ?? name) : name
+        }
+
+        func displayNote(_ lang: AppLanguage? = nil) -> String? {
+            (lang ?? AppLanguage.current) == .pl ? (notePl ?? note) : note
+        }
     }
 
     struct Country: Codable, Sendable, Equatable {
@@ -37,6 +54,7 @@ struct CrisisDirectory: Codable, Sendable, Equatable {
         let emergency: [Number]
         let directoryURL: String
         let note: String
+        var notePl: String? = nil
     }
 
     let schemaVersion: Int
@@ -59,9 +77,11 @@ struct CrisisDirectory: Codable, Sendable, Equatable {
     static let builtInFallback = CrisisDirectory(
         schemaVersion: 1,
         dataVersion: "builtin",
-        fallback: Fallback(emergency: [Number(label: "Emergency", number: "112", status: .unverified)],
+        fallback: Fallback(emergency: [Number(label: "Emergency", number: "112", status: .unverified,
+                                              labelPl: "Numer alarmowy")],
                            directoryURL: "https://findahelpline.com",
-                           note: "112 works across the EU and in many other countries. If it does not connect, call your local emergency number."),
+                           note: "112 works across the EU and in many other countries. If it does not connect, call your local emergency number.",
+                           notePl: "112 działa w całej UE i w wielu innych krajach. Jeśli nie można się połączyć, zadzwoń na lokalny numer alarmowy."),
         countries: [])
 
     var regionCodes: [String] { countries.map(\.region) }

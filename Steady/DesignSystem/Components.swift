@@ -80,7 +80,7 @@ struct InDangerButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label("I'm in danger", systemImage: "exclamationmark.triangle.fill")
+            Label(L10n.tr("danger.button"), systemImage: "exclamationmark.triangle.fill")
                 .font(compact ? Font.subheadline.weight(.bold) : Font.headline)
                 .foregroundStyle(Color.dangerText)
                 .padding(.horizontal, 14)
@@ -89,8 +89,8 @@ struct InDangerButton: View {
                 .background(Color.dangerBg, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("I'm in danger")
-        .accessibilityHint("Shows emergency numbers and your safety plan")
+        .accessibilityLabel(L10n.tr("danger.button"))
+        .accessibilityHint(L10n.tr("danger.button.hint"))
         .accessibilityIdentifier(identifier)
     }
 }
@@ -123,7 +123,7 @@ struct ProgressDots: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(min(index + 1, count)) of \(count)")
+        .accessibilityLabel(L10n.f("progress.step", "\(min(index + 1, count))", "\(count)"))
     }
 }
 
@@ -156,16 +156,16 @@ struct IntensityPicker: View {
                                 )
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(value) out of 10")
+                        .accessibilityLabel(L10n.f("intensity.valueLabel", "\(value)"))
                         .accessibilityAddTraits(selection == value ? .isSelected : [])
                         .accessibilityIdentifier("\(idPrefix).\(value)")
                     }
                 }
             }
             HStack {
-                Text("0 is calm")
+                Text(L10n.tr("intensity.scaleLow"))
                 Spacer()
-                Text("10 is the most")
+                Text(L10n.tr("intensity.scaleHigh"))
             }
             .font(.footnote)
             .foregroundStyle(Color.textSecondary)

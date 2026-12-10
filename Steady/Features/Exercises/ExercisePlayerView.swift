@@ -29,7 +29,7 @@ struct ExercisePlayerView: View {
             Button {
                 onDone()
             } label: {
-                Text(runner.isComplete ? "Continue" : "I'm done")
+                Text(runner.isComplete ? L10n.tr("common.continue") : L10n.tr("exercise.imDone"))
             }
             .buttonStyle(PrimaryButtonStyle(tint: runner.isComplete ? .calmPrimary : .calmSoft,
                                             textColor: runner.isComplete ? .calmPrimaryText : .textPrimary))
@@ -61,7 +61,7 @@ struct BreathingPacerView: View {
         let t = runner.elapsed(at: date)
         let position = runner.pattern.position(at: t)
         let fill = runner.isComplete ? 0 : runner.pattern.fill(at: t)
-        let word = runner.isComplete ? "Well done" : (easy ? "Just breathe" : position.phase.instruction)
+        let word = runner.isComplete ? L10n.tr("pacer.wellDone") : (easy ? L10n.tr("pacer.justBreathe") : position.phase.instruction)
         VStack(spacing: Spacing.m) {
             ZStack {
                 if staticRing {
@@ -91,8 +91,8 @@ struct BreathingPacerView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Breathing guide")
-        .accessibilityValue(runner.isComplete ? "Finished" : position.phase.shortWord)
+        .accessibilityLabel(L10n.tr("pacer.label"))
+        .accessibilityValue(runner.isComplete ? L10n.tr("pacer.finished") : position.phase.shortWord)
         .accessibilityIdentifier("pacer")
     }
 }
@@ -111,11 +111,11 @@ struct PulseCountingView: View {
                     .foregroundStyle(Color.textPrimary)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Pulse count")
+            .accessibilityLabel(L10n.tr("pulse.label"))
             .accessibilityValue("\(max(runner.pulseCount, 1))")
             .accessibilityIdentifier("pulse.count")
 
-            Text(runner.isComplete ? "Good. Let's check in." : "Feel the pulses. Count each one. At 10, start again at 1.")
+            Text(runner.isComplete ? L10n.tr("pulse.done") : L10n.tr("pulse.instruction"))
                 .font(.title3)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
@@ -129,7 +129,7 @@ struct StepsView: View {
 
     var body: some View {
         VStack(spacing: Spacing.m) {
-            Text("Step \(runner.stepIndex + 1) of \(runner.steps.count)")
+            Text(L10n.f("progress.step", "\(runner.stepIndex + 1)", "\(runner.steps.count)"))
                 .font(.footnote)
                 .foregroundStyle(Color.textSecondary)
 
@@ -145,22 +145,22 @@ struct StepsView: View {
                     runner.tap()
                 } label: {
                     VStack(spacing: 2) {
-                        Text("Found one")
-                        Text("\(runner.tapCount) of \(target)")
+                        Text(L10n.tr("exercise.foundOne"))
+                        Text(L10n.f("exercise.tapCount", "\(runner.tapCount)", "\(target)"))
                             .font(.subheadline)
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("exercise.tap")
-                .accessibilityValue("\(runner.tapCount) of \(target)")
+                .accessibilityValue(L10n.f("exercise.tapCount", "\(runner.tapCount)", "\(target)"))
 
-                Button("Skip this one") {
+                Button(L10n.tr("exercise.skipOne")) {
                     runner.next()
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("exercise.next")
             } else if !runner.isComplete {
-                Button(runner.isLastStep ? "Finish" : "Next") {
+                Button(runner.isLastStep ? L10n.tr("exercise.finish") : L10n.tr("common.next")) {
                     runner.next()
                 }
                 .buttonStyle(SecondaryButtonStyle())

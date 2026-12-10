@@ -7,17 +7,17 @@ struct BreathingPattern: Sendable, Equatable {
 
         var instruction: String {
             switch self {
-            case .inhale: return "Breathe in"
-            case .exhale: return "Breathe out"
-            case .holdIn, .holdOut: return "Rest"
+            case .inhale: return L10n.tr("breath.in")
+            case .exhale: return L10n.tr("breath.out")
+            case .holdIn, .holdOut: return L10n.tr("breath.rest")
             }
         }
 
         var shortWord: String {
             switch self {
-            case .inhale: return "In"
-            case .exhale: return "Out"
-            case .holdIn, .holdOut: return "Rest"
+            case .inhale: return L10n.tr("breath.in.short")
+            case .exhale: return L10n.tr("breath.out.short")
+            case .holdIn, .holdOut: return L10n.tr("breath.rest")
             }
         }
     }

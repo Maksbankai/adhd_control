@@ -19,15 +19,7 @@ enum ExerciseStage: String, Codable, Sendable, CaseIterable {
     /// Library-only items for calm moments. Emergency Mode never offers them.
     case later
 
-    var title: String {
-        switch self {
-        case .regulate: return "Calm the body"
-        case .refocus: return "Refocus"
-        case .understand: return "Understand"
-        case .choose: return "Choose a next step"
-        case .later: return "Later, when calm"
-        }
-    }
+    var title: String { L10n.tr("stage.\(rawValue)") }
 }
 
 enum CognitiveLoad: Int, Sendable, Comparable {
@@ -52,16 +44,7 @@ enum FitTag: String, Sendable, CaseIterable {
 enum ExerciseKind: String, Sendable, CaseIterable {
     case breathing, body, attention, grounding, thinking, actionPlan
 
-    var title: String {
-        switch self {
-        case .breathing: return "Breathing"
-        case .body: return "Body"
-        case .attention: return "Attention"
-        case .grounding: return "Grounding"
-        case .thinking: return "Thinking"
-        case .actionPlan: return "Action plan"
-        }
-    }
+    var title: String { L10n.tr("kind.\(rawValue)") }
 }
 
 enum IntensityBand: String, Sendable, CaseIterable {
@@ -75,47 +58,17 @@ enum IntensityBand: String, Sendable, CaseIterable {
         }
     }
 
-    var title: String {
-        switch self {
-        case .high: return "High 7-10"
-        case .medium: return "Medium 4-6"
-        case .low: return "Low 0-3"
-        }
-    }
+    var title: String { L10n.tr("band.\(rawValue)") }
 }
 
 enum EvidenceGrade: String, Sendable {
     case strong, moderate, preliminary, clinical, theoretical
 
-    var letter: String {
-        switch self {
-        case .strong: return "S"
-        case .moderate: return "M"
-        case .preliminary: return "P"
-        case .clinical: return "C"
-        case .theoretical: return "T"
-        }
-    }
+    var letter: String { L10n.tr("evidence.\(rawValue).letter") }
 
-    var title: String {
-        switch self {
-        case .strong: return "Strong"
-        case .moderate: return "Moderate"
-        case .preliminary: return "Preliminary"
-        case .clinical: return "Clinical practice"
-        case .theoretical: return "Theoretical"
-        }
-    }
+    var title: String { L10n.tr("evidence.\(rawValue)") }
 
-    var explanation: String {
-        switch self {
-        case .strong: return "Several good-quality trials support this."
-        case .moderate: return "Some controlled studies support this."
-        case .preliminary: return "Early or small studies only."
-        case .clinical: return "Used in clinical practice. No direct trials."
-        case .theoretical: return "Based on theory. Not directly tested."
-        }
-    }
+    var explanation: String { L10n.tr("evidence.\(rawValue).explanation") }
 }
 
 /// How an exercise is played on screen.
@@ -129,18 +82,38 @@ enum PlayerStyle: Sendable, Equatable {
 }
 
 struct ExerciseStep: Sendable, Equatable {
-    var text: String
+    /// English source text (kept in code for readability and as the last fallback).
+    var sourceText: String
     /// Number of taps that completes this step ("Tap for each one"). nil = plain step.
     var count: Int? = nil
     /// Suggested length in seconds, used for gentle auto-advance.
     var seconds: Double? = nil
+    /// String Catalog key, set by the catalogue builder ("exercise.<id>.step.<n>").
+    var key: String? = nil
+
+    init(text: String, count: Int? = nil, seconds: Double? = nil, key: String? = nil) {
+        self.sourceText = text
+        self.count = count
+        self.seconds = seconds
+        self.key = key
+    }
+
+    /// Text in the app language.
+    var text: String { text(nil) }
+
+    func text(_ lang: AppLanguage?) -> String {
+        guard let key else { return sourceText }
+        return L10n.tr(key, lang, default: sourceText)
+    }
 }
 
 struct Exercise: Identifiable, Sendable, Hashable {
     let id: ExerciseID
     let code: String
-    let name: String
-    let purpose: String
+    /// English source copy. Shown text comes from the String Catalog via the computed
+    /// properties below ("exercise.<id>.name" etc.).
+    let sourceName: String
+    let sourcePurpose: String
     let stage: ExerciseStage
     let kind: ExerciseKind
     let catalogIndex: Int
@@ -158,13 +131,34 @@ struct Exercise: Identifiable, Sendable, Hashable {
     let libraryOnly: Bool
     let hiddenForTags: Set<EmotionTag>
     let evidence: EvidenceGrade
-    let evidenceNote: String
+    let sourceEvidenceNote: String
     let healthySamplesOnly: Bool
-    let warnings: [String]
+    let sourceWarnings: [String]
     let steps: [ExerciseStep]
     let player: PlayerStyle
 
     var usesBreath: Bool { traits.contains(.usesBreath) }
+
+    // MARK: Localised copy
+
+    var key: String { "exercise.\(id.rawValue)" }
+
+    var name: String { name(nil) }
+    var purpose: String { purpose(nil) }
+    var evidenceNote: String { evidenceNote(nil) }
+    var warnings: [String] { warnings(nil) }
+
+    func name(_ lang: AppLanguage?) -> String { L10n.tr("\(key).name", lang, default: sourceName) }
+    func purpose(_ lang: AppLanguage?) -> String { L10n.tr("\(key).purpose", lang, default: sourcePurpose) }
+    func evidenceNote(_ lang: AppLanguage?) -> String { L10n.tr("\(key).note", lang, default: sourceEvidenceNote) }
+    func warnings(_ lang: AppLanguage?) -> [String] {
+        sourceWarnings.indices.map { L10n.tr("\(key).warning.\($0)", lang, default: sourceWarnings[$0]) }
+    }
+
+    /// Every user-facing line of this exercise in one language (for copy checks).
+    func allCopy(_ lang: AppLanguage?) -> [String] {
+        [name(lang), purpose(lang), evidenceNote(lang)] + warnings(lang) + steps.map { $0.text(lang) }
+    }
 
     func suits(_ band: IntensityBand) -> Bool {
         bestIntensity.overlaps(band.range)

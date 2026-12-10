@@ -7,11 +7,7 @@ enum StatsRange: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     var title: String {
-        switch self {
-        case .week: return "7 days"
-        case .month: return "30 days"
-        case .all: return "All"
-        }
+        L10n.tr("stats.range.\(rawValue)")
     }
 
     func includes(_ date: Date, now: Date) -> Bool {
@@ -119,7 +115,7 @@ struct StatsView: View {
         let s = summary
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
-                Picker("Range", selection: $range) {
+                Picker(L10n.tr("stats.range"), selection: $range) {
                     ForEach(StatsRange.allCases) { r in
                         Text(r.title).tag(r)
                     }
@@ -128,66 +124,68 @@ struct StatsView: View {
                 .accessibilityIdentifier("stats.range")
 
                 Card {
-                    Text("Emergency Mode")
+                    Text(L10n.tr("stats.emergencyMode"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
-                    statRow("Times used", "\(s.sessions)", id: "stats.sessions")
-                    statRow("Finished", "\(s.completed)", id: "stats.completed")
-                    statRow("Stopped early", "\(s.stoppedEarly)", id: "stats.stoppedEarly")
-                    statRow("Opened support numbers", "\(s.supportOpened)", id: "stats.support")
-                    Text("Stopping early is fine. Using it at all is the point.")
+                    statRow(L10n.tr("stats.timesUsed"), "\(s.sessions)", id: "stats.sessions")
+                    statRow(L10n.tr("stats.finished"), "\(s.completed)", id: "stats.completed")
+                    statRow(L10n.tr("stats.stoppedEarly"), "\(s.stoppedEarly)", id: "stats.stoppedEarly")
+                    statRow(L10n.tr("stats.supportOpened"), "\(s.supportOpened)", id: "stats.support")
+                    Text(L10n.tr("stats.stoppingEarlyFine"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
 
                 Card {
-                    Text("Intensity before and after")
+                    Text(L10n.tr("stats.beforeAfter"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     if let before = s.averageBefore, let after = s.averageAfter {
                         Chart {
-                            BarMark(x: .value("When", "Before"), y: .value("Average", before))
+                            BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.before")),
+                                    y: .value(L10n.tr("stats.chart.average"), before))
                                 .foregroundStyle(Color.calmPrimary)
-                            BarMark(x: .value("When", "After"), y: .value("Average", after))
+                            BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.after")),
+                                    y: .value(L10n.tr("stats.chart.average"), after))
                                 .foregroundStyle(Color.accentWarm)
                         }
                         .chartYScale(domain: 0.0...10.0)
                         .frame(height: 180)
-                        .accessibilityLabel("Average intensity before \(oneDecimal(before)), after \(oneDecimal(after))")
-                        Text("On average your rating went from \(oneDecimal(before)) to \(oneDecimal(after)).")
+                        .accessibilityLabel(L10n.f("stats.chart.label", oneDecimal(before), oneDecimal(after)))
+                        Text(L10n.f("stats.averageChange", oneDecimal(before), oneDecimal(after)))
                             .font(.callout)
                             .foregroundStyle(Color.textPrimary)
                     } else {
-                        Text("Shows up after a session where you gave a rating at the start and the end.")
+                        Text(L10n.tr("stats.beforeAfter.empty"))
                             .font(.callout)
                             .foregroundStyle(Color.textSecondary)
                     }
                 }
 
                 Card {
-                    Text("Did you avoid acting on the urge?")
+                    Text(L10n.tr("stats.urge.title"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     if s.urgeAnswered == 0 {
-                        Text("Shows up after you answer this optional question at the end of a session.")
+                        Text(L10n.tr("stats.urge.empty"))
                             .font(.callout)
                             .foregroundStyle(Color.textSecondary)
                     } else {
-                        statRow("Yes", "\(s.urgeAvoided)", id: "stats.urge.yes")
-                        statRow("Partly", "\(s.urgePartly)", id: "stats.urge.partly")
-                        statRow("No", "\(s.urgeActedOn)", id: "stats.urge.no")
+                        statRow(UrgeOutcome.yes.title, "\(s.urgeAvoided)", id: "stats.urge.yes")
+                        statRow(UrgeOutcome.partly.title, "\(s.urgePartly)", id: "stats.urge.partly")
+                        statRow(UrgeOutcome.no.title, "\(s.urgeActedOn)", id: "stats.urge.no")
                     }
-                    Text("How you rate a feeling is one signal. What you did is another.")
+                    Text(L10n.tr("stats.urge.note"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
 
                 Card {
-                    Text("What helped you")
+                    Text(L10n.tr("stats.whatHelped"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     if s.tools.isEmpty {
-                        Text("Tools appear here after 3 or more ratings.")
+                        Text(L10n.tr("stats.whatHelped.empty"))
                             .font(.callout)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -204,11 +202,11 @@ struct StatsView: View {
                 }
 
                 Card {
-                    Text("Common triggers")
+                    Text(L10n.tr("stats.triggers"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     if s.triggers.isEmpty {
-                        Text("Triggers you add to journal notes appear here.")
+                        Text(L10n.tr("stats.triggers.empty"))
                             .font(.callout)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -217,14 +215,14 @@ struct StatsView: View {
                     }
                 }
 
-                Text("These numbers come only from what you entered. They are not an assessment.")
+                Text(L10n.tr("stats.footer"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             }
             .padding(Spacing.margin)
         }
         .background(Color.bgBase.ignoresSafeArea())
-        .navigationTitle("Stats")
+        .navigationTitle(L10n.tr("home.dest.stats"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -242,14 +240,14 @@ struct StatsView: View {
     }
 
     private func toolText(_ tool: StatsSummary.Tool) -> String {
-        var text = "Helped \(tool.helped) of \(tool.uses) times"
+        var text = L10n.plural("stats.tool.helped", tool.uses, "\(tool.helped)")
         if let before = tool.averageBefore, let after = tool.averageAfter {
-            text += " · rating went from \(oneDecimal(before)) to \(oneDecimal(after)) on average"
+            text += " · " + L10n.f("stats.tool.change", oneDecimal(before), oneDecimal(after))
         }
         return text
     }
 
     private func oneDecimal(_ value: Double) -> String {
-        String(format: "%.1f", value)
+        value.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.current.locale))
     }
 }

@@ -4,6 +4,8 @@ import SwiftUI
 struct StageHeading: View {
     let text: String
     var subtitle: String? = nil
+    /// Identifier on the heading text itself (not the container, so it is not copied onto children).
+    var identifier: String? = nil
 
     var body: some View {
         VStack(spacing: Spacing.s) {
@@ -13,6 +15,7 @@ struct StageHeading: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier(identifier ?? "")
             if let subtitle {
                 Text(subtitle)
                     .font(.body)
@@ -32,19 +35,19 @@ struct DangerCheckView: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            Text("Pause. You opened this. That's a first step.")
+            Text(L10n.tr("danger.intro"))
                 .font(.title3)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
-            StageHeading(text: "Are you or anyone else in danger right now?")
+            StageHeading(text: L10n.tr("danger.question"), identifier: "danger.question")
             VStack(spacing: Spacing.m) {
-                Button("Yes") { onAnswer(.yes) }
+                Button(L10n.tr("danger.yes")) { onAnswer(.yes) }
                     .buttonStyle(PrimaryButtonStyle(tint: .dangerBg, textColor: .dangerText))
                     .accessibilityIdentifier("danger.yes")
-                Button("No") { onAnswer(.no) }
+                Button(L10n.tr("danger.no")) { onAnswer(.no) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("danger.no")
-                Button("Not sure") { onAnswer(.notSure) }
+                Button(L10n.tr("danger.notSure")) { onAnswer(.notSure) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("danger.notSure")
             }
@@ -60,13 +63,13 @@ struct IntensityStageView: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            StageHeading(text: purpose == .initial ? "How strong is this right now?" : "Where are you now?")
+            StageHeading(text: purpose == .initial ? L10n.tr("intensity.question.initial") : L10n.tr("intensity.question.recheck"))
             IntensityPicker(selection: $vm.selectedIntensity, idPrefix: "intensity",
                             previous: purpose == .recheck ? vm.state.latestIntensity : nil)
 
             if purpose == .initial {
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text("What is closest? (optional)")
+                    Text(L10n.tr("intensity.tagQuestion"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     FlowRows(items: EmotionTag.allCases, perRow: 3) { tag in
@@ -79,16 +82,16 @@ struct IntensityStageView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text("Did someone provoke this, or is it about a person? (optional)")
+                    Text(L10n.tr("intensity.provokedQuestion"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: Spacing.s) {
-                        ChipButton(title: "Yes", isSelected: vm.state.provoked == true,
+                        ChipButton(title: L10n.tr("common.yes"), isSelected: vm.state.provoked == true,
                                    identifier: "provoked.yes") {
                             vm.send(.setProvoked(vm.state.provoked == true ? nil : true))
                         }
-                        ChipButton(title: "No", isSelected: vm.state.provoked == false,
+                        ChipButton(title: L10n.tr("common.no"), isSelected: vm.state.provoked == false,
                                    identifier: "provoked.no") {
                             vm.send(.setProvoked(vm.state.provoked == false ? nil : false))
                         }
@@ -97,7 +100,7 @@ struct IntensityStageView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text("How long?")
+                    Text(L10n.tr("intensity.howLong"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     HStack(spacing: Spacing.s) {
@@ -115,7 +118,7 @@ struct IntensityStageView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Button(vm.selectedIntensity == nil ? "Continue without a number" : "Continue") {
+            Button(vm.selectedIntensity == nil ? L10n.tr("intensity.continueWithout") : L10n.tr("common.continue")) {
                 vm.send(.rated(vm.selectedIntensity, tag: vm.selectedTag))
             }
             .buttonStyle(PrimaryButtonStyle())
@@ -137,12 +140,12 @@ struct InterruptView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(Color.calmPrimary)
                 .accessibilityHidden(true)
-            StageHeading(text: "Stop. Step back.", subtitle: "Don't act yet. Take one slow breath out.")
+            StageHeading(text: L10n.tr("interrupt.title"), subtitle: L10n.tr("interrupt.subtitle"))
             VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("Stop. Don't react yet.")
-                Text("Take a step back.")
-                Text("Notice what is around you.")
-                Text("Then choose with care.")
+                Text(L10n.tr("interrupt.line.0"))
+                Text(L10n.tr("interrupt.line.1"))
+                Text(L10n.tr("interrupt.line.2"))
+                Text(L10n.tr("interrupt.line.3"))
             }
             .font(.title3)
             .foregroundStyle(Color.textPrimary)
@@ -153,7 +156,7 @@ struct InterruptView: View {
                 DistanceCard(onStepAway: onDistance)
             }
 
-            Button("Next", action: onNext)
+            Button(L10n.tr("common.next"), action: onNext)
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("interrupt.next")
         }
@@ -168,11 +171,11 @@ struct DistanceCard: View {
 
     var body: some View {
         Card {
-            Text("Get some distance")
+            Text(L10n.tr("distance.title"))
                 .font(.headline)
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text("If you can, leave the room or step away for a few minutes. Take your phone. Breathe out slowly as you go.")
+            Text(L10n.tr("distance.text"))
                 .font(.body)
                 .foregroundStyle(Color.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -180,7 +183,7 @@ struct DistanceCard: View {
                 .font(.callout)
                 .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("I'm stepping away", action: onStepAway)
+            Button(L10n.tr("distance.stepAway"), action: onStepAway)
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("distance.stepAway")
         }
@@ -198,12 +201,12 @@ struct KeepGoingView: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            StageHeading(text: "That was a first step.",
-                         subtitle: "Calming often takes a few minutes. Want to keep going?")
-            Button("Keep going (about 5 min)", action: onKeepGoing)
+            StageHeading(text: L10n.tr("keepGoing.title"),
+                         subtitle: L10n.tr("keepGoing.subtitle"))
+            Button(L10n.tr("keepGoing.yes"), action: onKeepGoing)
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("keepGoing.yes")
-            Button("Not now", action: onNotNow)
+            Button(L10n.tr("common.notNow"), action: onNotNow)
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("keepGoing.no")
         }
@@ -221,7 +224,7 @@ struct ExerciseStageView: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            Text(isRegulate ? "Calm the body first" : "Getting through the peak")
+            Text(isRegulate ? L10n.tr("regulate.header") : L10n.tr("refocus.header"))
                 .font(.headline)
                 .foregroundStyle(Color.textSecondary)
 
@@ -236,7 +239,7 @@ struct ExerciseStageView: View {
             }
 
             if vm.state.showBreatheNormally {
-                Text("Breathe normally. You're okay to stop.")
+                Text(L10n.tr("regulate.breatheNormally"))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                     .multilineTextAlignment(.center)
@@ -259,22 +262,22 @@ struct ExerciseStageView: View {
 
             VStack(spacing: Spacing.s) {
                 if isRegulate, let runner = vm.runner, runner.exercise.usesBreath {
-                    Button("I don't want to focus on breathing") { vm.send(.declinedBreathing) }
+                    Button(L10n.tr("regulate.notBreathing")) { vm.send(.declinedBreathing) }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("regulate.notBreathing")
                 }
                 if isRegulate {
-                    Button("I feel dizzy, tingly or have chest pain") { vm.send(.physicalSymptom) }
+                    Button(L10n.tr("regulate.dizzy")) { vm.send(.physicalSymptom) }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("regulate.dizzy")
                 }
-                Button("This is making it worse") { vm.send(.madeWorse) }
+                Button(L10n.tr("exercise.makingWorse")) { vm.send(.madeWorse) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("\(prefix).madeWorse")
 
                 let options = vm.switchOptions
                 if !options.isEmpty {
-                    Button(showAlternatives ? "Hide other options" : "Try something else") {
+                    Button(showAlternatives ? L10n.tr("exercise.hideOptions") : L10n.tr("exercise.trySomethingElse")) {
                         showAlternatives.toggle()
                     }
                     .buttonStyle(SecondaryButtonStyle())
@@ -317,15 +320,21 @@ struct UnderstandView: View {
     @State private var story = ""
     @State private var reframe: Int?
 
-    static let words = ["Angry", "Hurt", "Ashamed", "Scared", "Overwhelmed", "Numb", "Sad", "Frustrated", "Not sure"]
-    static let urges = ["Shout", "Leave", "Hide", "Send a message", "Something else", "No urge"]
-    static let needs = ["Space", "Rest", "Support", "To be heard", "To feel safe", "Not sure"]
-    static let reframes = [
-        "This feels big because it matters to me.",
-        "This feeling will change, even if it doesn't feel that way.",
-        "Someone else might see this differently.",
-        "Two things can be true at once."
-    ]
+    // Stable keys: they form the accessibility identifiers and the String Catalog keys
+    // ("understand.word.<key>"). The English word is what gets recorded.
+    static let words = ["angry", "hurt", "ashamed", "scared", "overwhelmed", "numb", "sad", "frustrated", "notsure"]
+    static let urges = ["shout", "leave", "hide", "sendamessage", "somethingelse", "nourge"]
+    static let needs = ["space", "rest", "support", "tobeheard", "tofeelsafe", "notsure"]
+    static var reframes: [String] { (0..<4).map { L10n.tr("understand.reframe.\($0)") } }
+
+    static func word(_ key: String, _ lang: AppLanguage? = nil) -> String { L10n.tr("understand.word.\(key)", lang) }
+    static func urge(_ key: String) -> String { L10n.tr("understand.urge.\(key)") }
+    static func need(_ key: String) -> String { L10n.tr("understand.need.\(key)") }
+
+    private var allowedHeading: String {
+        guard let label, label != "notsure" else { return L10n.tr("understand.allowedAny") }
+        return L10n.f("understand.allowed", Self.word(label))
+    }
 
     private var lastPage: Int { mode == .labelAndReframe ? 4 : 3 }
 
@@ -333,48 +342,48 @@ struct UnderstandView: View {
         VStack(spacing: Spacing.l) {
             switch page {
             case 0:
-                StageHeading(text: "Which word fits best right now?")
+                StageHeading(text: L10n.tr("understand.wordQuestion"))
                 FlowRows(items: Self.words, perRow: 2) { word in
-                    ChipButton(title: word, isSelected: label == word,
-                               identifier: "understand.label.\(Self.identifier(word))") {
+                    ChipButton(title: Self.word(word), isSelected: label == word,
+                               identifier: "understand.label.\(word)") {
                         label = word
                         page = 1
                     }
                 }
             case 1:
-                StageHeading(text: label.map { "\($0) is allowed here." } ?? "Whatever you feel is allowed here.",
-                             subtitle: "Feelings like this are hard to carry. You're getting through it.")
-                Text("What does the urge want you to do?")
+                StageHeading(text: allowedHeading,
+                             subtitle: L10n.tr("understand.hardToCarry"))
+                Text(L10n.tr("understand.urgeQuestion"))
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
                 FlowRows(items: Self.urges, perRow: 2) { item in
-                    ChipButton(title: item, isSelected: urge == item,
-                               identifier: "understand.urge.\(Self.identifier(item))") {
+                    ChipButton(title: Self.urge(item), isSelected: urge == item,
+                               identifier: "understand.urge.\(item)") {
                         urge = item
                     }
                 }
                 nextButton
             case 2:
-                StageHeading(text: "What do you need right now?")
+                StageHeading(text: L10n.tr("understand.needQuestion"))
                 FlowRows(items: Self.needs, perRow: 2) { item in
-                    ChipButton(title: item, isSelected: need == item,
-                               identifier: "understand.need.\(Self.identifier(item))") {
+                    ChipButton(title: Self.need(item), isSelected: need == item,
+                               identifier: "understand.need.\(item)") {
                         need = item
                     }
                 }
                 nextButton
             case 3 where mode == .labelAndReframe:
-                StageHeading(text: "Facts or story?",
-                             subtitle: "Facts are what a camera would see. The story is what your mind adds. A few words is enough. No need to go over details. Both are optional.")
-                TextField("A few words: what a camera would see", text: $facts, axis: .vertical)
+                StageHeading(text: L10n.tr("understand.factsTitle"),
+                             subtitle: L10n.tr("understand.factsSubtitle"))
+                TextField(L10n.tr("understand.factsPlaceholder"), text: $facts, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...3)
                     .accessibilityIdentifier("understand.facts")
-                TextField("What my mind is telling me", text: $story, axis: .vertical)
+                TextField(L10n.tr("understand.storyPlaceholder"), text: $story, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(1...3)
                     .accessibilityIdentifier("understand.story")
-                Text("Pick the line that feels most true. Or skip.")
+                Text(L10n.tr("understand.pickLine"))
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
                 ForEach(Array(Self.reframes.enumerated()), id: \.offset) { index, line in
@@ -394,8 +403,8 @@ struct UnderstandView: View {
                 }
                 nextButton
             default:
-                StageHeading(text: "Thanks. Let's choose your next step.")
-                Button("Continue") { onDone(label) }
+                StageHeading(text: L10n.tr("understand.thanks"))
+                Button(L10n.tr("common.continue")) { onDone(label.map { Self.word($0, .en) }) }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("understand.done")
             }
@@ -403,13 +412,9 @@ struct UnderstandView: View {
     }
 
     private var nextButton: some View {
-        Button("Next") { page = min(page + 1, lastPage) }
+        Button(L10n.tr("common.next")) { page = min(page + 1, lastPage) }
             .buttonStyle(PrimaryButtonStyle())
             .accessibilityIdentifier("understand.next")
-    }
-
-    static func identifier(_ text: String) -> String {
-        text.lowercased().replacingOccurrences(of: " ", with: "")
     }
 }
 
@@ -421,16 +426,16 @@ struct ChooseView: View {
 
     var body: some View {
         VStack(spacing: Spacing.m) {
-            StageHeading(text: "What is one safe next step?")
+            StageHeading(text: L10n.tr("choose.title"))
 
             if vm.state.suggestSafetyPlan {
                 Button {
                     vm.send(.openCrisis)
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Your safety plan and people you trust")
+                        Text(L10n.tr("choose.safetyPlan"))
                             .font(.headline)
-                        Text("Still feeling it strongly? That's okay. Support is here.")
+                        Text(L10n.tr("choose.safetyPlan.subtitle"))
                             .font(.footnote)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -441,51 +446,51 @@ struct ChooseView: View {
 
             ForEach(Array(vm.orderedPlans.enumerated()), id: \.element.id) { index, plan in
                 Card {
-                    Text("Your plan")
+                    Text(L10n.tr("choose.yourPlan"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                     Text(plan.text)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.textPrimary)
-                    Button("Do my plan") { vm.send(.chose(.ifThenPlan(plan.id))) }
+                    Button(L10n.tr("choose.doPlan")) { vm.send(.chose(.ifThenPlan(plan.id))) }
                         .buttonStyle(PrimaryButtonStyle())
                         .accessibilityIdentifier("choose.plan.\(index)")
                 }
             }
 
             Card {
-                Text("Take a break")
+                Text(L10n.tr("choose.break.title"))
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
-                Text("You can say: \"\(ChooseCopy.breakScript)\"")
+                Text(L10n.f("choose.break.youCanSay", ChooseCopy.breakScript))
                     .font(.body)
                     .foregroundStyle(Color.textPrimary)
                 Text(ChooseCopy.breakCaveat)
                     .font(.callout)
                     .foregroundStyle(Color.textSecondary)
                     .accessibilityIdentifier("choose.timeOutCaveat")
-                Button("I'll take a break") { vm.send(.chose(.timeOut)) }
+                Button(L10n.tr("choose.break.button")) { vm.send(.chose(.timeOut)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("choose.timeOut")
             }
 
             Card {
-                Text("Pause before replying")
+                Text(L10n.tr("choose.pause.title"))
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
-                Text("You don't have to answer right now. If you write something, don't send it yet.")
+                Text(L10n.tr("choose.pause.text"))
                     .font(.body)
                     .foregroundStyle(Color.textPrimary)
-                Text("Calm message examples")
+                Text(L10n.tr("choose.calmExamples"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.textSecondary)
                 ForEach(ChooseCopy.calmMessages, id: \.self) { message in
-                    Text("\u{201C}\(message)\u{201D}")
+                    Text(L10n.f("common.quoted", message))
                         .font(.callout)
                         .foregroundStyle(Color.textPrimary)
                         .textSelection(.enabled)
                 }
-                Button("I'll wait before replying") { vm.send(.chose(.pauseBeforeReplying)) }
+                Button(L10n.tr("choose.pause.button")) { vm.send(.chose(.pauseBeforeReplying)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("choose.pauseReply")
             }
@@ -498,30 +503,30 @@ struct ChooseView: View {
                     vm.send(.chose(.textSupport))
                 } label: {
                     VStack(spacing: 2) {
-                        Text("Text \(contact.name)")
-                        Text("Messages opens. You press Send.")
+                        Text(L10n.f("choose.textContact", contact.name))
+                        Text(L10n.tr("choose.textContact.note"))
                             .font(.footnote)
                     }
                 }
                 .buttonStyle(SecondaryButtonStyle())
-                .accessibilityLabel("Text \(contact.name)")
+                .accessibilityLabel(L10n.f("choose.textContact", contact.name))
                 .accessibilityIdentifier("choose.textSupport")
             }
 
-            Button("Stop, step back, then choose") { vm.send(.chose(.stopSkill)) }
+            Button(L10n.tr("choose.stop")) { vm.send(.chose(.stopSkill)) }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("choose.stop")
 
             if ChoiceOption.prosCons.isAllowed(atIntensity: vm.effectiveIntensity, config: vm.flow.config) {
-                Button("Two-sided pros and cons") { vm.send(.chose(.prosCons)) }
+                Button(L10n.tr("choose.prosCons")) { vm.send(.chose(.prosCons)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("choose.prosCons")
-                Button("Do the opposite of the urge, if it's safe and kind to you") { vm.send(.chose(.oppositeAction)) }
+                Button(L10n.tr("choose.opposite")) { vm.send(.chose(.oppositeAction)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("choose.opposite")
             }
 
-            Button("I'm OK for now") { vm.send(.chose(.okForNow)) }
+            Button(L10n.tr("choose.okForNow")) { vm.send(.chose(.okForNow)) }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("choose.okForNow")
         }
@@ -535,16 +540,16 @@ struct FeedbackView: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            StageHeading(text: "Did this help?", subtitle: "Optional. Your answer only changes what this app suggests to you.")
+            StageHeading(text: L10n.tr("feedback.title"), subtitle: L10n.tr("feedback.subtitle"))
             VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("Where are you now? (optional)")
+                Text(L10n.tr("feedback.whereNow"))
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
                 IntensityPicker(selection: $vm.finalIntensity, idPrefix: "feedback.intensity",
                                 previous: vm.state.initialIntensity)
             }
             VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("Did you avoid doing the thing you felt the urge to do? (optional)")
+                Text(L10n.tr("feedback.urgeQuestion"))
                     .font(.headline)
                     .foregroundStyle(Color.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -555,20 +560,20 @@ struct FeedbackView: View {
                             vm.send(.setUrgeOutcome(vm.state.urgeOutcome == outcome ? nil : outcome))
                         }
                     }
-                    ChipButton(title: "Skip", isSelected: false, identifier: "feedback.urge.skip") {
+                    ChipButton(title: L10n.tr("common.skip"), isSelected: false, identifier: "feedback.urge.skip") {
                         vm.send(.setUrgeOutcome(nil))
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: Spacing.m) {
-                Button("Helped") { vm.send(.rateSession(.helped, finalIntensity: vm.finalIntensity)) }
+                Button(HelpRating.helped.title) { vm.send(.rateSession(.helped, finalIntensity: vm.finalIntensity)) }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("feedback.helped")
-                Button("No change") { vm.send(.rateSession(.neutral, finalIntensity: vm.finalIntensity)) }
+                Button(HelpRating.neutral.title) { vm.send(.rateSession(.neutral, finalIntensity: vm.finalIntensity)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("feedback.neutral")
-                Button("Made it worse") { vm.send(.rateSession(.worse, finalIntensity: vm.finalIntensity)) }
+                Button(HelpRating.worse.title) { vm.send(.rateSession(.worse, finalIntensity: vm.finalIntensity)) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("feedback.worse")
             }
@@ -583,10 +588,10 @@ struct AlternativeView: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            StageHeading(text: "Thanks for telling me. That didn't work for you.",
-                         subtitle: "Let's try something different.")
+            StageHeading(text: L10n.tr("alternative.title"),
+                         subtitle: L10n.tr("alternative.subtitle"))
             if vm.state.suggestSafetyPlan {
-                Button("Your safety plan and people you trust") { vm.send(.openCrisis) }
+                Button(L10n.tr("choose.safetyPlan")) { vm.send(.openCrisis) }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("alternative.safetyPlan")
             }
@@ -605,7 +610,7 @@ struct AlternativeView: View {
                 .accessibilityIdentifier("alternative.option.\(index)")
                 .accessibilityValue(id.rawValue)
             }
-            Button("Stop for now") { vm.send(.stopForNow) }
+            Button(L10n.tr("common.stopForNow")) { vm.send(.stopForNow) }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("alternative.stop")
         }
@@ -627,19 +632,19 @@ struct DoneView: View {
                 .font(.system(size: 52))
                 .foregroundStyle(Color.calmPrimary)
                 .accessibilityHidden(true)
-            StageHeading(text: "You made it through this. That took effort.",
-                         subtitle: "Support is always one tap away.")
+            StageHeading(text: L10n.tr("done.title"),
+                         subtitle: L10n.tr("done.subtitle"))
             InDangerButton(identifier: "done.inDanger") { showCrisis = true }
-            Button("Back to Home") { vm.closeAfterDone() }
+            Button(L10n.tr("done.home")) { vm.closeAfterDone() }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("done.home")
             if vm.settings.storeHistory && vm.settings.journalPrompt && !noteSaved {
-                Button("Save a note") { showJournal = true }
+                Button(L10n.tr("done.saveNote")) { showJournal = true }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("done.saveNote")
             }
             if noteSaved {
-                Text("Note saved on this device.")
+                Text(L10n.tr("done.noteSaved"))
                     .font(.callout)
                     .foregroundStyle(Color.textSecondary)
                     .accessibilityIdentifier("done.noteSaved")
@@ -664,5 +669,5 @@ struct DoneView: View {
 /// Short Emergency Mode copy. [CR] wording.
 enum EmergencyCopy {
     /// Calming was weaker in provoked participants (addendum 2026-12-10, D1).
-    static let expectation = "In the heat of the moment, calming can feel weaker. That's normal. Keep going, or get some distance."
+    static var expectation: String { L10n.tr("regulate.expectation") }
 }

@@ -45,10 +45,10 @@ final class AppLock {
 
     func unlock() async {
         let context = LAContext()
-        context.localizedCancelTitle = "Not now"
+        context.localizedCancelTitle = L10n.tr("common.notNow")
         do {
             let ok = try await context.evaluatePolicy(.deviceOwnerAuthentication,
-                                                      localizedReason: "Unlock your plans and journal")
+                                                      localizedReason: L10n.tr("lock.reason"))
             isLocked = !ok
         } catch {
             isLocked = true

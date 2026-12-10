@@ -9,10 +9,10 @@ struct SettingsView: View {
             if let profile = profiles.first {
                 SettingsForm(profile: profile)
             } else {
-                Text("Settings are not available right now.")
+                Text(L10n.tr("settings.unavailable"))
             }
         }
-        .navigationTitle("Settings")
+        .navigationTitle(L10n.tr("home.dest.settings"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -24,70 +24,88 @@ private struct SettingsForm: View {
     @State private var confirmDelete = false
     @State private var deleteError: String?
     @State private var lockAvailable = false
+    private let languages = LanguageStore.shared
 
     var body: some View {
         Form {
             Section {
-                Picker("Describes me", selection: $profile.profileKindRaw) {
+                // Chips instead of a menu picker: one tap, and each option has an identifier.
+                HStack(spacing: Spacing.s) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        ChipButton(title: lang.nativeName, isSelected: languages.language == lang,
+                                   identifier: "settings.language.\(lang.rawValue)") {
+                            languages.set(lang)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("settings.language")
+            } header: {
+                // Bilingual on purpose, so it can be found in either language.
+                Text(verbatim: "Język / Language")
+            }
+
+            Section {
+                Picker(L10n.tr("settings.describesMe"), selection: $profile.profileKindRaw) {
                     ForEach(ProfileKind.allCases, id: \.self) { kind in
                         Text(kind.title).tag(kind.rawValue)
                     }
                 }
                 .accessibilityIdentifier("settings.profile")
-                Text("Optional. This only changes how the app is set up for you. It isn't a diagnosis.")
+                Text(L10n.tr("settings.profileNote"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             } header: {
-                Text("About you")
+                Text(L10n.tr("settings.aboutYou"))
             }
 
             Section {
-                Toggle("Breathing exercises feel comfortable", isOn: breathingComfortable)
+                Toggle(L10n.tr("settings.breathingComfortable"), isOn: breathingComfortable)
                     .accessibilityIdentifier("settings.breathingComfortable")
-                Picker("Breathing pace", selection: $profile.breathingPaceRaw) {
+                Picker(L10n.tr("settings.breathingPace"), selection: $profile.breathingPaceRaw) {
                     ForEach(BreathingPace.allCases, id: \.self) { pace in
                         Text(pace.title).tag(pace.rawValue)
                     }
                 }
-                Toggle("Sensory overload or dissociation mode", isOn: $profile.sensoryMode)
+                Toggle(L10n.tr("settings.sensoryMode"), isOn: $profile.sensoryMode)
                     .accessibilityIdentifier("settings.sensoryMode")
-                Text("Suggests outside anchors first, avoids body-focused steps, and turns off breathing pulses.")
+                Text(L10n.tr("settings.sensoryMode.note"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
-                Picker("Default length", selection: $profile.preferredVariantRaw) {
+                Picker(L10n.tr("settings.defaultLength"), selection: $profile.preferredVariantRaw) {
                     ForEach(DurationVariant.allCases, id: \.self) { v in
-                        Text("\(v.title) (\(v.subtitle))").tag(v.rawValue)
+                        Text(L10n.f("settings.lengthOption", v.title, v.subtitle)).tag(v.rawValue)
                     }
                 }
-                Toggle("Move on automatically", isOn: $profile.autoAdvance)
-                Text("Off means every step waits for you. It is always off while VoiceOver is running.")
+                Toggle(L10n.tr("settings.autoAdvance"), isOn: $profile.autoAdvance)
+                Text(L10n.tr("settings.autoAdvance.note"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             } header: {
-                Text("Calming steps")
+                Text(L10n.tr("settings.calmingSteps"))
             }
 
             Section {
-                Toggle("Haptics", isOn: $profile.hapticsEnabled)
+                Toggle(L10n.tr("settings.haptics"), isOn: $profile.hapticsEnabled)
                     .accessibilityIdentifier("settings.haptics")
                 if profile.hapticsEnabled {
                     VStack(alignment: .leading) {
-                        Text("Haptic strength")
+                        Text(L10n.tr("settings.hapticStrength"))
                         Slider(value: $profile.hapticStrength, in: 0.2...1.0)
-                            .accessibilityLabel("Haptic strength")
+                            .accessibilityLabel(L10n.tr("settings.hapticStrength"))
                     }
-                    Button("Try it") {
+                    Button(L10n.tr("settings.tryIt")) {
                         env.applyFeedbackSettings(profile)
                         env.haptics.play(.tap)
                     }
                 }
-                Toggle("Voice guidance", isOn: $profile.voiceGuidance)
+                Toggle(L10n.tr("settings.voice"), isOn: $profile.voiceGuidance)
                     .accessibilityIdentifier("settings.voice")
-                Text("Uses the voice on this iPhone. Text is always shown too.")
+                Text(L10n.tr("settings.voice.note"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             } header: {
-                Text("Haptics and voice")
+                Text(L10n.tr("settings.hapticsAndVoice"))
             }
 
             Section {
@@ -95,41 +113,41 @@ private struct SettingsForm: View {
                     CountryPickerView()
                 } label: {
                     HStack {
-                        Text("Country for emergency numbers")
+                        Text(L10n.tr("settings.country"))
                         Spacer()
                         Text(countryName)
                             .foregroundStyle(Color.textSecondary)
                     }
                 }
                 .accessibilityIdentifier("settings.country")
-                NavigationLink("Trusted people") { TrustedContactsView() }
+                NavigationLink(L10n.tr("safety.trustedPeople")) { TrustedContactsView() }
                     .accessibilityIdentifier("settings.contacts")
-                NavigationLink("My safety plan") { SafetyPlanEditor() }
+                NavigationLink(L10n.tr("safety.myPlan")) { SafetyPlanEditor() }
                 if profile.coldCautionAccepted {
-                    Button("Show the cold-exposure health check again") {
+                    Button(L10n.tr("settings.coldCheckAgain")) {
                         profile.coldCautionAccepted = false
                     }
                 }
             } header: {
-                Text("Safety")
+                Text(L10n.tr("home.dest.safety"))
             }
 
             Section {
-                Toggle("Keep my history on this device", isOn: $profile.storeHistory)
+                Toggle(L10n.tr("settings.storeHistory"), isOn: $profile.storeHistory)
                     .accessibilityIdentifier("settings.storeHistory")
-                Toggle("Offer a note after calming down", isOn: $profile.journalPromptEnabled)
-                Toggle("Lock with Face ID or passcode", isOn: appLockBinding)
+                Toggle(L10n.tr("settings.journalPrompt"), isOn: $profile.journalPromptEnabled)
+                Toggle(L10n.tr("settings.appLock"), isOn: appLockBinding)
                     .disabled(!lockAvailable && !env.appLock.isEnabled)
                     .accessibilityIdentifier("settings.appLock")
                 if !lockAvailable {
-                    Text("Set a device passcode to use the lock.")
+                    Text(L10n.tr("settings.appLock.needsPasscode"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
-                Text("Everything stays on this iPhone. No accounts, no tracking, no network. Emergency Mode and crisis numbers work while locked.")
+                Text(L10n.tr("settings.privacy.note"))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
-                Button("Delete all data", role: .destructive) {
+                Button(L10n.tr("settings.deleteAll"), role: .destructive) {
                     confirmDelete = true
                 }
                 .accessibilityIdentifier("settings.deleteAll")
@@ -139,17 +157,17 @@ private struct SettingsForm: View {
                         .foregroundStyle(Color.textSecondary)
                 }
             } header: {
-                Text("Privacy")
+                Text(L10n.tr("settings.privacy"))
             }
 
             Section {
                 Text(Disclaimer.text)
                     .font(.footnote)
-                Text("Version 0.1.0. Crisis numbers checked \(env.crisisDirectory.dataVersion).")
+                Text(L10n.f("settings.version", "0.1.0", env.crisisDirectory.dataVersion))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
             } header: {
-                Text("About")
+                Text(L10n.tr("settings.about"))
             }
         }
         .onAppear { lockAvailable = env.appLock.isAvailable }
@@ -157,12 +175,12 @@ private struct SettingsForm: View {
             try? context.save()
             env.applyFeedbackSettings(profile)
         }
-        .alert("Delete all data?", isPresented: $confirmDelete) {
-            Button("Delete", role: .destructive) { deleteAll() }
+        .alert(L10n.tr("settings.deleteAll.title"), isPresented: $confirmDelete) {
+            Button(L10n.tr("common.delete"), role: .destructive) { deleteAll() }
                 .accessibilityIdentifier("settings.deleteAll.confirm")
-            Button("Cancel", role: .cancel) {}
+            Button(L10n.tr("common.cancel"), role: .cancel) {}
         } message: {
-            Text("This removes everything stored by Steady on this iPhone. It can't be undone.")
+            Text(L10n.tr("settings.deleteAll.message"))
         }
     }
 
@@ -177,8 +195,8 @@ private struct SettingsForm: View {
     }
 
     private var countryName: String {
-        guard let code = profile.regionOverride else { return "Automatic" }
-        return Locale.current.localizedString(forRegionCode: code) ?? code
+        guard let code = profile.regionOverride else { return L10n.tr("settings.country.automatic") }
+        return L10n.regionName(code)
     }
 
     private func deleteAll() {
@@ -186,7 +204,7 @@ private struct SettingsForm: View {
             try env.deleteAllData()
             deleteError = nil
         } catch {
-            deleteError = "Something went wrong while deleting. Please try again."
+            deleteError = L10n.tr("settings.deleteAll.error")
         }
     }
 }

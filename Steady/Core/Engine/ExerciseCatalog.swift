@@ -392,7 +392,7 @@ enum ExerciseCatalog {
              durations: [.quick, .standard],
              evidence: .clinical, note: "Clinical practice. There is no research estimate for breaks on their own; use it as part of your own plan.",
              healthy: false,
-             warnings: [ChooseCopy.breakCaveat],
+             warnings: ["A break is to calm down, not to control anyone. If someone controls or frightens you, support options are one tap away."],
              steps: [
                 ExerciseStep(text: "It's okay to pause. You can say: \"I need a break. I'll be back in 20 minutes.\""),
                 ExerciseStep(text: "Pick a time: 10 minutes, 20 minutes, or an hour."),
@@ -520,26 +520,28 @@ enum ExerciseCatalog {
                              hiddenFor: Set<EmotionTag> = [],
                              evidence: EvidenceGrade, note: String, healthy: Bool,
                              warnings: [String], steps: [ExerciseStep], player: PlayerStyle) -> Exercise {
-        Exercise(id: id, code: code, name: name, purpose: purpose, stage: stage, kind: kind,
+        let keyed = steps.enumerated().map { pair -> ExerciseStep in
+            var step = pair.element
+            step.key = "exercise.\(id.rawValue).step.\(pair.offset)"
+            return step
+        }
+        return Exercise(id: id, code: code, sourceName: name, sourcePurpose: purpose, stage: stage, kind: kind,
                  catalogIndex: index, priorPoints: prior, typicalSeconds: seconds, cognitiveLoad: load,
                  traits: traits, fits: fits, bestIntensity: best, durations: durations,
                  neverAutoPromote: neverAuto, libraryOnly: libraryOnly, hiddenForTags: hiddenFor, evidence: evidence,
-                 evidenceNote: note, healthySamplesOnly: healthy, warnings: warnings,
-                 steps: steps, player: player)
+                 sourceEvidenceNote: note, healthySamplesOnly: healthy, sourceWarnings: warnings,
+                 steps: keyed, player: player)
     }
 }
 
 /// Copy used on the Choose stage. [CR] plus domestic-violence review.
+/// Text lives in Localizable.xcstrings ("choose.*").
 enum ChooseCopy {
-    static let breakCaveat = "A break is to calm down, not to control anyone. If someone controls or frightens you, support options are one tap away."
+    static var breakCaveat: String { L10n.tr("choose.breakCaveat") }
 
-    static let breakScript = "I need a break. I'll be back in 20 minutes."
+    static var breakScript: String { L10n.tr("choose.breakScript") }
 
-    static let calmMessages: [String] = [
-        "I'm upset and I don't want to say something I regret. Can we talk later?",
-        "I need a break. I'll be back in 20 minutes.",
-        "I'm having a hard time. Can you check in with me?"
-    ]
+    static var calmMessages: [String] { (0..<3).map { L10n.tr("choose.calmMessage.\($0)") } }
 
-    static let supportText = "I'm having a hard time. Can you check in with me?"
+    static var supportText: String { L10n.tr("choose.supportText") }
 }

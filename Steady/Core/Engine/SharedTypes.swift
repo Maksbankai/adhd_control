@@ -10,36 +10,15 @@ enum DangerAnswer: String, Codable, Sendable, CaseIterable {
 enum EmotionTag: String, Codable, Sendable, CaseIterable {
     case anger, fear, hurt, shame, numb, other
 
-    var title: String {
-        switch self {
-        case .anger: return "Anger"
-        case .fear: return "Fear"
-        case .hurt: return "Hurt"
-        case .shame: return "Shame"
-        case .numb: return "Numb"
-        case .other: return "Other"
-        }
-    }
+    var title: String { L10n.tr("emotion.\(rawValue)") }
 }
 
 enum DurationVariant: String, Codable, Sendable, CaseIterable {
     case quick, standard, deep
 
-    var title: String {
-        switch self {
-        case .quick: return "Quick"
-        case .standard: return "Standard"
-        case .deep: return "Deep"
-        }
-    }
+    var title: String { L10n.tr("duration.\(rawValue)") }
 
-    var subtitle: String {
-        switch self {
-        case .quick: return "About 1 min. A first step"
-        case .standard: return "2-3 min"
-        case .deep: return "5-10 min"
-        }
-    }
+    var subtitle: String { L10n.tr("duration.\(rawValue).subtitle") }
 
     /// Longest typical exercise length (seconds) allowed for a stage in this variant.
     func maxSeconds(for stage: ExerciseStage) -> Int {
@@ -74,13 +53,7 @@ enum DurationVariant: String, Codable, Sendable, CaseIterable {
 enum HelpRating: String, Codable, Sendable, CaseIterable {
     case helped, neutral, worse
 
-    var title: String {
-        switch self {
-        case .helped: return "Helped"
-        case .neutral: return "No change"
-        case .worse: return "Made it worse"
-        }
-    }
+    var title: String { L10n.tr("rating.\(rawValue)") }
 }
 
 /// Optional behavioural check on the feedback screen: "Did you avoid doing the thing
@@ -89,13 +62,7 @@ enum HelpRating: String, Codable, Sendable, CaseIterable {
 enum UrgeOutcome: String, Codable, Sendable, CaseIterable {
     case yes, partly, no
 
-    var title: String {
-        switch self {
-        case .yes: return "Yes"
-        case .partly: return "Partly"
-        case .no: return "No"
-        }
-    }
+    var title: String { L10n.tr("urge.\(rawValue)") }
 }
 
 enum SessionOutcome: String, Codable, Sendable {
@@ -115,15 +82,7 @@ enum ProfileKind: String, Codable, Sendable, CaseIterable {
     case notSpecified = "none"
     case adhd, bpd, both, preferNotToSay
 
-    var title: String {
-        switch self {
-        case .notSpecified: return "None"
-        case .adhd: return "ADHD"
-        case .bpd: return "BPD"
-        case .both: return "Both"
-        case .preferNotToSay: return "Prefer not to say"
-        }
-    }
+    var title: String { L10n.tr("profile.\(rawValue)") }
 
     var fitTags: Set<FitTag> {
         switch self {
@@ -150,9 +109,9 @@ enum BreathingPace: String, Codable, Sendable, CaseIterable {
 
     var title: String {
         switch self {
-        case .short: return "3 s in, 5 s out"
-        case .medium: return "4 s in, 6 s out"
-        case .long: return "5 s in, 7 s out"
+        case .short: return L10n.tr("pace.short")
+        case .medium: return L10n.tr("pace.medium")
+        case .long: return L10n.tr("pace.long")
         }
     }
 }

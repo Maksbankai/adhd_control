@@ -24,12 +24,22 @@ final class SpeechGuide: VoiceGuiding {
         }
         activateSession()
         let utterance = AVSpeechUtterance(string: text)
-        if let language = Locale.preferredLanguages.first {
-            utterance.voice = AVSpeechSynthesisVoice(language: language)
+        // Speak in the app language (pl-PL / en-US), not the device language.
+        if let voice = Self.voice(for: AppLanguage.current) {
+            utterance.voice = voice
         }
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85
         utterance.prefersAssistiveTechnologySettings = true
         synthesizer.speak(utterance)
+    }
+
+    /// Best installed voice for the language: exact match (pl-PL), then any voice with the
+    /// same language code (pl-*). nil lets the system choose, so speech still works if
+    /// no matching voice is installed.
+    static func voice(for lang: AppLanguage) -> AVSpeechSynthesisVoice? {
+        if let exact = AVSpeechSynthesisVoice(language: lang.speechLanguage) { return exact }
+        let prefix = lang.rawValue + "-"
+        return AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix(prefix) }
     }
 
     func stop() {

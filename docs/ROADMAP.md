@@ -41,6 +41,18 @@ Applied from `docs/research-addendum-2026-12-10.md` (section 4). Items marked [C
 - "I'm in danger" added to the Done screen and the exit confirmation; Deep-mode prompts ask for "a few words", never detailed recall (D3, D6) [CR].
 - Evidence notes in the catalogue match the corrected report (relaxation category, no separate breathing/time-out estimate, opposite action preliminary).
 
+## Done (Polish localization, 2026-12-10)
+
+- All user-facing text is in `Steady/Resources/Localizable.xcstrings` (708 keys, source language `en`, every key has `en` and `pl`): views, the exercise catalogue (names, purposes, steps, warnings, evidence notes), crisis screen, onboarding, settings, stats, alerts, accessibility labels/hints and voice-guidance lines.
+- **Polish is the default language whatever the device language is.** English is a choice in Settings ("Język / Language"), stored in UserDefaults (`appLanguage`) and applied at once without a relaunch.
+- One lookup helper, `L10n` (`Steady/Core/Localization/L10n.swift`), resolves every string from the chosen language's `.lproj` bundle (compiled from the catalog), then English, then the key. Views use `Text(L10n.tr(...))` rather than `LocalizedStringKey`, so the in-app choice always wins; `LanguageStore` is `@Observable`, so views re-render on a switch. The root view also sets `.environment(\.locale, ...)` for dates and numbers.
+- Polish plural forms (one / few / many) through `L10n.plural`; country names in the app language.
+- Voice guidance speaks with a `pl-PL` or `en-US` voice to match the app language, falling back to any voice of that language, then the system default.
+- Crisis data keeps names and numbers as data; Polish labels and descriptions added as `labelPl`, `namePl`, `notePl` in `crisis_resources.json`. No numbers were added.
+- `project.yml`: development language `pl`, `CFBundleDevelopmentRegion` `pl`, `CFBundleLocalizations` [pl, en]; `InfoPlist.strings` for both languages (Face ID prompt).
+- Tests: catalogue completeness in both languages (compiled bundles and the `.xcstrings` JSON), placeholder parity, default `pl`, switching to `en`, plural rules, catalogue/source sync, banned judgemental words in Polish, Polish crisis labels. UI tests pin English with `-appLanguage en`; two new UI tests cover the Polish default (Home + danger check + crisis screen) and switching to English in Settings.
+- Safety-critical Polish strings are listed for a Polish-speaking clinician in `docs/l10n-review-pl.md` [CR].
+
 ## Not done from the addendum (needs a decision or clinical review first)
 
 - B4 second half: do not repeat the same technique after two failed re-ratings.
@@ -57,7 +69,7 @@ Applied from `docs/research-addendum-2026-12-10.md` (section 4). Items marked [C
 2. App Intents / Shortcuts action and Action Button support ("Start calming down").
 3. Home Screen quick action (long press on the icon).
 4. Resume an interrupted session (FR-24).
-5. String Catalog (`Localizable.xcstrings`) and the first localisations (UK, RU, PL).
+5. More localisations (UK, RU) in the existing String Catalog; clinical review of the Polish copy (`docs/l10n-review-pl.md`).
 6. SwiftData `VersionedSchema` and `SchemaMigrationPlan` before the first public schema change.
 7. Automated accessibility audit UI test (`performAccessibilityAudit`) and a manual VoiceOver / Dynamic Type pass.
 8. App-level encryption for journal text, with crypto-erase on "Delete all data".

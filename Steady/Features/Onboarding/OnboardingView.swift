@@ -21,7 +21,7 @@ struct OnboardingView: View {
                     ProgressDots(count: pageCount, index: page)
                     Spacer()
                     if page >= 2 {
-                        Button("Skip") { finish() }
+                        Button(L10n.tr("common.skip")) { finish() }
                             .buttonStyle(ChromeButtonStyle())
                             .accessibilityIdentifier("onboarding.skip")
                     }
@@ -38,7 +38,7 @@ struct OnboardingView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 VStack(spacing: Spacing.s) {
-                    Button("I need to calm down now") {
+                    Button(L10n.tr("onboarding.calmDownNow")) {
                         emergency = EmergencyViewModel.make(context: context, env: env, includePersonal: false)
                     }
                     .buttonStyle(SecondaryButtonStyle())
@@ -64,11 +64,11 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Steady helps you slow down when feelings spike.")
+            Text(L10n.tr("onboarding.welcome.title"))
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text("One button. Short steps. Calm the body first, then think.")
+            Text(L10n.tr("onboarding.welcome.text"))
                 .font(.title3)
                 .foregroundStyle(Color.textPrimary)
             Card {
@@ -77,7 +77,7 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.textPrimary)
                     .accessibilityIdentifier("onboarding.disclaimer")
             }
-            Button("I understand, continue") { page = 1 }
+            Button(L10n.tr("common.understandContinue")) { page = 1 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("onboarding.continue")
         }
@@ -85,24 +85,24 @@ struct OnboardingView: View {
 
     private var consent: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Your data")
+            Text(L10n.tr("onboarding.data.title"))
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text("Everything stays on this device. No accounts. No tracking. No network.")
+            Text(L10n.tr("onboarding.data.text"))
                 .font(.title3)
                 .foregroundStyle(Color.textPrimary)
-            Text("If you agree, Steady keeps your check-ins, ratings and notes on this iPhone so it can suggest what helped you before. You can change this or delete everything in Settings.")
+            Text(L10n.tr("onboarding.data.detail"))
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
-            Button("Keep my history on this device") {
+            Button(L10n.tr("settings.storeHistory")) {
                 profile.storeHistory = true
                 try? context.save()
                 page = 2
             }
             .buttonStyle(PrimaryButtonStyle())
             .accessibilityIdentifier("onboarding.consent.save")
-            Button("Don't store anything") {
+            Button(L10n.tr("onboarding.data.none")) {
                 profile.storeHistory = false
                 try? context.save()
                 page = 2
@@ -114,11 +114,11 @@ struct OnboardingView: View {
 
     private var aboutYou: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Make it yours (optional)")
+            Text(L10n.tr("onboarding.about.title"))
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text("Does any of this describe you? This only changes how the app is set up. It isn't a diagnosis, and you never have to answer.")
+            Text(L10n.tr("onboarding.about.text"))
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
             ForEach(ProfileKind.allCases, id: \.self) { kind in
@@ -127,11 +127,11 @@ struct OnboardingView: View {
                     profile.profileKind = kind
                 }
             }
-            Toggle("Breathing exercises feel comfortable", isOn: Binding(
+            Toggle(L10n.tr("settings.breathingComfortable"), isOn: Binding(
                 get: { profile.breathingComfort != .avoid },
                 set: { profile.breathingComfort = $0 ? .neutral : .avoid }))
                 .accessibilityIdentifier("onboarding.breathing")
-            Button("Continue") {
+            Button(L10n.tr("common.continue")) {
                 try? context.save()
                 page = 3
             }
@@ -142,18 +142,18 @@ struct OnboardingView: View {
 
     private var safety: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Help is one tap away")
+            Text(L10n.tr("onboarding.safety.title"))
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             let info = env.crisisInfo(regionOverride: profile.regionOverride)
-            Text("\"I'm in danger\" is on every calming screen. It shows your local emergency number (\(info.primaryEmergencyNumber)) and crisis lines. Calls go from your phone; Steady never contacts anyone.")
+            Text(L10n.f("onboarding.safety.text", info.primaryEmergencyNumber))
                 .font(.body)
                 .foregroundStyle(Color.textPrimary)
-            Text("You can add trusted people and a safety plan later in Safety.")
+            Text(L10n.tr("onboarding.safety.later"))
                 .font(.body)
                 .foregroundStyle(Color.textSecondary)
-            Button("Done") { finish() }
+            Button(L10n.tr("common.done")) { finish() }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("onboarding.done")
         }

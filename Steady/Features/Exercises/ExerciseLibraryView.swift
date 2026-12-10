@@ -39,26 +39,26 @@ struct ExerciseLibraryView: View {
     var body: some View {
         List {
             Section {
-                filterRow("Intensity", values: IntensityBand.allCases, selected: filter.band, title: { $0.title },
+                filterRow(L10n.tr("library.filter.intensity"), values: IntensityBand.allCases, selected: filter.band, title: { $0.title },
                           id: { "library.filter.band.\($0.rawValue)" }) { filter.band = $0 }
-                filterRow("Duration", values: DurationVariant.allCases, selected: filter.duration, title: { $0.title },
+                filterRow(L10n.tr("library.filter.duration"), values: DurationVariant.allCases, selected: filter.duration, title: { $0.title },
                           id: { "library.filter.duration.\($0.rawValue)" }) { filter.duration = $0 }
-                filterRow("Type", values: ExerciseKind.allCases, selected: filter.kind, title: { $0.title },
+                filterRow(L10n.tr("library.filter.type"), values: ExerciseKind.allCases, selected: filter.kind, title: { $0.title },
                           id: { "library.filter.kind.\($0.rawValue)" }) { filter.kind = $0 }
-                filterRow("Suits", values: FitTag.allCases, selected: filter.suits,
-                          title: { $0 == .adhd ? "ADHD-friendly" : "BPD-friendly" },
+                filterRow(L10n.tr("library.filter.suits"), values: FitTag.allCases, selected: filter.suits,
+                          title: { L10n.tr("fit.\($0.rawValue)") },
                           id: { "library.filter.suits.\($0.rawValue)" }) { filter.suits = $0 }
                 if filter.isActive {
-                    Button("Clear filters") {
+                    Button(L10n.tr("library.clearFilters")) {
                         filter = LibraryFilter(search: filter.search)
                     }
                     .accessibilityIdentifier("library.filter.clear")
                 }
             }
 
-            Section("\(results.count) exercises") {
+            Section {
                 if results.isEmpty {
-                    Text("Nothing matches these filters.")
+                    Text(L10n.tr("library.noResults"))
                         .foregroundStyle(Color.textSecondary)
                 }
                 ForEach(results) { ex in
@@ -69,10 +69,12 @@ struct ExerciseLibraryView: View {
                     }
                     .accessibilityIdentifier("library.row.\(ex.id.rawValue)")
                 }
+            } header: {
+                Text(L10n.plural("library.count", results.count))
             }
         }
-        .searchable(text: $filter.search, prompt: "Search exercises")
-        .navigationTitle("Exercises")
+        .searchable(text: $filter.search, prompt: L10n.tr("library.search"))
+        .navigationTitle(L10n.tr("home.dest.exercises"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -110,15 +112,15 @@ struct ExerciseRow: View {
                 if isFavourite {
                     Image(systemName: "star.fill")
                         .foregroundStyle(Color.accentWarm)
-                        .accessibilityLabel("Favourite")
+                        .accessibilityLabel(L10n.tr("library.favourite"))
                 }
             }
             Text(exercise.purpose)
                 .font(.footnote)
                 .foregroundStyle(Color.textSecondary)
             HStack(spacing: Spacing.s) {
-                Text("About \(durationText(exercise.typicalSeconds))")
-                Text("Evidence: \(exercise.evidence.letter) \(exercise.evidence.title)")
+                Text(L10n.f("library.about", durationText(exercise.typicalSeconds)))
+                Text(L10n.f("library.evidence", exercise.evidence.letter, exercise.evidence.title))
             }
             .font(.caption)
             .foregroundStyle(Color.textSecondary)
@@ -128,8 +130,9 @@ struct ExerciseRow: View {
 }
 
 func durationText(_ seconds: Int) -> String {
-    if seconds < 60 { return "\(seconds) s" }
+    if seconds < 60 { return L10n.f("unit.seconds", "\(seconds)") }
     let minutes = Double(seconds) / 60
-    if minutes == minutes.rounded() { return "\(Int(minutes)) min" }
-    return String(format: "%.1f min", minutes)
+    if minutes == minutes.rounded() { return L10n.f("unit.minutes", "\(Int(minutes))") }
+    let formatted = minutes.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.current.locale))
+    return L10n.f("unit.minutes", formatted)
 }

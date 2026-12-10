@@ -56,7 +56,7 @@ struct EmergencyFlowView: View {
                     Button {
                         vm.send(.back)
                     } label: {
-                        Label("Back", systemImage: "chevron.left")
+                        Label(L10n.tr("stage.control.back"), systemImage: "chevron.left")
                     }
                     .buttonStyle(ChromeButtonStyle())
                     .disabled(vm.state.history.isEmpty)
@@ -66,7 +66,7 @@ struct EmergencyFlowView: View {
                         Button {
                             vm.send(.resume)
                         } label: {
-                            Label("Resume", systemImage: "play.fill")
+                            Label(L10n.tr("stage.control.resume"), systemImage: "play.fill")
                         }
                         .buttonStyle(ChromeButtonStyle())
                         .accessibilityIdentifier("stage.resume")
@@ -74,7 +74,7 @@ struct EmergencyFlowView: View {
                         Button {
                             vm.send(.pause)
                         } label: {
-                            Label("Pause", systemImage: "pause.fill")
+                            Label(L10n.tr("stage.control.pause"), systemImage: "pause.fill")
                         }
                         .buttonStyle(ChromeButtonStyle())
                         .accessibilityIdentifier("stage.pause")
@@ -85,7 +85,7 @@ struct EmergencyFlowView: View {
                     Button {
                         vm.showExitConfirm = true
                     } label: {
-                        Label("Exit", systemImage: "xmark")
+                        Label(L10n.tr("stage.control.exit"), systemImage: "xmark")
                     }
                     .buttonStyle(ChromeButtonStyle())
                     .accessibilityIdentifier("stage.exit")
@@ -127,7 +127,7 @@ struct EmergencyFlowView: View {
             Button {
                 vm.send(.skip)
             } label: {
-                Text("Skip")
+                Text(L10n.tr("common.skip"))
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
@@ -141,10 +141,10 @@ struct EmergencyFlowView: View {
 
     private var skipTitle: String {
         switch vm.stage {
-        case .alternative: return "Stop for now"
-        case .interrupt: return "Next"
-        case .keepGoingOffer: return "Not now"
-        default: return "Skip this step"
+        case .alternative: return L10n.tr("common.stopForNow")
+        case .interrupt: return L10n.tr("common.next")
+        case .keepGoingOffer: return L10n.tr("common.notNow")
+        default: return L10n.tr("stage.skipStep")
         }
     }
 
@@ -152,14 +152,14 @@ struct EmergencyFlowView: View {
         ZStack {
             Color.bgBase.opacity(0.96)
             VStack(spacing: Spacing.l) {
-                Text("Paused")
+                Text(L10n.tr("stage.paused.title"))
                     .font(.title.weight(.bold))
                     .foregroundStyle(Color.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("Take the time you need.")
+                Text(L10n.tr("stage.paused.text"))
                     .font(.title3)
                     .foregroundStyle(Color.textSecondary)
-                Button("Resume") { vm.send(.resume) }
+                Button(L10n.tr("stage.control.resume")) { vm.send(.resume) }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("pause.resume")
             }
@@ -176,15 +176,15 @@ struct EmergencyFlowView: View {
             Color.black.opacity(0.35).ignoresSafeArea()
                 .onTapGesture { vm.showExitConfirm = false }
             VStack(spacing: Spacing.m) {
-                Text("Leave now? Nothing is lost.")
+                Text(L10n.tr("stage.exit.question"))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Button("Stay") { vm.showExitConfirm = false }
+                Button(L10n.tr("stage.exit.stay")) { vm.showExitConfirm = false }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("exit.cancel")
-                Button("Leave") { vm.confirmExit() }
+                Button(L10n.tr("stage.exit.leave")) { vm.confirmExit() }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("exit.confirm")
                 if vm.stage != .crisis {
@@ -229,7 +229,7 @@ struct EmergencyFlowView: View {
         case .crisis:
             VStack(spacing: Spacing.l) {
                 CrisisContentView(showPersonal: true)
-                Button("Back to calming steps") { vm.send(.leaveCrisis) }
+                Button(L10n.tr("crisis.backToSteps")) { vm.send(.leaveCrisis) }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("crisis.back")
             }

@@ -14,35 +14,36 @@ struct JournalListView: View {
         List {
             if !storeHistory {
                 Section {
-                    Text("You chose not to store anything. To write notes, turn on \"Keep my history on this device\" in Settings.")
+                    Text(L10n.tr("journal.notStoring"))
                         .foregroundStyle(Color.textSecondary)
                 }
             } else {
                 Section {
-                    Text("Optional. Write only when you feel calmer. Notes stay on this device.")
+                    Text(L10n.tr("journal.intro"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                     Button {
                         showNew = true
                     } label: {
-                        Label("New note", systemImage: "square.and.pencil")
+                        Label(L10n.tr("journal.newNote"), systemImage: "square.and.pencil")
                     }
                     .accessibilityIdentifier("journal.add")
                     NavigationLink {
                         TriggersView()
                     } label: {
-                        Label("My triggers", systemImage: "tag")
+                        Label(L10n.tr("journal.myTriggers"), systemImage: "tag")
                     }
                     .accessibilityIdentifier("journal.triggers")
                 }
                 if entries.isEmpty {
                     Section {
-                        Text("No notes yet. That's fine.")
+                        Text(L10n.tr("journal.empty"))
                             .foregroundStyle(Color.textSecondary)
                     }
                 }
                 ForEach(groupedDays, id: \.self) { day in
-                    Section(day.formatted(date: .abbreviated, time: .omitted)) {
+                    Section(day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted)
+                                            .locale(AppLanguage.current.locale))) {
                         ForEach(entriesOn(day)) { entry in
                             Button {
                                 editing = entry
@@ -60,7 +61,7 @@ struct JournalListView: View {
                 }
             }
         }
-        .navigationTitle("Journal")
+        .navigationTitle(L10n.tr("home.dest.journal"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { entry in
             NavigationStack {
@@ -100,16 +101,17 @@ struct JournalRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(entry.createdAt.formatted(date: .omitted, time: .shortened))
+                Text(entry.createdAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
+                                                .locale(AppLanguage.current.locale)))
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
                 if let intensity = entry.intensity {
-                    Text("Intensity \(intensity)")
+                    Text(L10n.f("journal.intensity", "\(intensity)"))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
                 if let emotion = entry.emotion, !emotion.isEmpty {
-                    Text(emotion)
+                    Text(JournalEntryEditor.emotionTitle(emotion))
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -156,7 +158,13 @@ struct JournalEntryEditor: View {
     @State private var note = ""
     @State private var loaded = false
 
+    /// Stored as these English words (stable data); shown in the app language.
     static let emotions = ["Angry", "Hurt", "Ashamed", "Scared", "Overwhelmed", "Numb", "Sad", "Frustrated", "Calm"]
+
+    static func emotionTitle(_ stored: String) -> String {
+        guard emotions.contains(stored) else { return stored }
+        return L10n.tr("journal.emotion.\(stored.lowercased())")
+    }
 
     init(entry: JournalEntry?, sessionID: UUID?, presetIntensity: Int?, onSaved: (() -> Void)? = nil) {
         self.entry = entry
@@ -173,12 +181,12 @@ struct JournalEntryEditor: View {
 
     var body: some View {
         Form {
-            Section("What happened? (optional)") {
-                TextField("A short note", text: $note, axis: .vertical)
+            Section(L10n.tr("journal.whatHappened")) {
+                TextField(L10n.tr("journal.shortNote"), text: $note, axis: .vertical)
                     .lineLimit(2...5)
                     .accessibilityIdentifier("journal.note")
             }
-            Section("Trigger") {
+            Section(L10n.tr("journal.trigger")) {
                 if !triggers.isEmpty {
                     ForEach(triggers) { trigger in
                         Button {
@@ -198,32 +206,32 @@ struct JournalEntryEditor: View {
                         }
                     }
                 }
-                TextField("New trigger, in your words", text: $newTrigger)
+                TextField(L10n.tr("journal.newTrigger"), text: $newTrigger)
                     .accessibilityIdentifier("journal.newTrigger")
             }
-            Section("Feeling") {
-                Picker("Feeling", selection: $emotion) {
-                    Text("Not set").tag(String?.none)
+            Section(L10n.tr("plan.editor.feeling")) {
+                Picker(L10n.tr("plan.editor.feeling"), selection: $emotion) {
+                    Text(L10n.tr("journal.notSet")).tag(String?.none)
                     ForEach(Self.emotions, id: \.self) { e in
-                        Text(e).tag(Optional(e))
+                        Text(Self.emotionTitle(e)).tag(Optional(e))
                     }
                 }
-                Picker("Intensity", selection: $intensity) {
-                    Text("Not set").tag(Int?.none)
+                Picker(L10n.tr("library.filter.intensity"), selection: $intensity) {
+                    Text(L10n.tr("journal.notSet")).tag(Int?.none)
                     ForEach(0...10, id: \.self) { value in
                         Text("\(value)").tag(Optional(value))
                     }
                 }
             }
-            Section("Urge, response and what helped") {
-                TextField("The urge was to...", text: $urge, axis: .vertical)
-                TextField("What I did", text: $response, axis: .vertical)
-                TextField("What helped", text: $helped, axis: .vertical)
-                TextField("What didn't help", text: $didNotHelp, axis: .vertical)
+            Section(L10n.tr("journal.urgeSection")) {
+                TextField(L10n.tr("journal.urge"), text: $urge, axis: .vertical)
+                TextField(L10n.tr("journal.response"), text: $response, axis: .vertical)
+                TextField(L10n.tr("journal.helped"), text: $helped, axis: .vertical)
+                TextField(L10n.tr("journal.didNotHelp"), text: $didNotHelp, axis: .vertical)
             }
             if let entry {
                 Section {
-                    Button("Delete this note", role: .destructive) {
+                    Button(L10n.tr("journal.deleteNote"), role: .destructive) {
                         context.delete(entry)
                         try? context.save()
                         dismiss()
@@ -231,15 +239,15 @@ struct JournalEntryEditor: View {
                 }
             }
         }
-        .navigationTitle(entry == nil ? "Save a note" : "Edit note")
+        .navigationTitle(entry == nil ? L10n.tr("done.saveNote") : L10n.tr("journal.editNote"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Not now") { dismiss() }
+                Button(L10n.tr("common.notNow")) { dismiss() }
                     .accessibilityIdentifier("journal.cancel")
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
+                Button(L10n.tr("common.save")) { save() }
                     .disabled(!canSave)
                     .accessibilityIdentifier("journal.save")
             }
@@ -304,7 +312,8 @@ struct TriggersView: View {
     @State private var renameText = ""
     @State private var showIdeas = false
 
-    static let ideas = ["A message or call", "Feeling ignored", "Criticism", "Noise or crowds", "Tiredness", "Deadlines"]
+    /// Suggestions only. Once added, a trigger is the user's own words in their language.
+    static var ideas: [String] { (0..<6).map { L10n.tr("triggers.idea.\($0)") } }
 
     var body: some View {
         List {
@@ -317,53 +326,54 @@ struct TriggersView: View {
                             .foregroundStyle(Color.textSecondary)
                     }
                     .swipeActions(edge: .trailing) {
-                        Button("Delete", role: .destructive) {
+                        Button(L10n.tr("common.delete"), role: .destructive) {
                             context.delete(trigger)
                             try? context.save()
                         }
-                        Button("Rename") {
+                        Button(L10n.tr("triggers.rename")) {
                             renameText = trigger.name
                             renaming = trigger
                         }
                     }
                 }
                 if triggers.isEmpty {
-                    Text("No triggers yet. Add your own, in your words.")
+                    Text(L10n.tr("triggers.empty"))
                         .foregroundStyle(Color.textSecondary)
                 }
             } header: {
-                Text("My triggers")
+                Text(L10n.tr("journal.myTriggers"))
             }
             Section {
-                TextField("Add a trigger", text: $newName)
+                TextField(L10n.tr("triggers.addPlaceholder"), text: $newName)
                     .accessibilityIdentifier("trigger.name")
-                Button("Add") { add(newName) }
+                Button(L10n.tr("common.add")) { add(newName) }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityIdentifier("trigger.add")
             }
             Section {
-                DisclosureGroup("Ideas (none are selected for you)", isExpanded: $showIdeas) {
+                DisclosureGroup(L10n.tr("triggers.ideas"), isExpanded: $showIdeas) {
                     ForEach(Self.ideas, id: \.self) { idea in
                         Button(idea) { add(idea) }
                     }
                 }
             }
         }
-        .navigationTitle("Triggers")
+        .navigationTitle(L10n.tr("triggers.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .alert("Rename trigger", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("Name", text: $renameText)
-            Button("Save") { rename() }
-            Button("Cancel", role: .cancel) { renaming = nil }
+        .alert(L10n.tr("triggers.renameTitle"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(L10n.tr("contacts.name"), text: $renameText)
+            Button(L10n.tr("common.save")) { rename() }
+            Button(L10n.tr("common.cancel"), role: .cancel) { renaming = nil }
         } message: {
-            Text("Renaming to an existing name merges them.")
+            Text(L10n.tr("triggers.renameMessage"))
         }
     }
 
     private func detail(for name: String) -> String {
         let matching = entries.filter { $0.triggerNames.contains(name) }
-        guard let last = matching.map(\.createdAt).max() else { return "Not logged yet" }
-        return "Logged \(matching.count) times · last \(last.formatted(date: .abbreviated, time: .omitted))"
+        guard let last = matching.map(\.createdAt).max() else { return L10n.tr("triggers.notLogged") }
+        let date = last.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLanguage.current.locale))
+        return L10n.plural("triggers.logged", matching.count, date)
     }
 
     private func add(_ raw: String) {

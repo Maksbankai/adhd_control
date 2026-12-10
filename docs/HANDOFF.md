@@ -31,14 +31,26 @@ Behaviour changes to know about:
 - New library-only exercise `playLater` (stage `later`), never eligible in a route.
 - New [CR] items: keep-going threshold and wording, provoked question wording, "Get some distance" copy and its abuse-context caveat, expectation line, play-later item.
 
+## Polish localization (2026-12-10, branch `feat/polish-l10n`)
+
+Polish is the default language; English is optional in Settings ("Język / Language"). See ROADMAP.md "Done (Polish localization)".
+
+How it works, for the next person:
+- Strings live in `Steady/Resources/Localizable.xcstrings` (semantic keys, e.g. `home.emergency.label`; catalogue copy uses `exercise.<id>.name|purpose|note|warning.N|step.N`). Add a string by adding a key with `en` and `pl` values, then call `L10n.tr("key")` (or `L10n.f` for `%@` placeholders, `L10n.plural` for counts). Do not use `Text("literal")` for user-facing copy: it would not follow the in-app language.
+- The English catalogue copy is also kept in `ExerciseCatalog.swift` as the source/fallback; a unit test fails if the two drift apart.
+- UI tests launch with `-appLanguage en` by default (`SteadyUITestCase.launch`); `language: nil` launches in Polish. Under `-uiTesting` the stored choice is cleared at launch, so each test starts from the default.
+- Understand-stage words use stable keys (`angry`, `notsure`, ...) for identifiers and record the English word, so stored data does not depend on the display language. Journal emotions are stored in English and shown translated.
+- "Delete all data" keeps the language choice (a display preference, not personal data).
+- Risk: the compiled `.lproj` bundles come from the String Catalog build step; if a future Xcode stops emitting `pl.lproj/Localizable.strings`, `L10n` falls back to English (unit test `bothLanguagesAreCompiledIntoTheApp` catches it).
+
 ## Simplified vs the architecture doc (see ROADMAP.md)
 - Swift 5 language mode; view models `@MainActor`.
 - Plain Schema, no migration plan.
 - "Delete all data" deletes records, does not remove store files.
-- Not built: App Intents/widget/quick action, string catalog (RU/PL), accessibility audit test, session resume (FR-24), FR-13 auto-Quick at intensity ≥7, 180-day crisis-data age test.
+- Not built: App Intents/widget/quick action, RU/UK localisations, accessibility audit test, session resume (FR-24), FR-13 auto-Quick at intensity ≥7, 180-day crisis-data age test.
 
 ## Open items needing a human
-- **Clinical review [CR]:** intensity cut-offs 7 / 4–6 / ≤3, crisis wording, cold-exposure gate, break/time-out script in abuse contexts, Quick-dose length, minors policy (currently 18+).
+- **Clinical review [CR]:** Polish copy (`docs/l10n-review-pl.md`, needs a Polish-speaking clinician), intensity cut-offs 7 / 4–6 / ≤3, crisis wording, cold-exposure gate, break/time-out script in abuse contexts, Quick-dose length, minors policy (currently 18+).
 - **Crisis numbers:** every unverified line needs an official source; Italy and Kazakhstan lack a dedicated line; Ukraine 7333 was paused on 2026-12-09; RU/PL/KZ/BY/JP are directory-only (findahelpline.com).
 - **Papers to retrieve** (PubMed/Europe PMC blocked from the container): Kjærvik & Bushman 2024 Supplemental Materials (the main article was read on 2026-12-10; per-activity breathing/PMR/time-out estimates may be in the supplement); original Linehan 2015; NICE NG87 recs 1.5–1.8; APA 2024 BPD guideline full text; Ebner-Priemer/Trull EMA; PMC12437113, PMC11862682, PMC12409768 (PMC12440486 and doi 10.3389/fpsyt.2025.1640341 were read on 2026-12-10); Heide & Borkovec 1983; Rizvi 2011 DBT Coach; Treleaven 2018. PDFs are fine: extract with `pdftotext` and read only the needed sections.
 - **Product decisions:** exclude store from backups (currently yes); show plans while app is locked; raise min iOS to 17.4 if SwiftData bugs appear; final app name and bundle id (`Steady`, `com.maksbankai.steady` are placeholders).

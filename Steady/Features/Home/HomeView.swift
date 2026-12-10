@@ -4,16 +4,7 @@ import SwiftUI
 enum HomeDestination: String, Hashable, CaseIterable {
     case exercises, toolkit, journal, stats, settings, safety
 
-    var title: String {
-        switch self {
-        case .exercises: return "Exercises"
-        case .toolkit: return "Toolkit"
-        case .journal: return "Journal"
-        case .stats: return "Stats"
-        case .settings: return "Settings"
-        case .safety: return "Safety"
-        }
-    }
+    var title: String { L10n.tr("home.dest.\(rawValue)") }
 
     var symbol: String {
         switch self {
@@ -52,11 +43,11 @@ struct HomeView: View {
                         startEmergency()
                     } label: {
                         VStack(spacing: Spacing.s) {
-                            Text("I NEED TO CALM DOWN")
+                            Text(L10n.tr("home.emergency.title"))
                                 .font(.largeTitle.weight(.bold))
                                 .multilineTextAlignment(.center)
                                 .minimumScaleFactor(0.6)
-                            Text("Takes about a minute.")
+                            Text(L10n.tr("home.emergency.subtitle"))
                                 .font(.body)
                         }
                         .foregroundStyle(Color.calmPrimaryText)
@@ -65,8 +56,8 @@ struct HomeView: View {
                         .background(Color.calmPrimary, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("I need to calm down")
-                    .accessibilityHint("Starts Emergency Mode")
+                    .accessibilityLabel(L10n.tr("home.emergency.label"))
+                    .accessibilityHint(L10n.tr("home.emergency.hint"))
                     .accessibilityIdentifier("home.emergency")
                     .accessibilitySortPriority(10)
 
@@ -74,13 +65,13 @@ struct HomeView: View {
 
                     if showNudge {
                         Card {
-                            Text("It might help to talk this through with a professional. Review your safety plan?")
+                            Text(L10n.tr("home.nudge.text"))
                                 .font(.body)
                                 .foregroundStyle(Color.textPrimary)
                             HStack {
-                                Button("Open Safety") { path.append(.safety) }
+                                Button(L10n.tr("home.nudge.open")) { path.append(.safety) }
                                     .buttonStyle(SecondaryButtonStyle())
-                                Button("Not now") { nudgeDismissed = true }
+                                Button(L10n.tr("common.notNow")) { nudgeDismissed = true }
                                     .buttonStyle(SecondaryButtonStyle())
                             }
                         }

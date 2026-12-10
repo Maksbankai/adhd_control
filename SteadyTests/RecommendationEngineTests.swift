@@ -217,12 +217,18 @@ struct RecommendationEngineTests {
     }
 
     @Test func joggingAndVentingAreNeverRecommended() {
-        // Nothing in a route mentions jogging, running, venting or hitting.
-        let banned = ["jog", "running", "vent", "punch", "hit "]
+        // Nothing in a route mentions jogging, running, venting or hitting, in either language.
+        let banned: [AppLanguage: [String]] = [
+            .en: ["jog", "running", "vent", "punch", "hit "],
+            .pl: ["bieg", "jogging", "wyżyj", "wyładuj", "uderz", "walnij", "bij "]
+        ]
         for ex in ExerciseCatalog.all where !ex.libraryOnly {
-            let copy = ([ex.name, ex.purpose] + ex.steps.map(\.text)).joined(separator: " ").lowercased()
-            for word in banned {
-                #expect(!copy.contains(word), "\(ex.id.rawValue) mentions \(word)")
+            for (lang, words) in banned {
+                let copy = ([ex.name(lang), ex.purpose(lang)] + ex.steps.map { $0.text(lang) })
+                    .joined(separator: " ").lowercased()
+                for word in words {
+                    #expect(!copy.contains(word), "\(ex.id.rawValue) [\(lang.rawValue)] mentions \(word)")
+                }
             }
         }
         // Play-style movement is a library-only "later, when calm" item.
@@ -260,20 +266,26 @@ struct RecommendationEngineTests {
 
     @Test func userFacingCopyIsPlainAndMakesNoMindfulnessClaims() {
         // Addendum D2 and D5: no therapy jargon, no claim that mindfulness helps emotions in ADHD.
-        let jargon = ["DBT", "STOP", "Opposite action", "PMR", "TIPP", "dialectical"]
+        let jargon = ["DBT", "STOP", "Opposite action", "PMR", "TIPP", "dialectical", "dialektyczn"]
         for ex in ExerciseCatalog.all {
-            let copy = ([ex.name, ex.purpose, ex.evidenceNote] + ex.warnings + ex.steps.map(\.text))
-                .joined(separator: " ")
-            for word in jargon {
-                #expect(!copy.contains(word), "\(ex.id.rawValue) uses \(word)")
+            for lang in AppLanguage.allCases {
+                let copy = ex.allCopy(lang).joined(separator: " ")
+                for word in jargon {
+                    #expect(!copy.contains(word), "\(ex.id.rawValue) [\(lang.rawValue)] uses \(word)")
+                }
+                #expect(!copy.lowercased().contains("mindful"), "\(ex.id.rawValue) mentions mindfulness")
+                #expect(!copy.lowercased().contains("uważnoś"), "\(ex.id.rawValue) mentions mindfulness (pl)")
             }
-            #expect(!copy.lowercased().contains("mindful"), "\(ex.id.rawValue) mentions mindfulness")
         }
-        #expect(ExerciseCatalog.exercise(.tenseRelease).name.lowercased().contains("relaxation"))
-        #expect(ExerciseCatalog.exercise(.letGo).name.lowercased().contains("relaxation"))
-        #expect(Disclaimer.text.contains("practice aid"))
-        #expect(Disclaimer.text.contains("alongside care"))
-        #expect(Disclaimer.text.contains("not treatment"))
+        #expect(ExerciseCatalog.exercise(.tenseRelease).name(.en).lowercased().contains("relaxation"))
+        #expect(ExerciseCatalog.exercise(.letGo).name(.en).lowercased().contains("relaxation"))
+        #expect(ExerciseCatalog.exercise(.tenseRelease).name(.pl).lowercased().contains("relaksacja"))
+        #expect(ExerciseCatalog.exercise(.letGo).name(.pl).lowercased().contains("relaksacja"))
+        #expect(Disclaimer.text(.en).contains("practice aid"))
+        #expect(Disclaimer.text(.en).contains("alongside care"))
+        #expect(Disclaimer.text(.en).contains("not treatment"))
+        #expect(Disclaimer.text(.pl).contains("nie leczenie"))
+        #expect(Disclaimer.text(.pl).contains("numer alarmowy"))
     }
 
     @Test func engineRecommenderUsesSessionState() {

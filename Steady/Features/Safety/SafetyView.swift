@@ -2,7 +2,8 @@ import SwiftData
 import SwiftUI
 
 enum Disclaimer {
-    static let text = "Steady is a practice aid to use alongside care, not treatment. It is not a medical device, not a diagnosis and not an emergency service. It does not monitor you and cannot send help. If you are in danger, call your local emergency number. For ongoing support, talk to a doctor or therapist."
+    static var text: String { text(nil) }
+    static func text(_ lang: AppLanguage?) -> String { L10n.tr("disclaimer.text", lang) }
 }
 
 struct SafetyView: View {
@@ -12,7 +13,7 @@ struct SafetyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 Card {
-                    Text("About this app")
+                    Text(L10n.tr("safety.about"))
                         .font(.headline)
                         .foregroundStyle(Color.textPrimary)
                     Text(Disclaimer.text)
@@ -27,7 +28,7 @@ struct SafetyView: View {
                     NavigationLink {
                         SafetyPlanEditor()
                     } label: {
-                        navRow("My safety plan", symbol: "list.clipboard")
+                        navRow(L10n.tr("safety.myPlan"), symbol: "list.clipboard")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("safety.plan")
@@ -35,7 +36,7 @@ struct SafetyView: View {
                     NavigationLink {
                         TrustedContactsView()
                     } label: {
-                        navRow("Trusted people", symbol: "person.2")
+                        navRow(L10n.tr("safety.trustedPeople"), symbol: "person.2")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("safety.contacts")
@@ -46,7 +47,7 @@ struct SafetyView: View {
             .padding(Spacing.margin)
         }
         .background(Color.bgBase.ignoresSafeArea())
-        .navigationTitle("Safety")
+        .navigationTitle(L10n.tr("home.dest.safety"))
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showCrisis) {
             CrisisScreen()
@@ -88,7 +89,7 @@ struct SafetyPlanEditor: View {
                     .onAppear { _ = ProfileStore.crisisPlan(context) }
             }
         }
-        .navigationTitle("My safety plan")
+        .navigationTitle(L10n.tr("safety.myPlan"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -100,16 +101,16 @@ private struct SafetyPlanForm: View {
     var body: some View {
         Form {
             Section {
-                Text("This is your plan. It stays on this device. Fill in only what helps.")
+                Text(L10n.tr("plan.intro"))
                     .font(.callout)
             }
-            field("What are your warning signs?", "Thoughts, feelings, situations", text: $plan.warningSigns, id: "plan.warningSigns")
-            field("What can you do on your own to cope?", "For example: walk, music, cold water on hands", text: $plan.copingSteps, id: "plan.coping")
-            field("Where can you go, or who can distract you?", "Places and people", text: $plan.distractions, id: "plan.distractions")
-            field("Who can you ask for help?", "Names and numbers", text: $plan.peopleToAsk, id: "plan.people")
-            field("Professionals or services you can call", "Names and numbers", text: $plan.professionals, id: "plan.professionals")
-            field("How could you make your space safer?", "Steps you choose", text: $plan.saferSpace, id: "plan.saferSpace")
-            field("Reasons to keep going", "Optional", text: $plan.reasonsToKeepGoing, id: "plan.reasons")
+            field(L10n.tr("plan.q.warningSigns"), L10n.tr("plan.p.warningSigns"), text: $plan.warningSigns, id: "plan.warningSigns")
+            field(L10n.tr("plan.q.coping"), L10n.tr("plan.p.coping"), text: $plan.copingSteps, id: "plan.coping")
+            field(L10n.tr("plan.q.distractions"), L10n.tr("plan.p.distractions"), text: $plan.distractions, id: "plan.distractions")
+            field(L10n.tr("plan.q.people"), L10n.tr("plan.p.namesNumbers"), text: $plan.peopleToAsk, id: "plan.people")
+            field(L10n.tr("plan.q.professionals"), L10n.tr("plan.p.namesNumbers"), text: $plan.professionals, id: "plan.professionals")
+            field(L10n.tr("plan.q.saferSpace"), L10n.tr("plan.p.saferSpace"), text: $plan.saferSpace, id: "plan.saferSpace")
+            field(L10n.tr("plan.q.reasons"), L10n.tr("plan.p.optional"), text: $plan.reasonsToKeepGoing, id: "plan.reasons")
         }
         .onDisappear {
             plan.updatedAt = Date()
@@ -118,10 +119,12 @@ private struct SafetyPlanForm: View {
     }
 
     private func field(_ title: String, _ prompt: String, text: Binding<String>, id: String) -> some View {
-        Section(title) {
+        Section {
             TextField(prompt, text: text, axis: .vertical)
                 .lineLimit(2...6)
                 .accessibilityIdentifier(id)
+        } header: {
+            Text(title)
         }
     }
 }
@@ -136,12 +139,12 @@ struct TrustedContactsView: View {
     var body: some View {
         Form {
             Section {
-                Text("Type a name and number yourself. Steady does not read your contacts and never sends messages for you.")
+                Text(L10n.tr("contacts.intro"))
                     .font(.callout)
             }
-            Section("Your trusted people") {
+            Section {
                 if contacts.isEmpty {
-                    Text("No one added yet.")
+                    Text(L10n.tr("contacts.empty"))
                         .foregroundStyle(Color.textSecondary)
                 }
                 ForEach(contacts) { contact in
@@ -154,22 +157,26 @@ struct TrustedContactsView: View {
                     for index in offsets { context.delete(contacts[index]) }
                     try? context.save()
                 }
+            } header: {
+                Text(L10n.tr("contacts.yours"))
             }
-            Section("Add someone") {
-                TextField("Name", text: $name)
+            Section {
+                TextField(L10n.tr("contacts.name"), text: $name)
                     .textContentType(.name)
                     .accessibilityIdentifier("contact.name")
-                TextField("Phone number", text: $phone)
+                TextField(L10n.tr("contacts.phone"), text: $phone)
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
                     .accessibilityIdentifier("contact.phone")
-                Toggle("Can text this person", isOn: $canText)
-                Button("Add") { add() }
+                Toggle(L10n.tr("contacts.canText"), isOn: $canText)
+                Button(L10n.tr("common.add")) { add() }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || DialURL.tel(phone) == nil)
                     .accessibilityIdentifier("contact.add")
+            } header: {
+                Text(L10n.tr("contacts.addSomeone"))
             }
         }
-        .navigationTitle("Trusted people")
+        .navigationTitle(L10n.tr("safety.trustedPeople"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

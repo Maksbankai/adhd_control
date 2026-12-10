@@ -1,0 +1,4 @@
+/* Nazwa pod ikoną aplikacji. */
+"CFBundleDisplayName" = "Steady";
+/* Prośba o zgodę na Face ID. */
+"NSFaceIDUsageDescription" = "Steady używa Face ID, żeby twój dziennik i plany pozostały prywatne.";

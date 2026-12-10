@@ -36,7 +36,7 @@ final class AppEnvironment {
             made = try PersistenceController.makeContainer(inMemory: launch.useInMemoryStore)
         } catch {
             // Emergency Mode and crisis numbers must still work: fall back to memory.
-            warning = "Your saved data could not be opened. Nothing will be saved this time."
+            warning = L10n.tr("app.storeWarning")
             do {
                 made = try PersistenceController.makeContainer(inMemory: true)
             } catch {
@@ -73,9 +73,12 @@ final class AppEnvironment {
         haptics.stop()
         voice.stop()
         try DataEraser.deleteAll(in: container.mainContext)
+        let language = LanguageStore.shared.language
         if let id = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: id)
         }
+        // The language is a display preference, not personal data: keep the current choice.
+        LanguageStore.shared.set(language)
         appLock.setEnabled(false)
         if launch.isUITesting {
             // Keep UI tests on the Home screen after deleting.

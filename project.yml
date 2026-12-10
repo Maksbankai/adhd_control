@@ -4,7 +4,8 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
-  developmentLanguage: en
+  # Polish is the default app language; English is the second localization.
+  developmentLanguage: pl
 
 settings:
   base:
@@ -29,7 +30,11 @@ targets:
         excludes:
           - "Info.plist"
           - "Resources/PrivacyInfo.xcprivacy"
+          - "Resources/Localizable.xcstrings"
       - path: Steady/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      # String Catalog: compiled at build time into pl.lproj / en.lproj Localizable.strings.
+      - path: Steady/Resources/Localizable.xcstrings
         buildPhase: resources
     settings:
       base:
@@ -43,6 +48,10 @@ targets:
       path: Steady/Info.plist
       properties:
         CFBundleDisplayName: Steady
+        CFBundleDevelopmentRegion: pl
+        CFBundleLocalizations:
+          - pl
+          - en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
