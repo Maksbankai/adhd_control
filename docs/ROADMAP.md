@@ -65,3 +65,5 @@ Applied from `docs/research-addendum-2026-12-10.md` (section 4). Items marked [C
 10. Export (PDF/plain text) of the safety plan and journal for a therapist.
 11. Ship a fixed copy of the crisis directory with each release, and add a CI warning when `verifiedOn` is more than 180 days old.
 12. Usability testing with people with ADHD/BPD, then tune the recommendation priors.
+
+Validation: see `docs/07-validation-report.md` (CI run 48486352259: 76 unit + 18 UI tests green; not evidence of clinical efficacy).

@@ -11,7 +11,7 @@ Paused on 2026-12-09 at the owner's request.
 | 4. UX/UI spec | Done | `docs/04-UX-spec.md` |
 | 5. Technical architecture | Done | `docs/05-technical-architecture.md` |
 | 6. iOS app (SwiftUI, XcodeGen, tests, CI) | Written, **never compiled** | this repo |
-| 7. Validation report | Not started | — |
+| 7. Validation report | Done | `docs/07-validation-report.md` |
 
 ## Build status
 
