@@ -61,10 +61,11 @@ jobs:
       - name: Pick simulator
         run: bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
 
-      - name: Boot simulator
+      # First boot of a fresh simulator takes ~2 min (data migration). Start it in the
+      # background so it overlaps with the build, and wait for it just before testing.
+      - name: Start simulator boot (background)
         run: |
-          xcrun simctl boot "$SIM_UDID" || true
-          xcrun simctl bootstatus "$SIM_UDID" -b
+          nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
 
       - name: Build for testing
         run: |
@@ -76,6 +77,11 @@ jobs:
             -derivedDataPath build/DerivedData \
             COMPILER_INDEX_STORE_ENABLE=NO \
             | $FMT
+
+      - name: Wait for simulator
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          cat "$RUNNER_TEMP/sim-boot.log" || true
 
       - name: Unit tests
         run: |

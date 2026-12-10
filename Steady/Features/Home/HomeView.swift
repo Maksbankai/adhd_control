@@ -84,6 +84,7 @@ struct HomeView: View {
                                     .buttonStyle(SecondaryButtonStyle())
                             }
                         }
+                        .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("home.nudge")
                     }
 

@@ -37,9 +37,15 @@ extension XCUIApplication {
 
     // MARK: - Emergency helpers
 
-    func startEmergency() {
-        tapElement("home.emergency")
-        XCTAssertTrue(waitFor("danger.no"), "Danger check did not appear")
+    func startEmergency(file: StaticString = #filePath, line: UInt = #line) {
+        tapElement("home.emergency", file: file, line: line)
+        // A tap that lands while the freshly launched app is still settling can be dropped.
+        // If the cover did not open and Home is still interactive, tap once more.
+        if !waitFor("danger.no", timeout: 5) {
+            let button = node("home.emergency")
+            if button.exists && button.isHittable { button.tap() }
+        }
+        XCTAssertTrue(waitFor("danger.no"), "Danger check did not appear", file: file, line: line)
     }
 
     /// From the danger check: answers No, rates, optionally tags, continues.

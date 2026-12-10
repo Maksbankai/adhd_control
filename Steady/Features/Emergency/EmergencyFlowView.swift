@@ -164,6 +164,9 @@ struct EmergencyFlowView: View {
             }
             .padding(Spacing.margin)
         }
+        // .contain keeps this a container: without it SwiftUI copies the container's
+        // identifier onto every child, so the Resume button lost "pause.resume".
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("stage.pausedOverlay")
     }
 

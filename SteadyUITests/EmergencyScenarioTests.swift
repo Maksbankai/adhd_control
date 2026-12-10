@@ -133,23 +133,23 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.startEmergency()
         app.answerNoAndRate(8)
         app.skipInterrupt()
-        XCTAssertTrue(app.waitFor("regulate.exercise"))
+        XCTAssertTrue(app.waitFor("regulate.exercise"), "Exercise did not start")
 
         app.tapElement("stage.pause")
-        XCTAssertTrue(app.waitFor("stage.resume"))
-        XCTAssertTrue(app.waitFor("pause.resume"))
+        XCTAssertTrue(app.waitFor("stage.resume"), "Top-bar Resume missing while paused")
+        XCTAssertTrue(app.waitFor("pause.resume"), "Paused overlay Resume button missing")
         app.tapElement("stage.resume")
-        XCTAssertTrue(app.waitFor("stage.pause"))
+        XCTAssertTrue(app.waitFor("stage.pause"), "Pause not shown again after resuming")
         app.tapElement("stage.pause")
         app.tapElement("stage.exit")
         app.tapElement("exit.confirm")
 
-        XCTAssertTrue(app.waitFor("home.emergency"))
+        XCTAssertTrue(app.waitFor("home.emergency"), "Did not return Home after leaving")
         app.tapElement("home.stats")
         let row = app.node("stats.stoppedEarly")
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Stopped early row missing")
         XCTAssertTrue(row.label.contains("Stopped early"))
-        XCTAssertTrue(row.label.contains("1"))
+        XCTAssertTrue(row.label.contains("1"), "Expected 1 stopped-early session, got: \(row.label)")
     }
 
     // 6. Offline: full flow with bundled data only, then crisis numbers and a journal note
