@@ -96,7 +96,7 @@ struct LocalizationTests {
             ("home.emergency.label", "I need to calm down", "Muszę się uspokoić"),
             ("danger.question", "Are you or anyone else in danger right now?",
              "Czy tobie lub komuś innemu grozi teraz niebezpieczeństwo?"),
-            ("danger.button", "I'm in danger", "Jestem w niebezpieczeństwie"),
+            ("danger.button", "I'm in danger", "Potrzebuję pilnej pomocy"),
             ("crisis.title", "Get help now", "Pomoc teraz"),
             ("home.dest.settings", "Settings", "Ustawienia"),
             ("breath.in", "Breathe in", "Wdech")

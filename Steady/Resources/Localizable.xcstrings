@@ -30,7 +30,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzięki, że dajesz znać. To u ciebie nie zadziałało."
+            "value" : "Dzięki, że dajesz znać. Tym razem to nie zadziałało."
           }
         }
       }
@@ -252,7 +252,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przerwa służy do ochłonięcia, a nie do kontrolowania kogokolwiek. Jeśli ktoś cię kontroluje lub straszy, wsparcie jest o jedno stuknięcie stąd."
+            "value" : "Przerwa służy do tego, żeby ochłonąć, a nie żeby kogoś kontrolować. Jeśli ktoś cię kontroluje lub straszy, wsparcie znajdziesz jednym stuknięciem."
           }
         }
       }
@@ -354,7 +354,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Realizuję swój plan"
+            "value" : "Działam według planu"
           }
         }
       }
@@ -389,7 +389,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zrób odwrotnie niż impuls, jeśli to bezpieczne i życzliwe dla ciebie"
+            "value" : "Zrób odwrotnie, niż podpowiada impuls – jeśli to bezpieczne i dobre dla ciebie"
           }
         }
       }
@@ -423,7 +423,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie musisz odpowiadać teraz. Jeśli coś napiszesz, jeszcze tego nie wysyłaj."
+            "value" : "Nie musisz odpowiadać od razu. Jeśli coś napiszesz, jeszcze tego nie wysyłaj."
           }
         }
       }
@@ -457,7 +457,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plusy i minusy z dwóch stron"
+            "value" : "Plusy i minusy obu opcji"
           }
         }
       }
@@ -493,7 +493,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadal czujesz to mocno? To w porządku. Wsparcie jest tutaj."
+            "value" : "Nadal czujesz to mocno? To w porządku. Masz tu wsparcie."
           }
         }
       }
@@ -510,7 +510,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zatrzymaj się, cofnij, potem wybierz"
+            "value" : "Zatrzymaj się, zrób krok w tył, potem wybierz"
           }
         }
       }
@@ -544,7 +544,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SMS do: %@"
+            "value" : "Wyślij SMS do: %@"
           }
         }
       }
@@ -578,7 +578,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaki jest jeden bezpieczny następny krok?"
+            "value" : "Jaki jeden bezpieczny krok możesz teraz zrobić?"
           }
         }
       }
@@ -1109,7 +1109,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie ma twojego kraju? 112 działa w wielu krajach, a findahelpline.com ma telefony wsparcia z całego świata."
+            "value" : "Nie ma twojego kraju? 112 działa w wielu krajach, a na findahelpline.com znajdziesz telefony wsparcia z całego świata."
           }
         }
       }
@@ -1162,7 +1162,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadzwoń: %@"
+            "value" : "Zadzwoń pod %@"
+          }
+        }
+      }
+    },
+    "crisis.callPerson" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md). Accessibility label for calling a trusted person by name; crisis.call is for numbers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadzwoń do: %@"
           }
         }
       }
@@ -1197,7 +1215,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połączenia idą prosto z twojego telefonu. Ta aplikacja z nikim się nie kontaktuje i nie wzywa pomocy."
+            "value" : "Dzwonisz bezpośrednio ze swojego telefonu. Ta aplikacja z nikim się nie kontaktuje i nie wzywa pomocy."
           }
         }
       }
@@ -1250,7 +1268,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Według findahelpline.com. Jeszcze niepotwierdzone na oficjalnej stronie."
+            "value" : "Źródło: findahelpline.com. Jeszcze niepotwierdzone na oficjalnej stronie."
           }
         }
       }
@@ -1268,7 +1286,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli zagrożona jest inna osoba, odsuń się od niej, jeśli możesz to zrobić bezpiecznie."
+            "value" : "Jeśli zagrożenie dotyczy innej osoby, odsuń się od niej, o ile możesz zrobić to bezpiecznie."
           }
         }
       }
@@ -1429,7 +1447,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SMS: %@"
+            "value" : "Wyślij SMS na %@"
           }
         }
       }
@@ -1517,7 +1535,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jestem w niebezpieczeństwie"
+            "value" : "Potrzebuję pilnej pomocy"
           }
         }
       }
@@ -1553,7 +1571,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chwila przerwy. Otwarcie tego to już pierwszy krok."
+            "value" : "Chwila oddechu. Otwarcie tego ekranu to już pierwszy krok."
           }
         }
       }
@@ -1731,7 +1749,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Często pasuje: %@"
+            "value" : "Często pasuje przy %@"
           }
         }
       }
@@ -1817,7 +1835,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steady to pomoc do ćwiczeń, z której korzystasz obok opieki specjalistów, a nie leczenie. To nie jest wyrób medyczny, nie stawia diagnozy i nie jest służbą ratunkową. Nie monitoruje cię i nie może wezwać pomocy. Jeśli grozi ci niebezpieczeństwo, zadzwoń na lokalny numer alarmowy. Po stałe wsparcie zwróć się do lekarza albo terapeuty."
+            "value" : "Steady pomaga ćwiczyć obok opieki specjalistów – to wsparcie, a nie leczenie. To nie jest wyrób medyczny, nie stawia diagnozy i nie jest służbą ratunkową. Nie monitoruje cię i nie może wezwać pomocy. Jeśli grozi ci niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy. Po stałe wsparcie zwróć się do lekarza albo terapeuty."
           }
         }
       }
@@ -1835,7 +1853,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odchodzę na chwilę"
+            "value" : "Wychodzę na chwilę"
           }
         }
       }
@@ -1853,7 +1871,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli możesz, wyjdź z pokoju albo odejdź na kilka minut. Weź telefon. Idąc, powoli wydychaj powietrze."
+            "value" : "Jeśli możesz, wyjdź z pokoju albo odsuń się na kilka minut. Weź telefon. Idąc, powoli wydychaj powietrze."
           }
         }
       }
@@ -1871,7 +1889,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Złap dystans"
+            "value" : "Wyjdź na chwilę"
           }
         }
       }
@@ -1939,7 +1957,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wsparcie jest zawsze o jedno stuknięcie stąd."
+            "value" : "Wsparcie zawsze znajdziesz jednym stuknięciem."
           }
         }
       }
@@ -2041,7 +2059,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwykle"
+            "value" : "Standardowo"
           }
         }
       }
@@ -2500,7 +2518,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„To jest dla mnie duże, bo mi na tym zależy.”"
+            "value" : "„To tak mnie porusza, bo mi na tym zależy.”"
           }
         }
       }
@@ -2517,7 +2535,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„To uczucie się zmieni, nawet jeśli teraz tak nie wygląda.”"
+            "value" : "„To uczucie się zmieni, nawet jeśli teraz trudno w to uwierzyć.”"
           }
         }
       }
@@ -2551,7 +2569,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyobraź sobie przyjaciela w tej sytuacji. Co chcesz mu powiedzieć?"
+            "value" : "Wyobraź sobie bliską osobę w tej sytuacji. Co możesz jej powiedzieć?"
           }
         }
       }
@@ -2585,7 +2603,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko gdy czujesz 3 lub mniej. Można pominąć. Nigdy nie chodzi o winę."
+            "value" : "Tylko przy natężeniu 3 lub niższym. Można pominąć. Nigdy nie chodzi o winę."
           }
         }
       }
@@ -2738,7 +2756,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -2914,7 +2932,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobra robota. Sprawdźmy, jak jest."
+            "value" : "Dobra robota. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -3055,7 +3073,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Licz każdy wydech: raz, dwa, trzy. Przy pięciu zacznij od nowa."
+            "value" : "Licz wydechy: jeden, dwa, trzy… Po piątym zacznij od nowa."
           }
         }
       }
@@ -3180,7 +3198,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zimno na policzki"
+            "value" : "Chłód na policzkach"
           }
         }
       }
@@ -3198,7 +3216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstępne dowody. Nie badano przy złości, ADHD ani BPD. Najpierw wymaga sprawdzenia zdrowia. Nigdy nie jest proponowane automatycznie."
+            "value" : "Wstępne dowody. Nie badano przy złości, ADHD ani BPD. Najpierw trzeba przeczytać ostrzeżenie zdrowotne. Aplikacja nigdy nie proponuje tego ćwiczenia sama."
           }
         }
       }
@@ -3233,7 +3251,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź zimny okład albo zimną, mokrą ściereczkę. Nie lód na skórę."
+            "value" : "Weź zimny okład albo zimną, mokrą ściereczkę. Nie przykładaj lodu prosto do skóry."
           }
         }
       }
@@ -3251,7 +3269,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyłóż go do policzków i pod oczy."
+            "value" : "Przyłóż okład do policzków i pod oczy."
           }
         }
       }
@@ -3305,7 +3323,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odłóż okład. Zauważ bicie serca. Sprawdźmy, jak jest."
+            "value" : "Odłóż okład. Zauważ bicie serca. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -3513,7 +3531,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szukaj dalej w kolorze, który wybierzesz."
+            "value" : "Szukaj dalej: wybierz własny kolor."
           }
         }
       }
@@ -3530,7 +3548,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -3666,7 +3684,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgubiło ci się? Zacznij znowu od 30. Nic się nie stało."
+            "value" : "Gubisz się w liczeniu? Zacznij znowu od 30. Nic się nie stało."
           }
         }
       }
@@ -3683,7 +3701,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. To most, a nie rozwiązanie. Sprawdźmy, jak jest."
+            "value" : "Dobrze. To pomaga przetrwać najgorszy moment, ale nie rozwiązuje sprawy. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -3700,7 +3718,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krótki most przez szczyt emocji, a nie unikanie."
+            "value" : "Pomaga krótko przetrwać szczyt emocji. To nie jest unikanie."
           }
         }
       }
@@ -3734,7 +3752,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jest jedno"
+            "value" : "Mam"
           }
         }
       }
@@ -3853,7 +3871,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jesteś tutaj. Sprawdźmy, jak jest."
+            "value" : "Jesteś tutaj. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -3955,7 +3973,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymień 4 rzeczy, których możesz dotknąć. Pomiń, jeśli dotyk nie jest teraz OK."
+            "value" : "Wymień 4 rzeczy, których możesz dotknąć. Pomiń, jeśli dotyk jest teraz nieprzyjemny."
           }
         }
       }
@@ -4023,7 +4041,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jesteś tutaj. Sprawdźmy, jak jest."
+            "value" : "Jesteś tutaj. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -4091,7 +4109,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relaksacja: tylko puść"
+            "value" : "Relaksacja: samo rozluźnianie"
           }
         }
       }
@@ -4193,7 +4211,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz dłonie. Zauważ, jak się czują."
+            "value" : "Otwórz dłonie. Zauważ, co w nich czujesz."
           }
         }
       }
@@ -4210,7 +4228,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niech stopy odpoczną na podłodze."
+            "value" : "Postaw stopy swobodnie na podłodze."
           }
         }
       }
@@ -4227,7 +4245,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -4329,7 +4347,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Które słowo najlepiej pasuje teraz? Złość, zranienie, wstyd, strach, przytłoczenie, odrętwienie, smutek, frustracja albo nie wiem."
+            "value" : "Które słowo pasuje teraz najlepiej? Złość, zranienie, wstyd, strach, przytłoczenie, odrętwienie, smutek, frustracja albo nie wiem."
           }
         }
       }
@@ -4363,7 +4381,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takie uczucia są ciężkie. Przechodzisz przez to."
+            "value" : "Takie uczucia trudno unieść. Przechodzisz przez to."
           }
         }
       }
@@ -4534,7 +4552,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -4551,7 +4569,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oczy otwarte, tylko przedmiot na zewnątrz. Przerwij, jeśli uczucia rosną."
+            "value" : "Oczy otwarte, tylko przedmiot na zewnątrz. Przerwij, jeśli emocje narastają."
           }
         }
       }
@@ -4568,7 +4586,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zrób odwrotnie niż impuls"
+            "value" : "Zrób odwrotnie, niż podpowiada impuls"
           }
         }
       }
@@ -4602,7 +4620,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spróbuj zrobić odwrotnie niż podpowiada impuls, gdy to bezpieczne."
+            "value" : "Spróbuj zrobić odwrotnie, niż podpowiada impuls, gdy to bezpieczne."
           }
         }
       }
@@ -4638,7 +4656,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czy przeciwieństwo jest bezpieczne i życzliwe dla ciebie? Jeśli nie, wybierz przerwę albo odezwij się do kogoś."
+            "value" : "Czy zrobienie odwrotnie jest bezpieczne i dobre dla ciebie? Jeśli nie, wybierz przerwę albo odezwij się do kogoś."
           }
         }
       }
@@ -4656,7 +4674,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spróbuj małego kroku przez kilka minut. Mów wolno. Idź na spacer. Porozmawiaj z kimś, komu ufasz."
+            "value" : "Zacznij od czegoś małego, na kilka minut. Mów wolno. Idź na spacer. Porozmawiaj z kimś, komu ufasz."
           }
         }
       }
@@ -4692,7 +4710,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko jeśli to bezpieczne i życzliwe dla ciebie. Nigdy po to, żeby godzić się z kimś, kto cię krzywdzi."
+            "value" : "Tylko jeśli to bezpieczne i dobre dla ciebie. Nigdy po to, żeby godzić się z kimś, kto cię krzywdzi."
           }
         }
       }
@@ -4760,7 +4778,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie musisz odpowiadać teraz."
+            "value" : "Nie musisz odpowiadać od razu."
           }
         }
       }
@@ -4879,7 +4897,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstępne dowody: w jednej metaanalizie badań nad złością gry z piłką, zajęcia WF i ćwiczenia aerobowe trochę zmniejszały złość, a jogging ją zwiększał. Małe badania. To nie jest krok uspokajający [CR]."
+            "value" : "Wstępne dowody: w jednej metaanalizie badań nad złością gry z piłką, zajęcia WF i ćwiczenia aerobowe trochę zmniejszały złość, a bieganie ją zwiększało. Małe badania. To nie jest krok uspokajający."
           }
         }
       }
@@ -4932,7 +4950,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz coś dla zabawy lub z innymi: grę w piłkę, zajęcia, taniec, spacer z przyjacielem."
+            "value" : "Wybierz coś dla zabawy lub z innymi: grę w piłkę, zajęcia, taniec, spacer z kimś bliskim."
           }
         }
       }
@@ -4968,7 +4986,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przerwij, jeśli czujesz coraz większe nakręcenie. Dobrze to wiedzieć."
+            "value" : "Przerwij, jeśli napięcie rośnie. To też ważna informacja."
           }
         }
       }
@@ -4986,7 +5004,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie na chwilę, gdy emocje są najsilniejsze. Korzystaj, gdy czujesz 3 lub mniej."
+            "value" : "Nie na chwilę, gdy emocje są najsilniejsze. Korzystaj, gdy natężenie jest na poziomie 3 lub niżej."
           }
         }
       }
@@ -5056,7 +5074,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uziemianie przez dotyk to częsta praktyka kliniczna. Nie badano go bezpośrednio. Dodane dla osób, które wolą nie skupiać się na oddechu [CR]."
+            "value" : "Uziemianie przez dotyk to częsta praktyka kliniczna. Nie badano go bezpośrednio. Dodane dla osób, które wolą nie skupiać się na oddechu."
           }
         }
       }
@@ -5141,7 +5159,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wciśnij stopy w podłogę. Podłoga cię trzyma."
+            "value" : "Dociśnij stopy do podłogi. Podłoga cię podtrzymuje."
           }
         }
       }
@@ -5175,7 +5193,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -5192,7 +5210,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dociskaj delikatnie. Pomiń każdą część, która boli."
+            "value" : "Dociskaj delikatnie. Pomiń wszystko, co sprawia ból."
           }
         }
       }
@@ -5209,7 +5227,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plusy i minusy z dwóch stron"
+            "value" : "Plusy i minusy obu opcji"
           }
         }
       }
@@ -5226,7 +5244,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Praktyka kliniczna: umiejętność ćwiczona w terapii opartej na umiejętnościach. Tylko przy niskim natężeniu."
+            "value" : "Praktyka kliniczna: technika z terapii, które uczą radzenia sobie z emocjami. Tylko przy niskim natężeniu."
           }
         }
       }
@@ -5328,7 +5346,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co będzie lepsze za tydzień?"
+            "value" : "Co z perspektywy tygodnia wyda się lepsze?"
           }
         }
       }
@@ -5345,7 +5363,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko gdy czujesz 3 lub mniej. Można pominąć."
+            "value" : "Tylko przy natężeniu 3 lub niższym. Można pominąć."
           }
         }
       }
@@ -5362,7 +5380,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczenie pulsów"
+            "value" : "Liczenie wibracji"
           }
         }
       }
@@ -5464,7 +5482,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgubiło ci się liczenie? Nic się nie stało. Zacznij od 1."
+            "value" : "Gubisz się w liczeniu? Nic się nie stało. Zacznij od 1."
           }
         }
       }
@@ -5481,7 +5499,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -5567,7 +5585,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do kogo możesz się odezwać? Zaufane osoby dodasz w Bezpieczeństwie."
+            "value" : "Do kogo możesz się odezwać? Zaufane osoby dodasz w zakładce Bezpieczeństwo."
           }
         }
       }
@@ -5621,7 +5639,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W niebezpieczeństwie? W każdej chwili użyj „Jestem w niebezpieczeństwie”."
+            "value" : "Grozi ci niebezpieczeństwo? W każdej chwili użyj przycisku „Potrzebuję pilnej pomocy”."
           }
         }
       }
@@ -5639,7 +5657,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdą wiadomość wysyłasz ty. W niebezpieczeństwie? Użyj „Jestem w niebezpieczeństwie”."
+            "value" : "Każdą wiadomość wysyłasz ty. Grozi ci niebezpieczeństwo? Użyj przycisku „Potrzebuję pilnej pomocy”."
           }
         }
       }
@@ -5792,7 +5810,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwolnij każdy ruch, który kłuje. Pomiń go, jeśli boli."
+            "value" : "Jeśli jakiś ruch jest nieprzyjemny, zwolnij. Jeśli boli, pomiń go."
           }
         }
       }
@@ -5809,7 +5827,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -5877,7 +5895,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Praktyka kliniczna: umiejętność ćwiczona w terapii opartej na umiejętnościach. Brak badań tej umiejętności osobno."
+            "value" : "Praktyka kliniczna: technika z terapii, które uczą radzenia sobie z emocjami. Nie badano jej osobno."
           }
         }
       }
@@ -5996,7 +6014,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymieniaj"
+            "value" : "Gra w kategorie"
           }
         }
       }
@@ -6064,7 +6082,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymień jak najwięcej. Stuknij przy każdym."
+            "value" : "Wymień jak najwięcej. Stuknij za każdym razem."
           }
         }
       }
@@ -6098,7 +6116,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -6115,7 +6133,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chwilowy most przez szczyt emocji."
+            "value" : "Pomaga na chwilę przetrwać szczyt emocji."
           }
         }
       }
@@ -6132,7 +6150,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zatrzymaj się i cofnij"
+            "value" : "Zatrzymaj się i zrób krok w tył"
           }
         }
       }
@@ -6149,7 +6167,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Praktyka kliniczna: umiejętność ćwiczona w terapii opartej na umiejętnościach. Brak badań tej umiejętności osobno."
+            "value" : "Praktyka kliniczna: technika z terapii, które uczą radzenia sobie z emocjami. Nie badano jej osobno."
           }
         }
       }
@@ -6285,7 +6303,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odejdź na chwilę, żeby ochłonąć, i wróć, kiedy poczujesz gotowość."
+            "value" : "Wyjdź na chwilę, żeby ochłonąć, i wróć, kiedy poczujesz, że możesz."
           }
         }
       }
@@ -6303,7 +6321,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz zrobić przerwę. Możesz powiedzieć: „Potrzebuję przerwy. Wrócę za 20 minut.”"
+            "value" : "Przerwa jest w porządku. Możesz powiedzieć: „Potrzebuję przerwy. Wrócę za 20 minut.”"
           }
         }
       }
@@ -6321,7 +6339,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz czas: 10 minut, 20 minut albo godzina."
+            "value" : "Wybierz czas: 10 minut, 20 minut albo godzinę."
           }
         }
       }
@@ -6375,7 +6393,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli przy kimś nie czujesz się bezpiecznie, nie musisz wracać. Wsparcie jest o jedno stuknięcie stąd."
+            "value" : "Jeśli przy kimś nie czujesz się bezpiecznie, nie musisz wracać. Wsparcie znajdziesz jednym stuknięciem."
           }
         }
       }
@@ -6393,7 +6411,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przerwa służy do ochłonięcia, a nie do kontrolowania kogokolwiek. Jeśli ktoś cię kontroluje lub straszy, wsparcie jest o jedno stuknięcie stąd."
+            "value" : "Przerwa służy do tego, żeby ochłonąć, a nie żeby kogoś kontrolować. Jeśli ktoś cię kontroluje lub straszy, wsparcie znajdziesz jednym stuknięciem."
           }
         }
       }
@@ -6479,7 +6497,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystajmy ciało. Pomiń każdą część, która boli."
+            "value" : "Zajmijmy się ciałem. Pomiń wszystko, co sprawia ból."
           }
         }
       }
@@ -6564,7 +6582,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wciśnij stopy w podłogę. Przytrzymaj. Potem puść."
+            "value" : "Dociśnij stopy do podłogi. Przytrzymaj. Potem puść."
           }
         }
       }
@@ -6598,7 +6616,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomiń miejsca, które bolą lub są urażone."
+            "value" : "Pomiń bolące lub kontuzjowane miejsca."
           }
         }
       }
@@ -6836,7 +6854,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak jest teraz? (opcjonalnie)"
+            "value" : "Jak mocno czujesz to teraz? (opcjonalnie)"
           }
         }
       }
@@ -6854,7 +6872,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyjazne przy ADHD"
+            "value" : "ADHD"
           }
         }
       }
@@ -6872,7 +6890,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przyjazne przy BPD"
+            "value" : "BPD"
           }
         }
       }
@@ -6992,7 +7010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Włącza tryb wyciszenia"
+            "value" : "Uruchamia kroki wyciszenia"
           }
         }
       }
@@ -7146,7 +7164,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak silne jest to teraz?"
+            "value" : "Jak mocno to teraz czujesz?"
           }
         }
       }
@@ -7163,7 +7181,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak jest teraz?"
+            "value" : "A jak mocno czujesz to teraz?"
           }
         }
       }
@@ -7180,7 +7198,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10 to najwięcej"
+            "value" : "10 to najmocniej"
           }
         }
       }
@@ -7214,7 +7232,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co jest najbliżej? (opcjonalnie)"
+            "value" : "Co pasuje najbardziej? (opcjonalnie)"
           }
         }
       }
@@ -7231,7 +7249,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ na 10"
+            "value" : "%@ z 10"
           }
         }
       }
@@ -7333,7 +7351,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zatrzymaj się. Cofnij się."
+            "value" : "Zatrzymaj się. Zrób krok w tył."
           }
         }
       }
@@ -7690,7 +7708,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrano, żeby niczego nie przechowywać. Aby pisać notatki, włącz „Przechowuj moją historię na tym urządzeniu” w Ustawieniach."
+            "value" : "Wybrana jest opcja, żeby niczego nie przechowywać. Aby pisać notatki, włącz „Przechowuj moją historię na tym urządzeniu” w Ustawieniach."
           }
         }
       }
@@ -8149,7 +8167,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Często pasuje"
+            "value" : "Często pasuje przy"
           }
         }
       }
@@ -8286,7 +8304,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czy coś z tego cię opisuje? To zmienia tylko ustawienia aplikacji. To nie jest diagnoza i nigdy nie musisz odpowiadać."
+            "value" : "Czy coś z tego do ciebie pasuje? To wpływa tylko na ustawienia aplikacji. To nie jest diagnoza i nigdy nie musisz odpowiadać."
           }
         }
       }
@@ -8424,7 +8442,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Jestem w niebezpieczeństwie” jest na każdym ekranie wyciszenia. Pokazuje lokalny numer alarmowy (%@) i telefony wsparcia w kryzysie. Połączenia wykonujesz ze swojego telefonu; Steady nigdy z nikim się nie kontaktuje."
+            "value" : "Przycisk „Potrzebuję pilnej pomocy” jest na każdym ekranie wyciszenia. Pokazuje lokalny numer alarmowy (%@) i telefony wsparcia w kryzysie. Dzwonisz ze swojego telefonu. Steady nigdy z nikim się nie kontaktuje."
           }
         }
       }
@@ -8442,7 +8460,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomoc jest o jedno stuknięcie stąd"
+            "value" : "Pomoc jest zawsze pod ręką"
           }
         }
       }
@@ -8459,7 +8477,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeden przycisk. Krótkie kroki. Najpierw uspokój ciało, potem myśl."
+            "value" : "Jeden przycisk. Krótkie kroki. Najpierw wyciszasz ciało, potem myślisz."
           }
         }
       }
@@ -8578,7 +8596,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przewodnik oddechu"
+            "value" : "Rytm oddechu"
           }
         }
       }
@@ -8630,7 +8648,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plany służą do uspokajania siebie, a nie do wywierania presji na kogokolwiek."
+            "value" : "Plany mają pomagać ci się uspokoić, a nie wywierać presję na innych."
           }
         }
       }
@@ -9015,7 +9033,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powody, żeby iść dalej"
+            "value" : "Powody, żeby się nie poddawać"
           }
         }
       }
@@ -9368,7 +9386,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wolę nie mówić"
+            "value" : "Wolę nie odpowiadać"
           }
         }
       }
@@ -9402,7 +9420,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze. Sprawdźmy, jak jest."
+            "value" : "Dobrze. Sprawdźmy, jak się czujesz."
           }
         }
       }
@@ -9487,7 +9505,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pogorszyło"
+            "value" : "Było gorzej"
           }
         }
       }
@@ -9504,7 +9522,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejście przez szczyt emocji"
+            "value" : "Jak przetrwać szczyt emocji"
           }
         }
       }
@@ -9540,7 +9558,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kręci mi się w głowie, czuję mrowienie albo ból w klatce"
+            "value" : "Kręci mi się w głowie, czuję mrowienie albo ból w klatce piersiowej"
           }
         }
       }
@@ -9558,7 +9576,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy emocje są najsilniejsze, wyciszenie może działać słabiej. To normalne. Kontynuuj albo złap dystans."
+            "value" : "Gdy emocje są najsilniejsze, wyciszenie może działać słabiej. To normalne. Kontynuuj albo wyjdź na chwilę."
           }
         }
       }
@@ -9696,7 +9714,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blokada Face ID lub kodem"
+            "value" : "Blokuj za pomocą Face ID lub kodu"
           }
         }
       }
@@ -9747,7 +9765,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy to wyłączone, każdy krok czeka na ciebie. Przy włączonym VoiceOver jest zawsze wyłączone."
+            "value" : "Gdy ta opcja jest wyłączona, każdy krok czeka na ciebie. Przy włączonym VoiceOver jest zawsze wyłączona."
           }
         }
       }
@@ -9954,7 +9972,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opisuje mnie"
+            "value" : "Co do mnie pasuje"
           }
         }
       }
@@ -10074,7 +10092,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystko zostaje na tym iPhonie. Bez kont, bez śledzenia, bez internetu. Tryb wyciszenia i numery pomocowe działają także przy blokadzie."
+            "value" : "Wszystko zostaje na tym iPhonie. Bez kont, bez śledzenia, bez internetu. Kroki wyciszenia i numery pomocowe działają także na zablokowanym telefonie."
           }
         }
       }
@@ -10092,7 +10110,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcjonalnie. To zmienia tylko ustawienia aplikacji. To nie jest diagnoza."
+            "value" : "Opcjonalnie. To wpływa tylko na ustawienia aplikacji. To nie jest diagnoza."
           }
         }
       }
@@ -10485,7 +10503,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zrozum"
+            "value" : "Zrozum, co się dzieje"
           }
         }
       }
@@ -10638,7 +10656,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryb wyciszenia"
+            "value" : "Kroki wyciszenia"
           }
         }
       }
@@ -10673,7 +10691,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te liczby pochodzą tylko z tego, co wpisujesz. To nie jest ocena."
+            "value" : "Te liczby pochodzą tylko z tego, co wpisujesz. Nie są oceną ciebie ani twojego stanu."
           }
         }
       }
@@ -10792,7 +10810,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwarte numery pomocowe"
+            "value" : "Otwarcia numerów pomocowych"
           }
         }
       }
@@ -10809,7 +10827,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użycia"
+            "value" : "Liczba użyć"
           }
         }
       }
@@ -10945,7 +10963,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocena uczucia to jeden sygnał. To, co zrobisz, to drugi."
+            "value" : "Ocena uczucia to jeden sygnał. Twoje działanie to drugi."
           }
         }
       }
@@ -10996,7 +11014,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia pojawią się tu po 3 lub więcej ocenach."
+            "value" : "Ćwiczenia pojawią się tu po co najmniej 3 ocenach."
           }
         }
       }
@@ -11082,7 +11100,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulubione są proponowane jako pierwsze w trybie wyciszenia, gdy pasują do tego, jak się czujesz."
+            "value" : "Ulubione są proponowane jako pierwsze w krokach wyciszenia, gdy pasują do tego, jak się czujesz."
           }
         }
       }
@@ -11150,7 +11168,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Napisz plan, gdy jest spokojnie: „Jeśli ___, to ___.”"
+            "value" : "Napisz plan w spokojnej chwili: „Jeśli ___, to ___.”"
           }
         }
       }
@@ -11474,7 +11492,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ – to uczucie może tu być."
+            "value" : "%@ może tu być."
           }
         }
       }
@@ -11526,7 +11544,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fakty to to, co nagrałaby kamera. Opowieść to to, co dodaje głowa. Wystarczy kilka słów. Bez wracania do szczegółów. Oba pola są opcjonalne."
+            "value" : "Fakty to to, co nagrałaby kamera. Opowieść to to, co dopowiada głowa. Wystarczy kilka słów. Bez wracania do szczegółów. Oba pola są opcjonalne."
           }
         }
       }
@@ -11561,7 +11579,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takie uczucia są ciężkie. Przechodzisz przez to."
+            "value" : "Takie uczucia trudno unieść. Przechodzisz przez to."
           }
         }
       }
@@ -11714,7 +11732,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To jest dla mnie duże, bo mi na tym zależy."
+            "value" : "To tak mnie porusza, bo mi na tym zależy."
           }
         }
       }
@@ -11731,7 +11749,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To uczucie się zmieni, nawet jeśli teraz tak nie wygląda."
+            "value" : "To uczucie się zmieni, nawet jeśli teraz trudno w to uwierzyć."
           }
         }
       }
@@ -12088,7 +12106,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Które słowo najlepiej pasuje teraz?"
+            "value" : "Które słowo pasuje teraz najlepiej?"
           }
         }
       }

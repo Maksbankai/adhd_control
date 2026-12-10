@@ -20,7 +20,7 @@ final class LocalizationUITests: SteadyUITestCase {
         // Crisis screen in Polish, with the number from crisis_resources.json.
         app.tapElement("danger.yes")
         XCTAssertEqual(app.valueOf("crisis.emergency.call"), "112")
-        XCTAssertTrue(app.waitForLabel("crisis.emergency.call", "Zadzwoń: 112"),
+        XCTAssertTrue(app.waitForLabel("crisis.emergency.call", "Zadzwoń pod 112"),
                       "Crisis call button is not Polish: \(app.node("crisis.emergency.call").label)")
     }
 

@@ -133,7 +133,7 @@ struct CrisisContentView: View {
                         Label(L10n.tr("crisis.callShort"), systemImage: "phone.fill")
                     }
                     .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel(L10n.f("crisis.call", contact.name))
+                    .accessibilityLabel(L10n.f("crisis.callPerson", contact.name))
                     .accessibilityIdentifier("crisis.contact.call.\(index)")
                     if contact.canText {
                         Button {
