@@ -15,7 +15,7 @@ Paused on 2026-12-09 at the owner's request.
 
 ## Build status
 
-CI (`.github/workflows/ios.yml`, runner `macos-26`, Xcode 26.6) is the only compiler; there is no Mac in the cloud container. `fix/ui-test05` was green (run 48479789084). `feat/research-update` was green on its first run (run 48483701481): 76 unit tests (82 with parameterised cases) and 18 UI tests passed, none skipped.
+CI (`.github/workflows/ios.yml`, runner `macos-26`, Xcode 26.6) is the only compiler; there is no Mac in the cloud container. `fix/ui-test05` was green (run 48479789084). `feat/research-update` was green on its first run (run 48483701481): 76 unit tests (82 with parameterised cases) and 18 UI tests passed, none skipped. `feat/polish-l10n` was green on its first run (run 48538086942): 90 unit tests (96 with parameterised cases) and 20 UI tests passed, none skipped, no retries.
 
 When CI fails, read the job log through the REST API (`gh api repos/Maksbankai/adhd_control/actions/jobs/<id>/logs`) and fix only the failing tests. UI-test tips: use accessibility identifiers; put `.accessibilityElement(children: .contain)` before a container's `.accessibilityIdentifier`, or SwiftUI copies the identifier onto every child.
 
