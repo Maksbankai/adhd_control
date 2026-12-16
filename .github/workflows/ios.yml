@@ -177,3 +177,54 @@ jobs:
           name: Steady-simulator-app
           path: dist/*.zip
           retention-days: 30
+
+  device-ipa:
+    name: Device .ipa (unsigned, for sideloading)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: |
+          if [ -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
+            sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
+          else
+            NEWEST="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
+            if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen and generate
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+
+      - name: Build (Release, iphoneos, unsigned)
+        run: |
+          set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild build \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | $FMT
+
+      - name: Package .ipa
+        run: |
+          APP="build/DerivedData/Build/Products/Release-iphoneos/Steady.app"
+          test -d "$APP"
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry "Steady-unsigned-${GITHUB_SHA:0:7}.ipa" Payload)
+          ls -la dist
+
+      - name: Upload .ipa
+        uses: actions/upload-artifact@v7
+        with:
+          name: Steady-unsigned-ipa
+          path: dist/*.ipa
+          retention-days: 30
