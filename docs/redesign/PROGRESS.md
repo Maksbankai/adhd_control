@@ -4,7 +4,7 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 ## Current phase
 
-**Phase 3 — Navigation: done (2026-12-19), CI green.** Waiting for Maks before Phase 4 (Home).
+**Phase 4 — Home: done (2026-12-19), CI green.** Waiting for Maks before Phase 5 (app-wide redesign).
 
 ## Phase log
 
@@ -14,13 +14,17 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 | 1 Design spec | Done (approved 2026-12-19) | `docs/redesign/01-design-specification.md` | No code change (docs only) | n/a |
 | 2 Design system | Done | Tokens, components, gallery, contrast test | ✅ CI run 50541183843 (`c88b74b`): app, simulator .app, device .ipa | ✅ 122 unit (incl. 24 contrast pairs) + 20 UI |
 | 3 Navigation | Done | 5 tabs, AppRouter, deep links, danger capsule | ✅ CI run 50544282116 (`6e8a7ca`) | ✅ 127 unit + 22 UI |
-| 4 Home | Not started | | | |
+| 4 Home | Done | Redesigned Home | ✅ CI run 50546894309 (`2c4a93f`) | ✅ 127 unit + 22 UI |
 | 5 App-wide redesign | Not started | | | |
 | 6 Emergency Mode | Not started | | | |
 | 7 Widget architecture | Not started | | | |
 | 8 Widgets | Not started | | | |
 | 9 QA | Not started | | | |
 | 10 Final report | Not started | `docs/redesign/10-final-report.md` | | |
+
+## Modified files (Phase 4)
+
+- Changed: `Steady/Features/Home/HomeView.swift` (rewritten), `Localizable.xcstrings` (+8 keys, Emergency title sentence case)
 
 ## Modified files (Phase 3)
 
@@ -60,6 +64,13 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 - Approved by Maks (2026-12-19): Polish tab labels Start / Zestaw / Dziennik / Przegląd / Ustawienia; dark-theme danger fill `#C8372E`.
 
+## Phase 4 notes
+
+- Home order: wordmark + time-of-day greeting → Emergency `HeroCard` → outline "I'm in danger" → safety-plan nudge (when the policy says so) → `SafetyPlanCard` (filled / not filled yet) → "Your toolkit" row (up to 4 favourites or if-then plans, "See all") → "For a calm moment" suggestion (first favourite, else slow-exhale breathing) → Browse exercises.
+- No stats, counters or streaks. Navigation bar hidden on the Home root (wordmark replaces it); pushed screens keep theirs.
+- Emergency title is now sentence case ("Muszę się uspokoić"); `minimumScaleFactor` removed. Identifiers `home.emergency`, `home.inDanger`, `home.nudge`, `home.safety`, `home.exercises` kept; new `home.toolkit`, `home.quick.*`, `home.suggestion`.
+- Not visually verified (no simulator here): check on device or in Phase 9 screenshots, especially AX5 and long Polish.
+
 ## Phase 3 notes
 
 - `Steady/App/Navigation/AppRouter.swift`: `AppTab`, `HomeRoute`, `ToolkitRoute`, `ToolkitSegment`, `RootCover`, `DeepLink` (+ lock policy), `AppRouter` (lives in `AppEnvironment.router`).
@@ -81,4 +92,4 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 ## Next
 
-Phase 4: Home redesign (hero card from the design system, toolkit quick row, recommended exercise, no dashboard).
+Phase 5: move the remaining screens to the design system in small groups: Library/Detail/Player → Toolkit/Plan editor → Journal/Triggers → Insights → Safety/Plan/Contacts → Settings → Onboarding/Lock.
