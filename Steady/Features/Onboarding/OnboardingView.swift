@@ -13,7 +13,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            Color.bgBase.ignoresSafeArea()
+            Color.steady.backgroundPrimary.ignoresSafeArea()
             VStack(spacing: Spacing.l) {
                 HStack {
                     ProgressDots(count: pageCount, index: page)
@@ -34,6 +34,7 @@ struct OnboardingView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .calmAnimation(value: page)
                 }
                 VStack(spacing: Spacing.s) {
                     Button(L10n.tr("onboarding.calmDownNow")) {
@@ -56,16 +57,16 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text(L10n.tr("onboarding.welcome.title"))
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.display)
+                .foregroundStyle(Color.steady.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.tr("onboarding.welcome.text"))
-                .font(.title3)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.sectionTitle)
+                .foregroundStyle(Color.steady.textPrimary)
             Card {
                 Text(Disclaimer.text)
-                    .font(.callout)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textPrimary)
                     .accessibilityIdentifier("onboarding.disclaimer")
             }
             Button(L10n.tr("common.understandContinue")) { page = 1 }
@@ -77,15 +78,15 @@ struct OnboardingView: View {
     private var consent: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text(L10n.tr("onboarding.data.title"))
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.display)
+                .foregroundStyle(Color.steady.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.tr("onboarding.data.text"))
-                .font(.title3)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.sectionTitle)
+                .foregroundStyle(Color.steady.textPrimary)
             Text(L10n.tr("onboarding.data.detail"))
-                .font(.body)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textSecondary)
             Button(L10n.tr("settings.storeHistory")) {
                 profile.storeHistory = true
                 try? context.save()
@@ -106,22 +107,27 @@ struct OnboardingView: View {
     private var aboutYou: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text(L10n.tr("onboarding.about.title"))
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.display)
+                .foregroundStyle(Color.steady.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.tr("onboarding.about.text"))
-                .font(.body)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textSecondary)
             ForEach(ProfileKind.allCases, id: \.self) { kind in
                 ChipButton(title: kind.title, isSelected: profile.profileKind == kind,
                            identifier: "onboarding.profile.\(kind.rawValue)") {
                     profile.profileKind = kind
                 }
             }
-            Toggle(L10n.tr("settings.breathingComfortable"), isOn: Binding(
-                get: { profile.breathingComfort != .avoid },
-                set: { profile.breathingComfort = $0 ? .neutral : .avoid }))
-                .accessibilityIdentifier("onboarding.breathing")
+            Card {
+                Toggle(L10n.tr("settings.breathingComfortable"), isOn: Binding(
+                    get: { profile.breathingComfort != .avoid },
+                    set: { profile.breathingComfort = $0 ? .neutral : .avoid }))
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .tint(Color.steady.accentStrong)
+                    .accessibilityIdentifier("onboarding.breathing")
+            }
             Button(L10n.tr("common.continue")) {
                 try? context.save()
                 page = 3
@@ -134,16 +140,16 @@ struct OnboardingView: View {
     private var safety: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text(L10n.tr("onboarding.safety.title"))
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.display)
+                .foregroundStyle(Color.steady.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             let info = env.crisisInfo(regionOverride: profile.regionOverride)
             Text(L10n.f("onboarding.safety.text", info.primaryEmergencyNumber))
-                .font(.body)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
             Text(L10n.tr("onboarding.safety.later"))
-                .font(.body)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textSecondary)
             Button(L10n.tr("common.done")) { finish() }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("onboarding.done")

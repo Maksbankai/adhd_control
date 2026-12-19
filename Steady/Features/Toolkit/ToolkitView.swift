@@ -16,15 +16,24 @@ struct ToolkitView: View {
             }
     }
 
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .textRole(.metadata)
+            .foregroundStyle(Color.steady.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .listRowBackground(Color.steady.surfacePrimary)
+    }
+
     var body: some View {
         List {
             Section {
-                Text(L10n.tr("toolkit.favourites.note"))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                note(L10n.tr("toolkit.favourites.note"))
                 if favourites.isEmpty {
                     Text(L10n.tr("toolkit.favourites.empty"))
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
                 ForEach(favourites) { item in
                     if let id = item.exerciseID {
@@ -34,6 +43,7 @@ struct ToolkitView: View {
                             ExerciseRow(exercise: ExerciseCatalog.exercise(id), isFavourite: true)
                         }
                         .accessibilityIdentifier("toolkit.favourite.\(id.rawValue)")
+                        .listRowBackground(Color.steady.surfacePrimary)
                     }
                 }
                 .onDelete { offsets in
@@ -42,28 +52,39 @@ struct ToolkitView: View {
                     try? context.save()
                 }
             } header: {
-                Text(L10n.tr("toolkit.favourites"))
+                SectionHeader(title: L10n.tr("toolkit.favourites"))
             }
 
             Section {
                 if plans.isEmpty {
                     Text(L10n.tr("toolkit.plans.empty"))
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
                 ForEach(plans) { plan in
                     Button {
                         editingPlan = plan
                     } label: {
-                        HStack {
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                             if plan.isPinned {
                                 Image(systemName: "pin.fill")
-                                    .foregroundStyle(Color.accentWarm)
+                                    .foregroundStyle(Color.steady.accentWarmText)
                                     .accessibilityLabel(L10n.tr("toolkit.pinned"))
                             }
                             Text(plan.planText)
-                                .foregroundStyle(Color.textPrimary)
+                                .textRole(.body)
+                                .foregroundStyle(Color.steady.textPrimary)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .frame(minHeight: HitTarget.minimum)
+                        .contentShape(Rectangle())
                     }
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
                 .onDelete { offsets in
                     let current = plans
@@ -74,41 +95,62 @@ struct ToolkitView: View {
                     showNewPlan = true
                 } label: {
                     Label(L10n.tr("toolkit.addPlan"), systemImage: "plus")
+                        .textRole(.bodyEmphasis)
+                        .foregroundStyle(Color.steady.accentStrong)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: HitTarget.minimum)
                 }
                 .accessibilityIdentifier("toolkit.addPlan")
+                .listRowBackground(Color.steady.surfacePrimary)
             } header: {
-                Text(L10n.tr("toolkit.plans"))
+                SectionHeader(title: L10n.tr("toolkit.plans"))
             }
 
             Section {
                 Text(L10n.f("common.quoted", ChooseCopy.breakScript))
-                    .foregroundStyle(Color.textPrimary)
-                Text(ChooseCopy.breakCaveat)
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .listRowBackground(Color.steady.surfacePrimary)
+                note(ChooseCopy.breakCaveat)
             } header: {
-                Text(L10n.tr("toolkit.breakScript"))
+                SectionHeader(title: L10n.tr("toolkit.breakScript"))
             }
 
             Section {
                 ForEach(ChooseCopy.calmMessages, id: \.self) { message in
                     Text(L10n.f("common.quoted", message))
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
-                Text(L10n.tr("toolkit.messages.note"))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                note(L10n.tr("toolkit.messages.note"))
             } header: {
-                Text(L10n.tr("choose.calmExamples"))
+                SectionHeader(title: L10n.tr("choose.calmExamples"))
             }
 
             Section {
-                NavigationLink(L10n.tr("safety.trustedPeople")) { TrustedContactsView() }
-                NavigationLink(L10n.tr("safety.myPlan")) { SafetyPlanEditor() }
+                NavigationLink {
+                    TrustedContactsView()
+                } label: {
+                    supportLabel(L10n.tr("safety.trustedPeople"))
+                }
+                .listRowBackground(Color.steady.surfacePrimary)
+                NavigationLink {
+                    SafetyPlanEditor()
+                } label: {
+                    supportLabel(L10n.tr("safety.myPlan"))
+                }
+                .listRowBackground(Color.steady.surfacePrimary)
             } header: {
-                Text(L10n.tr("toolkit.support"))
+                SectionHeader(title: L10n.tr("toolkit.support"))
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .navigationTitle(L10n.tr("home.dest.toolkit"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingPlan) { plan in
@@ -117,6 +159,15 @@ struct ToolkitView: View {
         .sheet(isPresented: $showNewPlan) {
             NavigationStack { PlanEditor(existing: nil) }
         }
+    }
+
+    private func supportLabel(_ title: String) -> some View {
+        Text(title)
+            .textRole(.body)
+            .foregroundStyle(Color.steady.textPrimary)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
     }
 }
 
@@ -138,38 +189,74 @@ struct PlanEditor: View {
 
     var body: some View {
         Form {
-            Section(L10n.tr("plan.editor.if")) {
+            Section {
                 TextField(L10n.tr("plan.editor.ifPlaceholder"), text: $ifCue, axis: .vertical)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .frame(minHeight: HitTarget.minimum, alignment: .topLeading)
                     .accessibilityIdentifier("plan.if")
+                    .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                SectionHeader(title: L10n.tr("plan.editor.if"))
             }
-            Section(L10n.tr("plan.editor.then")) {
+            Section {
                 TextField(L10n.tr("plan.editor.thenPlaceholder"), text: $thenAction, axis: .vertical)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .frame(minHeight: HitTarget.minimum, alignment: .topLeading)
                     .accessibilityIdentifier("plan.then")
+                    .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                SectionHeader(title: L10n.tr("plan.editor.then"))
             }
-            Section(L10n.tr("plan.editor.feelingOptional")) {
+            Section {
                 Picker(L10n.tr("plan.editor.feeling"), selection: $tag) {
                     Text(L10n.tr("plan.editor.anyFeeling")).tag(EmotionTag?.none)
                     ForEach(EmotionTag.allCases, id: \.self) { t in
                         Text(t.title).tag(Optional(t))
                     }
                 }
+                .textRole(.body)
+                .tint(Color.steady.accentStrong)
+                .listRowBackground(Color.steady.surfacePrimary)
                 Toggle(L10n.tr("plan.editor.pin"), isOn: $pinned)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .tint(Color.steady.accentStrong)
+                    .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                SectionHeader(title: L10n.tr("plan.editor.feelingOptional"))
             }
             if existing == nil {
-                Section(L10n.tr("plan.editor.ideas")) {
+                Section {
                     ForEach(Self.templates.indices, id: \.self) { index in
                         let template = Self.templates[index]
-                        Button(L10n.f("plan.text", template.0, template.1)) {
+                        Button {
                             ifCue = template.0
                             thenAction = template.1
+                        } label: {
+                            Text(L10n.f("plan.text", template.0, template.1))
+                                .textRole(.body)
+                                .foregroundStyle(Color.steady.accentStrong)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
+                        .listRowBackground(Color.steady.surfacePrimary)
                     }
                     Text(L10n.tr("plan.editor.caveat"))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
+                } header: {
+                    SectionHeader(title: L10n.tr("plan.editor.ideas"))
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .navigationTitle(existing == nil ? L10n.tr("plan.editor.new") : L10n.tr("plan.editor.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

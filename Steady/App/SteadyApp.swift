@@ -114,14 +114,14 @@ struct RootView: View {
 struct PrivacyCover: View {
     var body: some View {
         ZStack {
-            Color.bgBase.ignoresSafeArea()
+            Color.steady.backgroundPrimary.ignoresSafeArea()
             VStack(spacing: Spacing.m) {
                 Image(systemName: "circle.circle")
-                    .font(.system(size: 56))
-                    .foregroundStyle(Color.calmPrimary)
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.steady.accentStrong)
                 Text("Steady")
-                    .font(.title.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
+                    .font(.system(.title, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Color.steady.accentStrong)
             }
         }
         .accessibilityHidden(true)
@@ -135,16 +135,19 @@ struct LockedView: View {
 
     var body: some View {
         ZStack {
-            Color.bgBase.ignoresSafeArea()
+            Color.steady.backgroundPrimary.ignoresSafeArea()
+            // Scrolls at large text sizes so the danger button is never pushed off screen.
+            ScrollView {
             VStack(spacing: Spacing.l) {
-                Spacer()
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 40))
-                    .foregroundStyle(Color.calmPrimary)
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.steady.accentStrong)
                     .accessibilityHidden(true)
                 Text(L10n.tr("lock.title"))
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.stepInstruction)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button(L10n.tr("lock.calmDown")) {
                     env.router.present(.emergency(
                         EmergencyViewModel.make(context: context, env: env, includePersonal: false)))
@@ -159,9 +162,12 @@ struct LockedView: View {
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("lock.unlock")
-                Spacer()
             }
             .padding(Spacing.margin)
+            .padding(.top, Spacing.xxl)
+            .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 }
