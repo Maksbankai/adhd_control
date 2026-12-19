@@ -50,6 +50,7 @@ struct RootView: View {
             }
         }
         .tint(Color.calmPrimary)
+        .environment(\.sensoryMode, profiles.first?.sensoryMode ?? false)
         // Reading the store here makes the whole tree follow the in-app language.
         .environment(\.locale, LanguageStore.shared.language.locale)
         .onChange(of: phase) { _, newPhase in

@@ -138,8 +138,9 @@ On iOS 26 the system tab bar and navigation bars get Liquid Glass automatically;
 | `accentWarmText` | `#9A5B3C` | clay text/icons when needed |
 | `danger` | `#B3261E` | danger fills, danger icons, danger outline |
 | `onDanger` | `#FFFFFF` | text on danger fill |
+| `dangerOnSurface` | `#B3261E` | danger text/icon/outline drawn on a surface |
 | `border` | `#E3DED3` | hairline card border (decorative) |
-| `borderStrong` | `#B9B3A6` | field outlines, Increase Contrast borders |
+| `borderStrong` | `#8C877B` | field and control outlines, Increase Contrast borders (≥ 3:1, WCAG 1.4.11) |
 
 ### 3.2 Dark theme (designed, not inverted)
 
@@ -162,8 +163,9 @@ Deep charcoal with a faint green undertone; surfaces step up in lightness instea
 | `accentWarmText` | `#D9A486` | |
 | `danger` | `#C8372E` | `#B3261E` is only 2.74:1 against the dark background, below the 3:1 non-text minimum; `#C8372E` keeps the same hue: 3.45:1 vs bg, white text 5.20:1 |
 | `onDanger` | `#FFFFFF` | |
+| `dangerOnSurface` | `#FF8A80` | the fill red is only 3.45:1 as text on dark; this lighter red is used for outline/toolbar danger text and icons |
 | `border` | `#2C3430` | |
-| `borderStrong` | `#4A544F` | |
+| `borderStrong` | `#6A7570` | ≥ 3:1 against dark surfaces |
 
 Increase Contrast (`colorSchemeContrast == .increased`): `textSecondary` → `textPrimary`, `border` → `borderStrong`, cards always get a 1 pt `borderStrong` outline.
 
@@ -171,7 +173,7 @@ Increase Contrast (`colorSchemeContrast == .increased`): `textSecondary` → `te
 
 - Red (`danger`) only for: "I'm in danger" controls, emergency call buttons, critical safety warnings. Never selection, errors in forms (use `textPrimary` + icon), charts, or destructive "Delete" (system `.destructive` role is allowed in confirmation dialogs, it is system-styled and not our decoration).
 - Never colour-only meaning: every state has icon and/or text.
-- Colours live in `Assets.xcassets` colour sets (light/dark/high-contrast variants) and are exposed as `Color.steady.*` semantic tokens. No hex in views.
+- Colours are defined once in code (`DesignSystem/Tokens/Colors.swift`, `Palette` table with light/dark/Increase Contrast values) and exposed as `Color.steady.*` semantic tokens. Code rather than asset colour sets so the contrast unit test reads exactly the shipped values. No hex in views.
 
 ### 3.4 Verified pairs (WCAG 2.x relative luminance, computed 2026-12-19)
 
@@ -203,7 +205,7 @@ Increase Contrast (`colorSchemeContrast == .increased`): `textSecondary` → `te
 | Dark: white on danger `#C8372E` | 5.20 | | ✅ |
 | Dark: danger vs bg (non-text) | 3.45 | | ✅ |
 
-The script used for these numbers is added in Phase 2 as a unit test (`DesignTokenContrastTests`) that reads the colour-set hex values and fails CI if any listed pair drops below its threshold.
+Phase 2 added `SteadyTests/DesignTokenContrastTests.swift`: it checks 24 pairs in light, dark and Increase Contrast and fails CI if any drops below its threshold (4.5 text, 3.0 non-text). Dark danger as text on surfaces uses `dangerOnSurface`.
 
 ---
 
@@ -232,7 +234,7 @@ Rules: line spacing ≥ 1.3× (`.lineSpacing(2...4)` per style); step text max ~
 
 ## 5. Spacing, shapes, elevation
 
-**Spacing** (4 pt base): `xxs 2, xs 4, s 8, m 12, l 16, xl 24, xxl 32, xxxl 48`; screen margin 20; card padding 16 (20 for large cards); section gap 24–32; min gap between tap targets 8.
+**Spacing** (4 pt base, names kept from v1 so existing screens keep their values): `xxs 2, xs 4, s 8, sm 12, m 16, l 24, xl 32, xxl 48`; screen margin 20; card padding 16 (20 for large cards); section gap 24–32; min gap between tap targets 8.
 
 **Radii** (all `.continuous`): `control 14` (fields, chips' container, small buttons), `card 22`, `cardLarge 30` (Emergency hero, Safety card), `sheet` system, `capsule` for chips, pills and the danger toolbar item.
 

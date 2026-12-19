@@ -7,6 +7,7 @@ enum Disclaimer {
 }
 
 struct SafetyView: View {
+    @Environment(AppEnvironment.self) private var env
     @State private var showCrisis = false
 
     var body: some View {
@@ -50,7 +51,10 @@ struct SafetyView: View {
         .navigationTitle(L10n.tr("home.dest.safety"))
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showCrisis) {
+            // Explicit injection, like every other crisis presentation site (audit finding 2).
             CrisisScreen()
+                .environment(env)
+                .modelContainer(env.container)
         }
     }
 
