@@ -8,6 +8,12 @@ If an exercise makes things worse, Steady offers a different one straight away. 
 
 > **Disclaimer.** Steady is a self-help tool. It is not a medical device and it does not diagnose or treat any condition. It is not a replacement for professional care. If you are in danger, call your local emergency number. The "I'm in danger" button in the app shows the emergency number and crisis lines for your country.
 
+## Download the latest build
+
+**[⬇ Steady.ipa (latest)](https://github.com/Maksbankai/adhd_control/releases/download/latest/Steady.ipa)** · [release notes](https://github.com/Maksbankai/adhd_control/releases/tag/latest)
+
+CI replaces this file after every push whose unit and UI tests pass, so the link always points at the newest tested build (the release notes say which branch and commit). The `.ipa` is unsigned: install it with SideStore (or iloader + SideStore), which re-signs it with your Apple ID.
+
 ## Privacy
 
 - No network code, accounts, analytics or tracking. CI checks this with `Scripts/check-no-network.sh`.
