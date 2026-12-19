@@ -19,79 +19,88 @@ struct ExerciseDetailView: View {
         toolkit.contains { $0.kindRaw == ToolkitItem.favouriteKind && $0.exerciseIDRaw == exerciseID.rawValue }
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                Text(exercise.purpose)
-                    .font(.title3)
-                    .foregroundStyle(Color.textPrimary)
-
-                HStack(spacing: Spacing.m) {
-                    Label(L10n.f("library.about", durationText(exercise.typicalSeconds)), systemImage: "clock")
-                    Label(exercise.stage.title, systemImage: "circle.dashed")
-                }
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
+            VStack(alignment: .leading, spacing: Spacing.sectionGap) {
+                header
 
                 if !exercise.warnings.isEmpty {
                     Card {
-                        Label(L10n.tr("detail.beforeStart"), systemImage: "exclamationmark.circle")
-                            .font(.headline)
-                            .foregroundStyle(Color.textPrimary)
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                            Image(systemName: "exclamationmark.circle")
+                                .foregroundStyle(Color.steady.accentWarmText)
+                                .accessibilityHidden(true)
+                            Text(L10n.tr("detail.beforeStart"))
+                                .textRole(.cardTitle)
+                                .foregroundStyle(Color.steady.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         ForEach(exercise.warnings, id: \.self) { warning in
                             Text(L10n.f("common.bullet", warning))
-                                .font(.callout)
-                                .foregroundStyle(Color.textPrimary)
+                                .textRole(.warning)
+                                .foregroundStyle(Color.steady.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("exercise.warnings")
                 }
 
                 Card {
-                    HStack {
+                    HStack(alignment: .top, spacing: Spacing.s) {
                         Text(L10n.f("detail.evidence", exercise.evidence.letter, exercise.evidence.title))
-                            .font(.headline)
-                            .foregroundStyle(Color.textPrimary)
-                        Spacer()
+                            .textRole(.cardTitle)
+                            .foregroundStyle(Color.steady.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                         Button {
                             showEvidenceInfo.toggle()
                         } label: {
                             Image(systemName: "questionmark.circle")
-                                .frame(minWidth: 44, minHeight: 44)
+                                .foregroundStyle(Color.steady.accentStrong)
+                                .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
                         }
                         .accessibilityLabel(L10n.tr("detail.whatDoesThisMean"))
                         .accessibilityIdentifier("exercise.evidenceInfo")
                     }
                     Text(exercise.evidenceNote)
-                        .font(.callout)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     if showEvidenceInfo {
                         Text(exercise.evidence.explanation)
-                            .font(.callout)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.body)
+                            .foregroundStyle(Color.steady.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                         if exercise.healthySamplesOnly {
                             Text(L10n.tr("detail.healthySamples"))
-                                .font(.callout)
-                                .foregroundStyle(Color.textSecondary)
+                                .textRole(.body)
+                                .foregroundStyle(Color.steady.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Text(L10n.tr("detail.noInMomentTrials"))
-                            .font(.footnote)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.metadata)
+                            .foregroundStyle(Color.steady.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
                 Card {
                     Text(L10n.tr("detail.steps"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(Array(exercise.steps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .top, spacing: Spacing.s) {
                             Text("\(index + 1).")
-                                .font(.body.monospacedDigit())
-                                .foregroundStyle(Color.textSecondary)
+                                .textRole(.body)
+                                .monospacedDigit()
+                                .foregroundStyle(Color.steady.textSecondary)
                             Text(step.text)
-                                .font(.body)
-                                .foregroundStyle(Color.textPrimary)
+                                .textRole(.body)
+                                .foregroundStyle(Color.steady.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -99,27 +108,30 @@ struct ExerciseDetailView: View {
 
                 if !exercise.fits.isEmpty {
                     Text(fitText)
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Button(L10n.tr("detail.start")) { start() }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .accessibilityIdentifier("exercise.start")
+                VStack(spacing: Spacing.sm) {
+                    Button(L10n.tr("detail.start")) { start() }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("exercise.start")
 
-                Button {
-                    ProfileStore.toggleFavourite(exerciseID, context: context)
-                } label: {
-                    Label(isFavourite ? L10n.tr("detail.removeFavourite") : L10n.tr("detail.addFavourite"),
-                          systemImage: isFavourite ? "star.slash" : "star")
+                    Button {
+                        ProfileStore.toggleFavourite(exerciseID, context: context)
+                    } label: {
+                        Label(isFavourite ? L10n.tr("detail.removeFavourite") : L10n.tr("detail.addFavourite"),
+                              systemImage: isFavourite ? "star.slash" : "star")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("exercise.favourite")
+                    .accessibilityValue(isFavourite ? "favourite" : "not favourite")
                 }
-                .buttonStyle(SecondaryButtonStyle())
-                .accessibilityIdentifier("exercise.favourite")
-                .accessibilityValue(isFavourite ? "favourite" : "not favourite")
             }
             .padding(Spacing.margin)
         }
-        .background(Color.bgBase.ignoresSafeArea())
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -148,6 +160,51 @@ struct ExerciseDetailView: View {
         } message: {
             Text(L10n.tr("cold.alert.message"))
         }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    IconTile(systemImage: HomeView.symbol(for: exercise.kind), size: HitTarget.primary)
+                    headerText
+                }
+            } else {
+                HStack(alignment: .top, spacing: Spacing.m) {
+                    IconTile(systemImage: HomeView.symbol(for: exercise.kind), size: HitTarget.primary)
+                    headerText
+                }
+            }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.m) { metaLabels }
+                VStack(alignment: .leading, spacing: Spacing.xs) { metaLabels }
+            }
+            .textRole(.metadata)
+            .foregroundStyle(Color.steady.textSecondary)
+        }
+    }
+
+    private var headerText: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(exercise.name)
+                .textRole(.sectionTitle)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(exercise.purpose)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var metaLabels: some View {
+        Label(L10n.f("library.about", durationText(exercise.typicalSeconds)), systemImage: "clock")
+        Label(exercise.stage.title, systemImage: "circle.dashed")
     }
 
     private var fitText: String {
@@ -254,7 +311,7 @@ struct ExerciseSessionView: View {
                 }
                 .padding(Spacing.margin)
             }
-            .background(Color.bgBase.ignoresSafeArea())
+            .background(Color.steady.backgroundPrimary.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.tr("stage.control.exit")) {
@@ -278,7 +335,7 @@ struct ExerciseSessionView: View {
                     } label: {
                         Label(L10n.tr("danger.button"), systemImage: "exclamationmark.triangle.fill")
                             .labelStyle(.titleAndIcon)
-                            .foregroundStyle(Color.dangerBg)
+                            .foregroundStyle(Color.steady.dangerOnSurface)
                     }
                     .accessibilityIdentifier("library.inDanger")
                 }
