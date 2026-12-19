@@ -8,8 +8,6 @@ struct OnboardingView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @State private var page = 0
-    @State private var emergency: EmergencyViewModel?
-    @State private var showCrisis = false
 
     private let pageCount = 4
 
@@ -39,24 +37,17 @@ struct OnboardingView: View {
                 }
                 VStack(spacing: Spacing.s) {
                     Button(L10n.tr("onboarding.calmDownNow")) {
-                        emergency = EmergencyViewModel.make(context: context, env: env, includePersonal: false)
+                        env.router.present(.emergency(
+                            EmergencyViewModel.make(context: context, env: env, includePersonal: false)))
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("onboarding.emergency")
-                    InDangerButton(identifier: "onboarding.inDanger", compact: false) { showCrisis = true }
+                    InDangerButton(identifier: "onboarding.inDanger", compact: false) {
+                        env.router.present(.crisis(showPersonal: false))
+                    }
                 }
             }
             .padding(Spacing.margin)
-        }
-        .fullScreenCover(item: $emergency) { vm in
-            EmergencyFlowView(vm: vm)
-                .environment(env)
-                .modelContainer(env.container)
-        }
-        .fullScreenCover(isPresented: $showCrisis) {
-            CrisisScreen(showPersonal: false)
-                .environment(env)
-                .modelContainer(env.container)
         }
     }
 

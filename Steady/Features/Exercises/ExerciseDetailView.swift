@@ -124,14 +124,7 @@ struct ExerciseDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showCrisis = true
-                } label: {
-                    Label(L10n.tr("danger.button"), systemImage: "exclamationmark.triangle.fill")
-                        .labelStyle(.titleAndIcon)
-                        .foregroundStyle(Color.dangerBg)
-                }
-                .accessibilityIdentifier("exercise.inDanger")
+                DangerToolbarItem(identifier: "exercise.inDanger") { showCrisis = true }
             }
         }
         .fullScreenCover(item: $session) { model in

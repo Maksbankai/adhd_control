@@ -222,7 +222,7 @@ struct StatsView: View {
             .padding(Spacing.margin)
         }
         .background(Color.bgBase.ignoresSafeArea())
-        .navigationTitle(L10n.tr("home.dest.stats"))
+        .navigationTitle(L10n.tr("tab.insights"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

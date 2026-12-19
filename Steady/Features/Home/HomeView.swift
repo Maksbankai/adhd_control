@@ -1,34 +1,16 @@
 import SwiftData
 import SwiftUI
 
-enum HomeDestination: String, Hashable, CaseIterable {
-    case exercises, toolkit, journal, stats, settings, safety
-
-    var title: String { L10n.tr("home.dest.\(rawValue)") }
-
-    var symbol: String {
-        switch self {
-        case .exercises: return "list.bullet.rectangle"
-        case .toolkit: return "star"
-        case .journal: return "book.closed"
-        case .stats: return "chart.bar"
-        case .settings: return "gearshape"
-        case .safety: return "cross.case"
-        }
-    }
-}
-
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @Query(sort: \EmergencySession.startedAt, order: .reverse) private var sessions: [EmergencySession]
-    @State private var emergency: EmergencyViewModel?
-    @State private var showCrisis = false
+    @Query private var plans: [CrisisPlan]
     @State private var nudgeDismissed = false
-    @State private var path: [HomeDestination] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        @Bindable var router = env.router
+        NavigationStack(path: $router.homePath) {
             ScrollView {
                 VStack(spacing: Spacing.l) {
                     if let warning = env.storeWarning {
@@ -61,7 +43,9 @@ struct HomeView: View {
                     .accessibilityIdentifier("home.emergency")
                     .accessibilitySortPriority(10)
 
-                    InDangerButton(identifier: "home.inDanger") { showCrisis = true }
+                    InDangerButton(identifier: "home.inDanger") {
+                        env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
+                    }
 
                     if showNudge {
                         Card {
@@ -69,7 +53,7 @@ struct HomeView: View {
                                 .font(.body)
                                 .foregroundStyle(Color.textPrimary)
                             HStack {
-                                Button(L10n.tr("home.nudge.open")) { path.append(.safety) }
+                                Button(L10n.tr("home.nudge.open")) { env.router.homePath.append(.safety) }
                                     .buttonStyle(SecondaryButtonStyle())
                                 Button(L10n.tr("common.notNow")) { nudgeDismissed = true }
                                     .buttonStyle(SecondaryButtonStyle())
@@ -79,61 +63,33 @@ struct HomeView: View {
                         .accessibilityIdentifier("home.nudge")
                     }
 
-                    VStack(spacing: Spacing.s) {
-                        ForEach(HomeDestination.allCases, id: \.self) { dest in
-                            NavigationLink(value: dest) {
-                                HStack(spacing: Spacing.m) {
-                                    Image(systemName: dest.symbol)
-                                        .frame(width: 28)
-                                        .foregroundStyle(Color.calmPrimary)
-                                        .accessibilityHidden(true)
-                                    Text(dest.title)
-                                        .font(.body.weight(.medium))
-                                        .foregroundStyle(Color.textPrimary)
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.footnote)
-                                        .foregroundStyle(Color.textSecondary)
-                                        .accessibilityHidden(true)
-                                }
-                                .padding(.horizontal, Spacing.m)
-                                .frame(minHeight: 52)
-                                .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("home.\(dest.rawValue)")
-                        }
+                    SafetyPlanCard(title: L10n.tr("home.safety.title"),
+                                   status: L10n.tr(planIsFilled ? "home.safety.filled" : "home.safety.empty"),
+                                   identifier: "home.safety") {
+                        env.router.homePath.append(.safety)
                     }
+
+                    Button {
+                        env.router.showLibrary()
+                    } label: {
+                        NavigationRow(title: L10n.tr("home.browseExercises"),
+                                      systemImage: "list.bullet.rectangle", showsChevron: true)
+                            .padding(.horizontal, Spacing.cardPadding)
+                            .steadySurface(Color.steady.surfacePrimary, radius: Radius.card,
+                                           stroke: Color.steady.border)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityIdentifier("home.exercises")
                 }
                 .padding(Spacing.margin)
             }
             .background(Color.bgBase.ignoresSafeArea())
             .navigationTitle("Steady")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: HomeDestination.self) { dest in
-                destinationView(dest)
-            }
-        }
-        .fullScreenCover(item: $emergency) { vm in
-            EmergencyFlowView(vm: vm)
-                .environment(env)
-                .modelContainer(env.container)
-        }
-        .fullScreenCover(isPresented: $showCrisis) {
-            CrisisScreen(showPersonal: !env.appLock.isLocked)
-                .environment(env)
-                .modelContainer(env.container)
-        }
-        .onChange(of: env.emergencyRequested) { _, requested in
-            if requested {
-                env.emergencyRequested = false
-                if emergency == nil { startEmergency() }
-            }
-        }
-        .onAppear {
-            if env.emergencyRequested {
-                env.emergencyRequested = false
-                startEmergency()
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .safety: SafetyView()
+                }
             }
         }
     }
@@ -147,19 +103,14 @@ struct HomeView: View {
         return SafetyNudgePolicy.shouldNudge(Array(summaries), now: Date())
     }
 
-    private func startEmergency() {
-        emergency = EmergencyViewModel.make(context: context, env: env)
+    private var planIsFilled: Bool {
+        guard let plan = plans.first else { return false }
+        return [plan.warningSigns, plan.copingSteps, plan.distractions, plan.peopleToAsk,
+                plan.professionals, plan.saferSpace, plan.reasonsToKeepGoing]
+            .contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
-    @ViewBuilder
-    private func destinationView(_ dest: HomeDestination) -> some View {
-        switch dest {
-        case .exercises: ExerciseLibraryView()
-        case .toolkit: ToolkitView()
-        case .journal: JournalListView()
-        case .stats: StatsView()
-        case .settings: SettingsView()
-        case .safety: SafetyView()
-        }
+    private func startEmergency() {
+        env.router.present(.emergency(EmergencyViewModel.make(context: context, env: env)))
     }
 }

@@ -148,7 +148,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.tapElement("exit.confirm")
 
         XCTAssertTrue(app.waitFor("home.emergency"), "Did not return Home after leaving")
-        app.tapElement("home.stats")
+        app.openTab(3)
         let row = app.node("stats.stoppedEarly")
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Stopped early row missing")
         XCTAssertTrue(row.label.contains("Stopped early"))
@@ -182,7 +182,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertEqual(app.valueOf("crisis.line.call.0"), "116 123")
         app.tapElement("crisis.close")
 
-        app.tapElement("home.journal")
+        app.openTab(2)
         let note = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "Walked away")).firstMatch
         XCTAssertTrue(note.waitForExistence(timeout: 10))
@@ -321,7 +321,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("done.inDanger"), "Crisis button missing on Done")
         app.tapElement("done.home")
 
-        app.tapElement("home.stats")
+        app.openTab(3)
         let row = app.node("stats.urge.yes")
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Urge outcome row missing in Stats")
         XCTAssertTrue(row.label.contains("1"), "Expected 1 avoided urge, got: \(row.label)")

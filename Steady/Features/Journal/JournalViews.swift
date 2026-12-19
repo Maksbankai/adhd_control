@@ -359,6 +359,7 @@ struct TriggersView: View {
             }
         }
         .navigationTitle(L10n.tr("triggers.title"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
         .alert(L10n.tr("triggers.renameTitle"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField(L10n.tr("contacts.name"), text: $renameText)

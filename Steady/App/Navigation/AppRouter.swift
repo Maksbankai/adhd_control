@@ -1,0 +1,128 @@
+import Foundation
+import Observation
+
+/// The five tabs (docs/redesign/01-design-specification.md section 2).
+enum AppTab: String, CaseIterable, Hashable {
+    case home, toolkit, journal, insights, settings
+
+    var titleKey: String { "tab.\(rawValue)" }
+
+    var symbol: String {
+        switch self {
+        case .home: return "house"
+        case .toolkit: return "square.grid.2x2"
+        case .journal: return "book.closed"
+        case .insights: return "chart.bar"
+        case .settings: return "gearshape"
+        }
+    }
+}
+
+/// Screens pushed on the Home stack.
+enum HomeRoute: Hashable {
+    case safety
+}
+
+/// Screens pushed on the Toolkit stack.
+enum ToolkitRoute: Hashable {
+    case exercise(ExerciseID)
+}
+
+/// The two halves of the Toolkit tab.
+enum ToolkitSegment: String, CaseIterable, Hashable {
+    case mine, library
+}
+
+/// Full-screen flows. Only RootView presents these, so covers never stack.
+enum RootCover: Identifiable {
+    case emergency(EmergencyViewModel)
+    case crisis(showPersonal: Bool)
+
+    var id: String {
+        switch self {
+        case .emergency(let vm): return "emergency-\(vm.id.uuidString)"
+        case .crisis(let showPersonal): return "crisis-\(showPersonal)"
+        }
+    }
+}
+
+/// steady:// links. Unknown hosts or exercise ids are rejected (no silent fallback).
+enum DeepLink: Equatable {
+    case emergency
+    case crisis
+    case tab(AppTab)
+    case safety
+    case exercise(ExerciseID)
+
+    init?(url: URL) {
+        guard url.scheme?.lowercased() == "steady", let host = url.host?.lowercased() else { return nil }
+        switch host {
+        case "emergency": self = .emergency
+        case "crisis": self = .crisis
+        case "safety": self = .safety
+        case "exercise":
+            let raw = url.pathComponents.filter { $0 != "/" }.first ?? ""
+            guard let id = ExerciseID(rawValue: raw) else { return nil }
+            self = .exercise(id)
+        default:
+            guard let tab = AppTab(rawValue: host) else { return nil }
+            self = .tab(tab)
+        }
+    }
+
+    /// Emergency and Crisis open at once, even when the app is locked or onboarding is not
+    /// finished, but then without personal data. Everything else waits until the app is open.
+    enum Action: Equatable {
+        case presentEmergency(includePersonal: Bool)
+        case presentCrisis(showPersonal: Bool)
+        case navigate
+        case waitUntilOpen
+    }
+
+    func action(restricted: Bool) -> Action {
+        switch self {
+        case .emergency: return .presentEmergency(includePersonal: !restricted)
+        case .crisis: return .presentCrisis(showPersonal: !restricted)
+        case .tab, .safety, .exercise: return restricted ? .waitUntilOpen : .navigate
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class AppRouter {
+    var selectedTab: AppTab = .home
+    var homePath: [HomeRoute] = []
+    var toolkitPath: [ToolkitRoute] = []
+    var toolkitSegment: ToolkitSegment = .mine
+    var cover: RootCover?
+    /// A navigation link that arrived while the app was locked or in onboarding.
+    var pendingLink: DeepLink?
+
+    func present(_ newCover: RootCover) {
+        cover = newCover
+    }
+
+    /// Tab and push navigation for a link that is allowed now.
+    func navigate(_ link: DeepLink) {
+        switch link {
+        case .tab(let tab):
+            selectedTab = tab
+        case .safety:
+            selectedTab = .home
+            homePath = [.safety]
+        case .exercise(let id):
+            selectedTab = .toolkit
+            toolkitSegment = .library
+            toolkitPath = [.exercise(id)]
+        case .emergency, .crisis:
+            break
+        }
+    }
+
+    func showLibrary() {
+        toolkitSegment = .library
+        toolkitPath = []
+        selectedTab = .toolkit
+    }
+}

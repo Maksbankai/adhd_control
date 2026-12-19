@@ -8,7 +8,6 @@ enum Disclaimer {
 
 struct SafetyView: View {
     @Environment(AppEnvironment.self) private var env
-    @State private var showCrisis = false
 
     var body: some View {
         ScrollView {
@@ -23,7 +22,9 @@ struct SafetyView: View {
                         .accessibilityIdentifier("safety.disclaimer")
                 }
 
-                InDangerButton(identifier: "safety.inDanger") { showCrisis = true }
+                InDangerButton(identifier: "safety.inDanger") {
+                    env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
+                }
 
                 VStack(spacing: Spacing.s) {
                     NavigationLink {
@@ -49,13 +50,8 @@ struct SafetyView: View {
         }
         .background(Color.bgBase.ignoresSafeArea())
         .navigationTitle(L10n.tr("home.dest.safety"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $showCrisis) {
-            // Explicit injection, like every other crisis presentation site (audit finding 2).
-            CrisisScreen()
-                .environment(env)
-                .modelContainer(env.container)
-        }
     }
 
     private func navRow(_ title: String, symbol: String) -> some View {
@@ -94,6 +90,7 @@ struct SafetyPlanEditor: View {
             }
         }
         .navigationTitle(L10n.tr("safety.myPlan"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -181,6 +178,7 @@ struct TrustedContactsView: View {
             }
         }
         .navigationTitle(L10n.tr("safety.trustedPeople"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
     }
 

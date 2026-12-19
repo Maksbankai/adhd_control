@@ -14,8 +14,8 @@ final class AppEnvironment {
     let voice: any VoiceGuiding
     let appLock: AppLock
     var storeWarning: String?
-    /// Set by the steady://emergency deep link; Home opens Emergency Mode.
-    var emergencyRequested = false
+    /// Tabs, stacks, root covers and deep links.
+    let router = AppRouter()
 
     init(launch: LaunchConfig) {
         self.launch = launch

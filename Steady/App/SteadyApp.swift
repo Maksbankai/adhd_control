@@ -31,15 +31,21 @@ struct SteadyApp: App {
 
 struct RootView: View {
     @Environment(AppEnvironment.self) private var env
+    @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     @Query private var profiles: [UserProfile]
+
+    private var inOnboarding: Bool {
+        if let profile = profiles.first { return !profile.onboardingCompleted }
+        return false
+    }
 
     var body: some View {
         ZStack {
             if let profile = profiles.first, !profile.onboardingCompleted {
                 OnboardingView(profile: profile)
             } else {
-                HomeView()
+                MainTabView()
             }
             if env.appLock.isLocked {
                 LockedView()
@@ -53,6 +59,19 @@ struct RootView: View {
         .environment(\.sensoryMode, profiles.first?.sensoryMode ?? false)
         // Reading the store here makes the whole tree follow the in-app language.
         .environment(\.locale, LanguageStore.shared.language.locale)
+        // The only place that presents Emergency Mode and the crisis screen for the app shell.
+        .fullScreenCover(item: Binding(get: { env.router.cover }, set: { env.router.cover = $0 })) { cover in
+            switch cover {
+            case .emergency(let vm):
+                EmergencyFlowView(vm: vm)
+                    .environment(env)
+                    .modelContainer(env.container)
+            case .crisis(let showPersonal):
+                CrisisScreen(showPersonal: showPersonal)
+                    .environment(env)
+                    .modelContainer(env.container)
+            }
+        }
         .onChange(of: phase) { _, newPhase in
             switch newPhase {
             case .active: env.sceneBecameActive()
@@ -60,11 +79,34 @@ struct RootView: View {
             default: break
             }
         }
+        .onChange(of: env.appLock.isLocked) { _, _ in applyPendingLink() }
+        .onChange(of: inOnboarding) { _, _ in applyPendingLink() }
         .onOpenURL { url in
-            if url.scheme == "steady" && url.host == "emergency" {
-                env.emergencyRequested = true
-            }
+            guard let link = DeepLink(url: url) else { return }
+            handle(link)
         }
+    }
+
+    private var restricted: Bool { env.appLock.isLocked || inOnboarding }
+
+    private func handle(_ link: DeepLink) {
+        switch link.action(restricted: restricted) {
+        case .presentEmergency(let includePersonal):
+            env.router.present(.emergency(
+                EmergencyViewModel.make(context: context, env: env, includePersonal: includePersonal)))
+        case .presentCrisis(let showPersonal):
+            env.router.present(.crisis(showPersonal: showPersonal))
+        case .navigate:
+            env.router.navigate(link)
+        case .waitUntilOpen:
+            env.router.pendingLink = link
+        }
+    }
+
+    private func applyPendingLink() {
+        guard !restricted, let link = env.router.pendingLink else { return }
+        env.router.pendingLink = nil
+        env.router.navigate(link)
     }
 }
 
@@ -90,8 +132,6 @@ struct PrivacyCover: View {
 struct LockedView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
-    @State private var emergency: EmergencyViewModel?
-    @State private var showCrisis = false
 
     var body: some View {
         ZStack {
@@ -106,12 +146,13 @@ struct LockedView: View {
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Color.textPrimary)
                 Button(L10n.tr("lock.calmDown")) {
-                    emergency = EmergencyViewModel.make(context: context, env: env, includePersonal: false)
+                    env.router.present(.emergency(
+                        EmergencyViewModel.make(context: context, env: env, includePersonal: false)))
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("lock.emergency")
 
-                InDangerButton(identifier: "lock.inDanger") { showCrisis = true }
+                InDangerButton(identifier: "lock.inDanger") { env.router.present(.crisis(showPersonal: false)) }
 
                 Button(L10n.tr("lock.unlock")) {
                     Task { await env.appLock.unlock() }
@@ -121,16 +162,6 @@ struct LockedView: View {
                 Spacer()
             }
             .padding(Spacing.margin)
-        }
-        .fullScreenCover(item: $emergency) { vm in
-            EmergencyFlowView(vm: vm)
-                .environment(env)
-                .modelContainer(env.container)
-        }
-        .fullScreenCover(isPresented: $showCrisis) {
-            CrisisScreen(showPersonal: false)
-                .environment(env)
-                .modelContainer(env.container)
         }
     }
 }
