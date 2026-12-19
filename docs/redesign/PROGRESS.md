@@ -4,14 +4,14 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 ## Current phase
 
-**Phase 0 — Repository audit: done (2026-12-19).** Waiting for Maks before Phase 1.
+**Phase 1 — Design specification: draft written (2026-12-19), waiting for Maks's review.** Phase 2 not started.
 
 ## Phase log
 
 | Phase | Status | Output | Build | Tests |
 |---|---|---|---|---|
 | 0 Audit | Done | `docs/redesign/00-repository-audit.md` | No code change (docs only) | n/a |
-| 1 Design spec | Not started | `docs/redesign/01-design-specification.md` | — | — |
+| 1 Design spec | Draft, in review | `docs/redesign/01-design-specification.md` | No code change (docs only) | n/a |
 | 2 Design system | Not started | | | |
 | 3 Navigation | Not started | | | |
 | 4 Home | Not started | | | |
@@ -21,6 +21,11 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 | 8 Widgets | Not started | | | |
 | 9 QA | Not started | | | |
 | 10 Final report | Not started | `docs/redesign/10-final-report.md` | | |
+
+## Modified files (Phase 1)
+
+- `docs/redesign/01-design-specification.md` (new)
+- `docs/redesign/PROGRESS.md`
 
 ## Modified files (Phase 0)
 
@@ -35,11 +40,18 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 4. No Mac: every build is a CI round; visual checks need CI screenshots.
 5. Sideloading support for App Group + widget bundle id not verified.
 
-## Decisions needed before Phase 1
+## Decisions (Maks, 2026-12-19) — binding
 
-- Where the Exercise library and Safety live in a 5-tab layout (proposal in audit §12).
-- Accent colour contrast (plan `#6D9990` is below AA for text).
+- Exactly 5 tabs: Home, Toolkit, Journal, Insights, Settings. Library inside Toolkit. Safety Plan = prominent card on Home.
+- Danger action persistently reachable on all primary screens, must not obscure content, full VoiceOver.
+- Colours: `#6D9990` accent backgrounds/soft surfaces only (never normal text on light); `#416F68` accent text/icons/active/controls; `#E1ECE7` subtle backgrounds; `#B3261E` danger only. Verify every pair against WCAG AA.
+- Install route: iloader + SideStore (free Apple ID).
+
+## Open questions for Maks (Phase 1 review)
+
+- Polish tab labels: Start / Zestaw / Dziennik / Przegląd / Ustawienia.
+- Dark-theme danger `#C8372E` instead of `#B3261E` (the latter is 2.74:1 on the dark background).
 
 ## Next
 
-Phase 1: design specification + navigation architecture (docs only).
+After Maks approves Phase 1: Phase 2, design tokens + components + preview gallery (+ fix SafetyView crisis presentation).
