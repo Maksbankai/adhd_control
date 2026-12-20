@@ -127,3 +127,19 @@ Latest tested build: [Steady.ipa](https://github.com/Maksbankai/adhd_control/rel
 ## Next
 
 Finish Phase 7 (CI green, Maks confirms on the phone that My Toolkit shows his favourites), then Phase 8 (accessories, configuration, Settings → Widgets, localized names).
+
+## Phase 7.5: palette 4 and Home cleanup (2026-12-20)
+
+Maks saw the build on his phone and disliked the sage palette and the overloaded screens. He picked option 4,
+"Słoneczny poranek", in light mode from the mock-up page (warm white FFFBF0, honey yellow FFC93C fill with
+2B2416 text, deep amber 8A5A00 for accent text and icons). This supersedes the sage colours in section 3 of
+the design specification.
+
+- New tokens `accentFill` / `onAccentFill` for filled primary actions (main button, hero card, selected chip,
+  widget); `accentStrong` now means accent text, icons and tints only. `onAccentStrong` is gone.
+- Home: one question ("Jak się teraz czujesz?"), the big "Muszę się uspokoić" card with "Zacznij →", two rows
+  (safety plan, one exercise) with verb actions, and an "All exercises" link. The quick-toolkit row and the
+  "Na spokojną chwilę" section are removed.
+- The danger control is a small "SOS" outline pill everywhere (VoiceOver still says the full label).
+- Toolkit title and favourite buttons say "Zestaw", not "Przybornik".
+- Widgets (Phase 7) are paused until Maks has checked the new look.

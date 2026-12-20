@@ -23,5 +23,5 @@ enum HitTarget {
     static let primary: CGFloat = 56
     /// Primary action inside Emergency Mode steps.
     static let emergencyPrimary: CGFloat = 60
-    static let heroMinHeight: CGFloat = 220
+    static let heroMinHeight: CGFloat = 170
 }

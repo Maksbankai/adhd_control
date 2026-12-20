@@ -65,20 +65,20 @@ struct DangerToolbarItem: View {
 
     var body: some View {
         Button(action: action) {
-            ViewThatFits(in: .horizontal) {
-                Label(L10n.tr("danger.button"), systemImage: "exclamationmark.triangle.fill")
-                    .labelStyle(.titleAndIcon)
-                    .lineLimit(1)
-                    .padding(.horizontal, Spacing.sm)
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .padding(.horizontal, Spacing.sm)
+            // Small "SOS" pill: always there, never shouting over the screen's content.
+            // VoiceOver still reads the full "I'm in danger" label below.
+            HStack(spacing: 4) {
+                Image(systemName: "exclamationmark.circle")
+                Text(L10n.tr("danger.short"))
             }
-            .font(.subheadline.weight(.bold))
+            .font(.footnote.weight(.bold))
+            .lineLimit(1)
             .foregroundStyle(Color.steady.dangerOnSurface)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .overlay { Capsule().strokeBorder(Color.steady.dangerOnSurface, lineWidth: 1.5) }
             .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
-            .background(Color.steady.surfacePrimary, in: Capsule())
-            .overlay { Capsule().strokeBorder(Color.steady.dangerOnSurface, lineWidth: 1) }
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
         .accessibilityLabel(L10n.tr("danger.button"))
@@ -88,7 +88,7 @@ struct DangerToolbarItem: View {
 }
 
 extension View {
-    /// Adds the persistent danger capsule to the trailing navigation bar.
+    /// Adds the persistent SOS pill to the trailing navigation bar.
     func dangerAccess(identifier: String, action: @escaping () -> Void) -> some View {
         toolbar {
             ToolbarItem(placement: .topBarTrailing) {

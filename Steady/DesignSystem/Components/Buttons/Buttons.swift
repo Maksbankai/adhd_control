@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Large primary action: filled, at least 60 pt tall, multiline centred label.
 struct PrimaryButtonStyle: ButtonStyle {
-    var tint: Color = Color.steady.accentStrong
-    var textColor: Color = Color.steady.onAccentStrong
+    var tint: Color = Color.steady.accentFill
+    var textColor: Color = Color.steady.onAccentFill
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

@@ -48,6 +48,7 @@ struct HeroCard: View {
     let title: String
     let subtitle: String
     let identifier: String
+    var actionTitle: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -61,13 +62,20 @@ struct HeroCard: View {
                     .textRole(.body)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                if let actionTitle {
+                    Label(actionTitle, systemImage: "arrow.right")
+                        .labelStyle(TrailingIconLabelStyle())
+                        .font(.headline)
+                        .padding(.top, Spacing.xs)
+                        .accessibilityHidden(true)
+                }
             }
-            .foregroundStyle(Color.steady.onAccentStrong)
+            .foregroundStyle(Color.steady.onAccentFill)
             .frame(maxWidth: .infinity, minHeight: HitTarget.heroMinHeight, alignment: .bottomLeading)
             .padding(Spacing.cardPaddingLarge)
             .background {
                 ZStack(alignment: .topTrailing) {
-                    Color.steady.accentStrong
+                    Color.steady.accentFill
                     Circle()
                         .fill(Color.steady.accentPrimary.opacity(0.3))
                         .frame(width: 200, height: 200)
@@ -221,5 +229,15 @@ struct ToolkitTile: View {
         }
         .buttonStyle(PressableStyle())
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Title first, icon after ("Start →").
+struct TrailingIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.title
+            configuration.icon
+        }
     }
 }

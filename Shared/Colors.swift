@@ -18,24 +18,27 @@ struct ThemeHex: Equatable, Sendable {
 /// Raw palette. Views never read this directly: use `Color.steady.*`.
 /// `DesignTokenContrastTests` checks the text/fill pairs in this table against WCAG AA.
 enum Palette {
-    static let backgroundPrimary   = ThemeHex(light: 0xF7F5F0, dark: 0x141816)
-    static let backgroundSecondary = ThemeHex(light: 0xEEEAE2, dark: 0x1A1F1C)
-    static let surfacePrimary      = ThemeHex(light: 0xFFFFFF, dark: 0x1E2421)
-    static let surfaceSecondary    = ThemeHex(light: 0xF1EFE9, dark: 0x262D29)
+    // "Słoneczny poranek" (Maks chose option 4 on 2026-12-20): warm white, honey yellow, deep amber text.
+    static let backgroundPrimary   = ThemeHex(light: 0xFFFBF0, dark: 0x1A1710)
+    static let backgroundSecondary = ThemeHex(light: 0xFBF3E2, dark: 0x211D15)
+    static let surfacePrimary      = ThemeHex(light: 0xFFFFFF, dark: 0x26221A)
+    static let surfaceSecondary    = ThemeHex(light: 0xFBF5E8, dark: 0x2E2920)
 
-    static let textPrimary   = ThemeHex(light: 0x263238, dark: 0xECEFEA)
-    static let textSecondary = ThemeHex(light: 0x5F6866, dark: 0xA7B0AB,
-                                        lightHighContrast: 0x263238, darkHighContrast: 0xECEFEA)
+    static let textPrimary   = ThemeHex(light: 0x2B2416, dark: 0xF7F1E2)
+    static let textSecondary = ThemeHex(light: 0x6A5F48, dark: 0xBDB29A,
+                                        lightHighContrast: 0x2B2416, darkHighContrast: 0xF7F1E2)
     /// Non-text only (disabled glyphs, decoration). Never informational text.
-    static let textTertiary  = ThemeHex(light: 0x9BA39F, dark: 0x7D8782)
+    static let textTertiary  = ThemeHex(light: 0xA89D86, dark: 0x857B66)
 
-    /// Soft brand surfaces (orb, chart fills, illustration). Never normal text on light backgrounds.
-    static let accentPrimary  = ThemeHex(light: 0x6D9990, dark: 0x6D9990)
-    /// Accent text, icons, active states, controls, primary button fill.
-    static let accentStrong   = ThemeHex(light: 0x416F68, dark: 0x8EC2B6)
-    static let onAccentStrong = ThemeHex(light: 0xFFFFFF, dark: 0x10201C)
+    /// Soft brand surfaces (orb, chart fills, illustration). Never text.
+    static let accentPrimary  = ThemeHex(light: 0xFFD866, dark: 0xFFC93C)
+    /// Accent text, icons, active states, control tints, outlines.
+    static let accentStrong   = ThemeHex(light: 0x8A5A00, dark: 0xFFD466)
+    /// Filled primary actions (main button, hero card, selected chip, widget). Always with `onAccentFill`.
+    static let accentFill     = ThemeHex(light: 0xFFC93C, dark: 0xFFC93C)
+    static let onAccentFill   = ThemeHex(light: 0x2B2416, dark: 0x2B2416)
     /// Subtle accent backgrounds.
-    static let accentSoft     = ThemeHex(light: 0xE1ECE7, dark: 0x22332F)
+    static let accentSoft     = ThemeHex(light: 0xFFF0C2, dark: 0x3D3418)
 
     /// Clay decoration (non-text).
     static let accentWarm     = ThemeHex(light: 0xC68A6B, dark: 0xB07A5E)
@@ -49,10 +52,10 @@ enum Palette {
     /// Lighter in dark mode, where the fill red is below 4.5:1 as text.
     static let dangerOnSurface = ThemeHex(light: 0xB3261E, dark: 0xFF8A80)
 
-    static let border       = ThemeHex(light: 0xE3DED3, dark: 0x2C3430,
-                                       lightHighContrast: 0x8C877B, darkHighContrast: 0x6A7570)
+    static let border       = ThemeHex(light: 0xEFE6D2, dark: 0x3A342A,
+                                       lightHighContrast: 0x8F846C, darkHighContrast: 0x7A705C)
     /// Field and control outlines: at least 3:1 against surfaces (WCAG 1.4.11).
-    static let borderStrong = ThemeHex(light: 0x8C877B, dark: 0x6A7570)
+    static let borderStrong = ThemeHex(light: 0x8F846C, dark: 0x7A705C)
 }
 
 extension Color {
@@ -67,7 +70,8 @@ extension Color {
         static let textTertiary = Color(Palette.textTertiary)
         static let accentPrimary = Color(Palette.accentPrimary)
         static let accentStrong = Color(Palette.accentStrong)
-        static let onAccentStrong = Color(Palette.onAccentStrong)
+        static let accentFill = Color(Palette.accentFill)
+        static let onAccentFill = Color(Palette.onAccentFill)
         static let accentSoft = Color(Palette.accentSoft)
         static let accentWarm = Color(Palette.accentWarm)
         static let accentWarmText = Color(Palette.accentWarmText)

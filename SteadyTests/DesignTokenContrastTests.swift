@@ -26,7 +26,8 @@ struct DesignTokenContrastTests {
         Pair(name: "accentStrong on backgroundSecondary", fg: Palette.accentStrong, bg: Palette.backgroundSecondary, minimum: 4.5),
         Pair(name: "accentStrong on surfacePrimary", fg: Palette.accentStrong, bg: Palette.surfacePrimary, minimum: 4.5),
         Pair(name: "accentStrong on accentSoft", fg: Palette.accentStrong, bg: Palette.accentSoft, minimum: 4.5),
-        Pair(name: "onAccentStrong on accentStrong", fg: Palette.onAccentStrong, bg: Palette.accentStrong, minimum: 4.5),
+        Pair(name: "onAccentFill on accentFill", fg: Palette.onAccentFill, bg: Palette.accentFill, minimum: 4.5),
+        Pair(name: "accentStrong on surfaceSecondary", fg: Palette.accentStrong, bg: Palette.surfaceSecondary, minimum: 4.5),
         Pair(name: "accentWarmText on backgroundPrimary", fg: Palette.accentWarmText, bg: Palette.backgroundPrimary, minimum: 4.5),
         Pair(name: "accentWarmText on surfacePrimary", fg: Palette.accentWarmText, bg: Palette.surfacePrimary, minimum: 4.5),
         Pair(name: "onDanger on danger", fg: Palette.onDanger, bg: Palette.danger, minimum: 4.5),
@@ -52,7 +53,7 @@ struct DesignTokenContrastTests {
     }
 
     @Test func accentPrimaryIsNeverReadableTextOnLightBackgrounds() {
-        // Documents the rule rather than allowing it: #6D9990 stays below 4.5:1 on light paper.
+        // Documents the rule rather than allowing it: the soft brand yellow is never readable text on light paper.
         let ratio = ContrastMath.ratio(Palette.accentPrimary.light, Palette.backgroundPrimary.light)
         #expect(ratio < 4.5)
     }

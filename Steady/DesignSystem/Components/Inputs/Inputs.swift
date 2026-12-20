@@ -93,9 +93,9 @@ struct IntensityPicker: View {
         } label: {
             Text("\(value)")
                 .textRole(.number)
-                .foregroundStyle(isSelected ? Color.steady.onAccentStrong : Color.steady.textPrimary)
+                .foregroundStyle(isSelected ? Color.steady.onAccentFill : Color.steady.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(isSelected ? Color.steady.accentStrong : Color.steady.surfacePrimary,
+                .background(isSelected ? Color.steady.accentFill : Color.steady.surfacePrimary,
                             in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.control, style: .continuous)

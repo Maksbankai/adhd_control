@@ -1660,7 +1660,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj do Przybornika"
+            "value" : "Dodaj do Zestawu"
           }
         }
       }
@@ -1766,7 +1766,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z Przybornika"
+            "value" : "Usuń z Zestawu"
           }
         }
       }
@@ -6901,13 +6901,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browse exercises"
+            "value" : "All exercises"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeglądaj ćwiczenia"
+            "value" : "Wszystkie ćwiczenia"
           }
         }
       }
@@ -7010,7 +7010,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przybornik"
+            "value" : "Zestaw"
           }
         }
       }
@@ -7055,13 +7055,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takes about a minute."
+            "value" : "I'll guide you step by step. About a minute."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zajmie około minuty."
+            "value" : "Poprowadzę cię krok po kroku. Około minuty."
           }
         }
       }
@@ -7192,13 +7192,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not filled in yet. It takes a few minutes, best done when you feel calm."
+            "value" : "Empty for now. Fill it in on a calm day."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeszcze nieuzupełniony. To zajmie kilka minut, najlepiej w spokojnej chwili."
+            "value" : "Jeszcze pusty. Uzupełnij w spokojny dzień."
           }
         }
       }
@@ -7209,13 +7209,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filled in. Open it to review or change."
+            "value" : "For when things get really bad."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uzupełniony. Otwórz, aby przejrzeć lub zmienić."
+            "value" : "Na chwile, gdy jest naprawdę źle."
           }
         }
       }
@@ -12566,6 +12566,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otwórz zestaw"
+          }
+        }
+      }
+    },
+    "danger.short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS"
+          }
+        }
+      }
+    },
+    "home.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How are you feeling right now?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak się teraz czujesz?"
+          }
+        }
+      }
+    },
+    "home.emergency.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij"
+          }
+        }
+      }
+    },
+    "home.row.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        }
+      }
+    },
+    "home.row.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij"
+          }
+        }
+      }
+    },
+    "home.favourite.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione · %@"
+          }
+        }
+      }
+    },
+    "home.tryThis.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try this · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na start · %@"
           }
         }
       }

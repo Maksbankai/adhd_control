@@ -32,8 +32,8 @@ struct ExercisePlayerView: View {
             } label: {
                 Text(runner.isComplete ? L10n.tr("common.continue") : L10n.tr("exercise.imDone"))
             }
-            .buttonStyle(PrimaryButtonStyle(tint: runner.isComplete ? Color.steady.accentStrong : Color.steady.accentSoft,
-                                            textColor: runner.isComplete ? Color.steady.onAccentStrong : Color.steady.textPrimary))
+            .buttonStyle(PrimaryButtonStyle(tint: runner.isComplete ? Color.steady.accentFill : Color.steady.accentSoft,
+                                            textColor: runner.isComplete ? Color.steady.onAccentFill : Color.steady.textPrimary))
             .accessibilityIdentifier("exercise.done")
         }
     }
