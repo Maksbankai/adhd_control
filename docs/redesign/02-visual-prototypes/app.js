@@ -106,11 +106,11 @@ const F = {
   name: 'B + C · Финал', short: 'Финал',
   about: ['Твой выбор: орбита на главном, типографика журнала во всех остальных разделах, палитра «Krem i miód».', 'Жемчужину на первом экране можно реально тащить к цели. При крупном шрифте орбита превращается в спокойный список, чтобы ничего не налезало.', 'Дальше: мелкие правки по твоим комментам, потом финальная спецификация и код.'],
   screens: [
-    ['Start · тащи жемчужину', () => phone('fin', top() + `<div class="body" style="align-items:center;text-align:center"><p class="hi">Dobry wieczór, Maks</p><p class="q fq">Co robimy?</p>
+    ['Start · тащи жемчужину', () => phone('fin', top() + `<div class="body" style="align-items:center;text-align:center"><p class="hi" style="font-size:17px">Dobry wieczór, Maks</p><p class="q fq" style="font-size:38px">Co robimy?</p>
       <div class="grow" style="display:grid;place-items:center">${orbit(112)}</div>
-      <p class="cap fc" style="margin:-4px 0 10px">Przeciągnij perłę do celu albo dotknij ikony</p>
+      <p class="cap fc" style="margin:-4px 0 10px;font-size:15px">Przeciągnij perłę do celu albo dotknij ikony</p>
       <button class="pill" style="margin-bottom:4px">Muszę się uspokoić ${ic('arrow-right')}</button></div>` + tabs())],
-    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:36px">Co robimy?</p>
+    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:40px">Co robimy?</p>
       <div style="display:flex;justify-content:center;margin:10px 0">${pearl(70, false)}</div>
       <button class="pill" style="min-height:64px;font-size:21px">Muszę się uspokoić</button>
       <ul class="ed big" style="padding:0;margin:12px 0 0">${sats.map(s => `<li>${ic(s[0], 'bold-duotone')}<span>${s[1]}</span></li>`).join('')}</ul></div>` + tabs())],

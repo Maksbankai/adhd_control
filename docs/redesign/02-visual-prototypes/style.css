@@ -86,7 +86,7 @@ td .bar{height:8px;border-radius:4px;background:#2B2724;margin-top:4px}
 .chip.on{background:var(--soft);border-color:var(--accentInk);color:var(--accentInk)}
 /* spatial */
 .orbit{position:absolute;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
-.sat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px Nunito;color:var(--ink);background:none;border:0;cursor:pointer;width:84px;margin-left:-42px;margin-top:-30px}
+.sat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 14px Nunito;color:var(--ink);background:none;border:0;cursor:pointer;width:84px;margin-left:-42px;margin-top:-30px}
 .sat span{width:52px;height:52px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--accentInk);box-shadow:0 6px 18px -8px rgba(0,0,0,.25);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .sat span svg{width:24px;height:24px}
 .sat.hot span{background:var(--soft);outline:2px solid var(--accentInk)}
