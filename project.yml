@@ -29,6 +29,7 @@ targets:
       - path: Steady
         excludes:
           - "Info.plist"
+          - "Steady.entitlements"
           - "Resources/PrivacyInfo.xcprivacy"
           - "Resources/Localizable.xcstrings"
       - path: Steady/Resources/PrivacyInfo.xcprivacy
@@ -36,6 +37,15 @@ targets:
       # String Catalog: compiled at build time into pl.lproj / en.lproj Localizable.strings.
       - path: Steady/Resources/Localizable.xcstrings
         buildPhase: resources
+      # Code shared with the widget extension (colour tokens, spacing, widget snapshot).
+      - path: Shared
+    dependencies:
+      - target: SteadyWidgets
+    entitlements:
+      path: Steady/Steady.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.maksbankai.steady
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.maksbankai.steady
@@ -65,6 +75,37 @@ targets:
           - CFBundleURLName: com.maksbankai.steady
             CFBundleURLSchemes:
               - steady
+
+  # Home Screen widgets. Reads only the small snapshot the app writes into the App Group.
+  SteadyWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SteadyWidgets
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
+      - path: Shared
+    entitlements:
+      path: SteadyWidgets/SteadyWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.maksbankai.steady
+    info:
+      path: SteadyWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Steady
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maksbankai.steady.widgets
+        PRODUCT_NAME: SteadyWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: YES
+        SKIP_INSTALL: YES
 
   SteadyTests:
     type: bundle.unit-test

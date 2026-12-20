@@ -1,140 +1,159 @@
 import SwiftData
 import SwiftUI
 
-enum HomeDestination: String, Hashable, CaseIterable {
-    case exercises, toolkit, journal, stats, settings, safety
-
-    var title: String { L10n.tr("home.dest.\(rawValue)") }
-
-    var symbol: String {
-        switch self {
-        case .exercises: return "list.bullet.rectangle"
-        case .toolkit: return "star"
-        case .journal: return "book.closed"
-        case .stats: return "chart.bar"
-        case .settings: return "gearshape"
-        case .safety: return "cross.case"
-        }
-    }
-}
-
+/// Home tab, Phase 7.5 cleanup: one question, one big action, two rows, nothing else competing.
+/// The SOS pill sits top right like on every other screen. No stats, streaks or counters.
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @Query(sort: \EmergencySession.startedAt, order: .reverse) private var sessions: [EmergencySession]
-    @State private var emergency: EmergencyViewModel?
-    @State private var showCrisis = false
+    @Query private var plans: [CrisisPlan]
+    @Query(sort: \ToolkitItem.sortIndex) private var toolkit: [ToolkitItem]
     @State private var nudgeDismissed = false
-    @State private var path: [HomeDestination] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        @Bindable var router = env.router
+        NavigationStack(path: $router.homePath) {
             ScrollView {
-                VStack(spacing: Spacing.l) {
+                VStack(alignment: .leading, spacing: Spacing.l) {
+                    topBar
+
                     if let warning = env.storeWarning {
                         Card {
                             Text(warning)
-                                .font(.callout)
-                                .foregroundStyle(Color.textPrimary)
+                                .textRole(.warning)
+                                .foregroundStyle(Color.steady.textPrimary)
                         }
                     }
 
-                    Button {
+                    question
+
+                    HeroCard(title: L10n.tr("home.emergency.title"),
+                             subtitle: L10n.tr("home.emergency.subtitle"),
+                             identifier: "home.emergency",
+                             actionTitle: L10n.tr("home.emergency.start")) {
                         startEmergency()
-                    } label: {
-                        VStack(spacing: Spacing.s) {
-                            Text(L10n.tr("home.emergency.title"))
-                                .font(.largeTitle.weight(.bold))
-                                .multilineTextAlignment(.center)
-                                .minimumScaleFactor(0.6)
-                            Text(L10n.tr("home.emergency.subtitle"))
-                                .font(.body)
-                        }
-                        .foregroundStyle(Color.calmPrimaryText)
-                        .frame(maxWidth: .infinity, minHeight: 300)
-                        .padding(Spacing.m)
-                        .background(Color.calmPrimary, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                     }
-                    .buttonStyle(.plain)
                     .accessibilityLabel(L10n.tr("home.emergency.label"))
                     .accessibilityHint(L10n.tr("home.emergency.hint"))
-                    .accessibilityIdentifier("home.emergency")
                     .accessibilitySortPriority(10)
 
-                    InDangerButton(identifier: "home.inDanger") { showCrisis = true }
+                    if showNudge { nudge }
 
-                    if showNudge {
-                        Card {
-                            Text(L10n.tr("home.nudge.text"))
-                                .font(.body)
-                                .foregroundStyle(Color.textPrimary)
-                            HStack {
-                                Button(L10n.tr("home.nudge.open")) { path.append(.safety) }
-                                    .buttonStyle(SecondaryButtonStyle())
-                                Button(L10n.tr("common.notNow")) { nudgeDismissed = true }
-                                    .buttonStyle(SecondaryButtonStyle())
-                            }
+                    VStack(spacing: Spacing.sm) {
+                        HomeRow(title: L10n.tr("home.safety.title"),
+                                subtitle: L10n.tr(planIsFilled ? "home.safety.filled" : "home.safety.empty"),
+                                systemImage: "shield.lefthalf.filled",
+                                actionTitle: L10n.tr("home.row.open"),
+                                identifier: "home.safety") {
+                            env.router.homePath.append(.safety)
                         }
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("home.nudge")
-                    }
 
-                    VStack(spacing: Spacing.s) {
-                        ForEach(HomeDestination.allCases, id: \.self) { dest in
-                            NavigationLink(value: dest) {
-                                HStack(spacing: Spacing.m) {
-                                    Image(systemName: dest.symbol)
-                                        .frame(width: 28)
-                                        .foregroundStyle(Color.calmPrimary)
-                                        .accessibilityHidden(true)
-                                    Text(dest.title)
-                                        .font(.body.weight(.medium))
-                                        .foregroundStyle(Color.textPrimary)
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.footnote)
-                                        .foregroundStyle(Color.textSecondary)
-                                        .accessibilityHidden(true)
-                                }
-                                .padding(.horizontal, Spacing.m)
-                                .frame(minHeight: 52)
-                                .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("home.\(dest.rawValue)")
+                        let exercise = ExerciseCatalog.exercise(suggestedExercise)
+                        HomeRow(title: exercise.name,
+                                subtitle: L10n.f(hasFavourite ? "home.favourite.meta" : "home.tryThis.meta",
+                                                 durationText(exercise.typicalSeconds)),
+                                systemImage: Self.symbol(for: exercise.kind),
+                                actionTitle: L10n.tr("home.row.start"),
+                                identifier: "home.suggestion") {
+                            env.router.navigate(.exercise(suggestedExercise))
                         }
                     }
+
+                    Button(L10n.tr("home.browseExercises")) {
+                        env.router.showLibrary()
+                    }
+                    .buttonStyle(TertiaryButtonStyle())
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("home.exercises")
                 }
-                .padding(Spacing.margin)
+                .padding(.horizontal, Spacing.margin)
+                .padding(.top, Spacing.s)
+                .padding(.bottom, Spacing.xl)
             }
-            .background(Color.bgBase.ignoresSafeArea())
+            .background(Color.steady.backgroundPrimary.ignoresSafeArea())
             .navigationTitle("Steady")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: HomeDestination.self) { dest in
-                destinationView(dest)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .safety: SafetyView()
+                }
             }
         }
-        .fullScreenCover(item: $emergency) { vm in
-            EmergencyFlowView(vm: vm)
-                .environment(env)
-                .modelContainer(env.container)
+    }
+
+    // MARK: - Sections
+
+    private var topBar: some View {
+        HStack {
+            Text("Steady")
+                .font(.system(.title3, design: .rounded, weight: .bold))
+                .foregroundStyle(Color.steady.accentStrong)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            DangerToolbarItem(identifier: "home.inDanger") {
+                env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
+            }
+            .accessibilitySortPriority(9)
         }
-        .fullScreenCover(isPresented: $showCrisis) {
-            CrisisScreen(showPersonal: !env.appLock.isLocked)
-                .environment(env)
-                .modelContainer(env.container)
+    }
+
+    private var question: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(L10n.tr(greetingKey))
+                .textRole(.secondary)
+                .foregroundStyle(Color.steady.textSecondary)
+            Text(L10n.tr("home.question"))
+                .textRole(.screenTitle)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .onChange(of: env.emergencyRequested) { _, requested in
-            if requested {
-                env.emergencyRequested = false
-                if emergency == nil { startEmergency() }
+        .padding(.top, Spacing.m)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var nudge: some View {
+        Card {
+            Text(L10n.tr("home.nudge.text"))
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) { nudgeButtons }
+                VStack(spacing: Spacing.s) { nudgeButtons }
             }
         }
-        .onAppear {
-            if env.emergencyRequested {
-                env.emergencyRequested = false
-                startEmergency()
-            }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.nudge")
+    }
+
+    @ViewBuilder
+    private var nudgeButtons: some View {
+        Button(L10n.tr("home.nudge.open")) { env.router.homePath.append(.safety) }
+            .buttonStyle(SecondaryButtonStyle())
+        Button(L10n.tr("common.notNow")) { nudgeDismissed = true }
+            .buttonStyle(TertiaryButtonStyle())
+    }
+
+    // MARK: - Data
+
+    /// A favourite if there is one, otherwise slow-exhale breathing, the default first calming step.
+    private var suggestedExercise: ExerciseID {
+        toolkit.first { $0.kindRaw == ToolkitItem.favouriteKind && $0.exerciseID != nil }?.exerciseID
+            ?? .breathSlowExhale
+    }
+
+    private var hasFavourite: Bool {
+        toolkit.contains { $0.kindRaw == ToolkitItem.favouriteKind && $0.exerciseID != nil }
+    }
+
+    private var greetingKey: String {
+        switch Calendar.current.component(.hour, from: Date()) {
+        case 5..<12: return "home.greeting.morning"
+        case 12..<18: return "home.greeting.afternoon"
+        case 18..<23: return "home.greeting.evening"
+        default: return "home.greeting.night"
         }
     }
 
@@ -147,19 +166,71 @@ struct HomeView: View {
         return SafetyNudgePolicy.shouldNudge(Array(summaries), now: Date())
     }
 
-    private func startEmergency() {
-        emergency = EmergencyViewModel.make(context: context, env: env)
+    private var planIsFilled: Bool {
+        guard let plan = plans.first else { return false }
+        return [plan.warningSigns, plan.copingSteps, plan.distractions, plan.peopleToAsk,
+                plan.professionals, plan.saferSpace, plan.reasonsToKeepGoing]
+            .contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
-    @ViewBuilder
-    private func destinationView(_ dest: HomeDestination) -> some View {
-        switch dest {
-        case .exercises: ExerciseLibraryView()
-        case .toolkit: ToolkitView()
-        case .journal: JournalListView()
-        case .stats: StatsView()
-        case .settings: SettingsView()
-        case .safety: SafetyView()
+    private func startEmergency() {
+        env.router.present(.emergency(EmergencyViewModel.make(context: context, env: env)))
+    }
+
+    static func symbol(for kind: ExerciseKind) -> String {
+        switch kind {
+        case .breathing: return "wind"
+        case .body: return "figure.mind.and.body"
+        case .attention: return "eye"
+        case .grounding: return "leaf"
+        case .thinking: return "text.bubble"
+        case .actionPlan: return "arrow.triangle.branch"
         }
+    }
+}
+
+/// One quiet Home row: icon tile, what it is, when to use it, and a verb saying what tapping does.
+private struct HomeRow: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+    let actionTitle: String
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                    .foregroundStyle(Color.steady.accentStrong)
+                    .frame(width: HitTarget.minimum, height: HitTarget.minimum)
+                    .background(Color.steady.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
+                    Text(subtitle)
+                        .textRole(.secondary)
+                        .foregroundStyle(Color.steady.textSecondary)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: Spacing.s)
+                Text(actionTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.steady.accentStrong)
+                    .accessibilityHidden(true)
+            }
+            .padding(Spacing.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .steadySurface(Color.steady.surfacePrimary, radius: Radius.card, stroke: Color.steady.border)
+            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(actionTitle)
+        .accessibilityIdentifier(identifier)
     }
 }

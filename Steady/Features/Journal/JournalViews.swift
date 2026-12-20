@@ -15,35 +15,52 @@ struct JournalListView: View {
             if !storeHistory {
                 Section {
                     Text(L10n.tr("journal.notStoring"))
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
             } else {
                 Section {
                     Text(L10n.tr("journal.intro"))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                     Button {
                         showNew = true
                     } label: {
                         Label(L10n.tr("journal.newNote"), systemImage: "square.and.pencil")
+                            .textRole(.bodyEmphasis)
+                            .foregroundStyle(Color.steady.accentStrong)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: HitTarget.minimum, alignment: .leading)
                     }
                     .accessibilityIdentifier("journal.add")
+                    .listRowBackground(Color.steady.surfacePrimary)
                     NavigationLink {
                         TriggersView()
                     } label: {
                         Label(L10n.tr("journal.myTriggers"), systemImage: "tag")
+                            .textRole(.body)
+                            .foregroundStyle(Color.steady.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: HitTarget.minimum, alignment: .leading)
                     }
                     .accessibilityIdentifier("journal.triggers")
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
                 if entries.isEmpty {
                     Section {
                         Text(L10n.tr("journal.empty"))
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.body)
+                            .foregroundStyle(Color.steady.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .listRowBackground(Color.steady.surfacePrimary)
                     }
                 }
                 ForEach(groupedDays, id: \.self) { day in
-                    Section(day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted)
-                                            .locale(AppLanguage.current.locale))) {
+                    Section {
                         ForEach(entriesOn(day)) { entry in
                             Button {
                                 editing = entry
@@ -51,16 +68,26 @@ struct JournalListView: View {
                                 JournalRow(entry: entry)
                             }
                             .accessibilityIdentifier("journal.entry")
+                            .listRowBackground(Color.steady.surfacePrimary)
                         }
                         .onDelete { offsets in
                             let list = entriesOn(day)
                             for index in offsets { context.delete(list[index]) }
                             try? context.save()
                         }
+                    } header: {
+                        Text(day.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted)
+                                            .locale(AppLanguage.current.locale)))
+                            .textRole(.secondary)
+                            .foregroundStyle(Color.steady.textSecondary)
+                            .textCase(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .navigationTitle(L10n.tr("home.dest.journal"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { entry in
@@ -99,33 +126,44 @@ struct JournalRow: View {
     let entry: JournalEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                 Text(entry.createdAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened)
                                                 .locale(AppLanguage.current.locale)))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
                 if let intensity = entry.intensity {
-                    Text(L10n.f("journal.intensity", "\(intensity)"))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                    Text("\(intensity)")
+                        .textRole(.metadata)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.steady.accentStrong)
+                        .padding(.horizontal, Spacing.s)
+                        .padding(.vertical, Spacing.xxs)
+                        .background(Color.steady.accentSoft, in: Capsule())
+                        .accessibilityLabel(L10n.f("journal.intensity", "\(intensity)"))
                 }
                 if let emotion = entry.emotion, !emotion.isEmpty {
                     Text(JournalEntryEditor.emotionTitle(emotion))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !entry.triggerNames.isEmpty {
                 Text(entry.triggerNames.joined(separator: ", "))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.secondary)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(summary)
-                .font(.body)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
                 .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+        .multilineTextAlignment(.leading)
     }
 
     private var summary: String {
@@ -181,12 +219,15 @@ struct JournalEntryEditor: View {
 
     var body: some View {
         Form {
-            Section(L10n.tr("journal.whatHappened")) {
+            Section {
                 TextField(L10n.tr("journal.shortNote"), text: $note, axis: .vertical)
                     .lineLimit(2...5)
                     .accessibilityIdentifier("journal.note")
+                    .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                sectionHeader(L10n.tr("journal.whatHappened"))
             }
-            Section(L10n.tr("journal.trigger")) {
+            Section {
                 if !triggers.isEmpty {
                     ForEach(triggers) { trigger in
                         Button {
@@ -197,37 +238,55 @@ struct JournalEntryEditor: View {
                             }
                         } label: {
                             HStack {
-                                Text(trigger.name).foregroundStyle(Color.textPrimary)
+                                Text(trigger.name)
+                                    .textRole(.body)
+                                    .foregroundStyle(Color.steady.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Spacer()
                                 if selectedTriggers.contains(trigger.name) {
-                                    Image(systemName: "checkmark").foregroundStyle(Color.calmPrimary)
+                                    Image(systemName: "checkmark").foregroundStyle(Color.steady.accentStrong)
                                 }
                             }
+                            .frame(minHeight: HitTarget.minimum)
                         }
+                        .listRowBackground(Color.steady.surfacePrimary)
                     }
                 }
                 TextField(L10n.tr("journal.newTrigger"), text: $newTrigger)
                     .accessibilityIdentifier("journal.newTrigger")
+                    .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                sectionHeader(L10n.tr("journal.trigger"))
             }
-            Section(L10n.tr("plan.editor.feeling")) {
+            Section {
                 Picker(L10n.tr("plan.editor.feeling"), selection: $emotion) {
                     Text(L10n.tr("journal.notSet")).tag(String?.none)
                     ForEach(Self.emotions, id: \.self) { e in
                         Text(Self.emotionTitle(e)).tag(Optional(e))
                     }
                 }
+                .listRowBackground(Color.steady.surfacePrimary)
                 Picker(L10n.tr("library.filter.intensity"), selection: $intensity) {
                     Text(L10n.tr("journal.notSet")).tag(Int?.none)
                     ForEach(0...10, id: \.self) { value in
                         Text("\(value)").tag(Optional(value))
                     }
                 }
+                .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                sectionHeader(L10n.tr("plan.editor.feeling"))
             }
-            Section(L10n.tr("journal.urgeSection")) {
+            Section {
                 TextField(L10n.tr("journal.urge"), text: $urge, axis: .vertical)
+                    .listRowBackground(Color.steady.surfacePrimary)
                 TextField(L10n.tr("journal.response"), text: $response, axis: .vertical)
+                    .listRowBackground(Color.steady.surfacePrimary)
                 TextField(L10n.tr("journal.helped"), text: $helped, axis: .vertical)
+                    .listRowBackground(Color.steady.surfacePrimary)
                 TextField(L10n.tr("journal.didNotHelp"), text: $didNotHelp, axis: .vertical)
+                    .listRowBackground(Color.steady.surfacePrimary)
+            } header: {
+                sectionHeader(L10n.tr("journal.urgeSection"))
             }
             if let entry {
                 Section {
@@ -236,9 +295,14 @@ struct JournalEntryEditor: View {
                         try? context.save()
                         dismiss()
                     }
+                    .frame(minHeight: HitTarget.minimum)
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
+        .tint(Color.steady.accentStrong)
         .navigationTitle(entry == nil ? L10n.tr("done.saveNote") : L10n.tr("journal.editNote"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -253,6 +317,15 @@ struct JournalEntryEditor: View {
             }
         }
         .onAppear(perform: load)
+    }
+
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .textRole(.secondary)
+            .fontWeight(.semibold)
+            .foregroundStyle(Color.steady.textSecondary)
+            .textCase(nil)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func load() {
@@ -319,12 +392,18 @@ struct TriggersView: View {
         List {
             Section {
                 ForEach(triggers) { trigger in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(trigger.name).font(.body.weight(.semibold))
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(trigger.name)
+                            .textRole(.bodyEmphasis)
+                            .foregroundStyle(Color.steady.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(detail(for: trigger.name))
-                            .font(.footnote)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.metadata)
+                            .foregroundStyle(Color.steady.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+                    .listRowBackground(Color.steady.surfacePrimary)
                     .swipeActions(edge: .trailing) {
                         Button(L10n.tr("common.delete"), role: .destructive) {
                             context.delete(trigger)
@@ -338,27 +417,57 @@ struct TriggersView: View {
                 }
                 if triggers.isEmpty {
                     Text(L10n.tr("triggers.empty"))
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
             } header: {
                 Text(L10n.tr("journal.myTriggers"))
+                    .textRole(.secondary)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .textCase(nil)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Section {
                 TextField(L10n.tr("triggers.addPlaceholder"), text: $newName)
                     .accessibilityIdentifier("trigger.name")
+                    .listRowBackground(Color.steady.surfacePrimary)
                 Button(L10n.tr("common.add")) { add(newName) }
+                    .buttonStyle(TertiaryButtonStyle())
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityIdentifier("trigger.add")
+                    .listRowBackground(Color.steady.surfacePrimary)
             }
             Section {
-                DisclosureGroup(L10n.tr("triggers.ideas"), isExpanded: $showIdeas) {
+                DisclosureGroup(isExpanded: $showIdeas) {
                     ForEach(Self.ideas, id: \.self) { idea in
-                        Button(idea) { add(idea) }
+                        Button {
+                            add(idea)
+                        } label: {
+                            Text(idea)
+                                .textRole(.body)
+                                .foregroundStyle(Color.steady.accentStrong)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+                        }
                     }
+                } label: {
+                    Text(L10n.tr("triggers.ideas"))
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .listRowBackground(Color.steady.surfacePrimary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
+        .tint(Color.steady.accentStrong)
         .navigationTitle(L10n.tr("triggers.title"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
         .alert(L10n.tr("triggers.renameTitle"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField(L10n.tr("contacts.name"), text: $renameText)

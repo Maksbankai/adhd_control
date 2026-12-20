@@ -10,9 +10,10 @@ struct ExercisePlayerView: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Text(runner.exercise.name)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.sectionTitle)
+                .foregroundStyle(Color.steady.textPrimary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(titleIdentifier)
                 .accessibilityValue(testing ? runner.exercise.id.rawValue : "")
@@ -31,8 +32,8 @@ struct ExercisePlayerView: View {
             } label: {
                 Text(runner.isComplete ? L10n.tr("common.continue") : L10n.tr("exercise.imDone"))
             }
-            .buttonStyle(PrimaryButtonStyle(tint: runner.isComplete ? .calmPrimary : .calmSoft,
-                                            textColor: runner.isComplete ? .calmPrimaryText : .textPrimary))
+            .buttonStyle(PrimaryButtonStyle(tint: runner.isComplete ? Color.steady.accentFill : Color.steady.accentSoft,
+                                            textColor: runner.isComplete ? Color.steady.onAccentFill : Color.steady.textPrimary))
             .accessibilityIdentifier("exercise.done")
         }
     }
@@ -43,9 +44,10 @@ struct BreathingPacerView: View {
     let easy: Bool
     let testing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sensoryMode) private var sensoryMode
 
     var body: some View {
-        if testing || reduceMotion {
+        if testing || reduceMotion || sensoryMode {
             TimelineView(.periodic(from: Date(), by: 0.5)) { context in
                 pacer(at: context.date, staticRing: true)
             }
@@ -66,27 +68,30 @@ struct BreathingPacerView: View {
             ZStack {
                 if staticRing {
                     Circle()
-                        .stroke(Color.calmSoft, lineWidth: 14)
+                        .stroke(Color.steady.accentSoft, lineWidth: 14)
                     Circle()
                         .trim(from: 0, to: CGFloat(fill))
-                        .stroke(Color.calmPrimary, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                        .stroke(Color.steady.accentPrimary, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 } else {
                     Circle()
-                        .fill(Color.calmSoft)
+                        .fill(Color.steady.accentSoft)
                     Circle()
-                        .fill(Color.calmPrimary.opacity(0.6))
+                        .fill(Color.steady.accentPrimary)
                         .scaleEffect(CGFloat(0.6 + 0.4 * fill))
                 }
             }
             .frame(width: 220, height: 220)
 
             Text(word)
-                .font(.title.weight(.bold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.screenTitle)
+                .foregroundStyle(Color.steady.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(runner.supportLine(at: date))
-                .font(.title3)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.sectionTitle)
+                .fontWeight(.regular)
+                .foregroundStyle(Color.steady.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -104,11 +109,12 @@ struct PulseCountingView: View {
         VStack(spacing: Spacing.m) {
             ZStack {
                 Circle()
-                    .fill(Color.calmSoft)
+                    .fill(Color.steady.accentSoft)
                     .frame(width: 180, height: 180)
                 Text(runner.pulseCount == 0 ? "1" : "\(runner.pulseCount)")
-                    .font(.system(size: 64, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.display)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.steady.textPrimary)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(L10n.tr("pulse.label"))
@@ -116,8 +122,9 @@ struct PulseCountingView: View {
             .accessibilityIdentifier("pulse.count")
 
             Text(runner.isComplete ? L10n.tr("pulse.done") : L10n.tr("pulse.instruction"))
-                .font(.title3)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.sectionTitle)
+                .fontWeight(.regular)
+                .foregroundStyle(Color.steady.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -130,12 +137,12 @@ struct StepsView: View {
     var body: some View {
         VStack(spacing: Spacing.m) {
             Text(L10n.f("progress.step", "\(runner.stepIndex + 1)", "\(runner.steps.count)"))
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.metadata)
+                .foregroundStyle(Color.steady.textSecondary)
 
             Text(runner.currentStep.text)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.stepInstruction)
+                .foregroundStyle(Color.steady.textPrimary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("exercise.step")
@@ -144,10 +151,10 @@ struct StepsView: View {
                 Button {
                     runner.tap()
                 } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: Spacing.xxs) {
                         Text(L10n.tr("exercise.foundOne"))
                         Text(L10n.f("exercise.tapCount", "\(runner.tapCount)", "\(target)"))
-                            .font(.subheadline)
+                            .textRole(.secondary)
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())

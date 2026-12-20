@@ -45,6 +45,18 @@ extension XCUIApplication {
         staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", word)).count > 0
     }
 
+    // MARK: - Tabs
+
+    /// Tab order: 0 Home, 1 Toolkit, 2 Journal, 3 Insights, 4 Settings.
+    /// Tapped by position because the labels depend on the app language.
+    func openTab(_ index: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let bar = tabBars.firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 15), "Tab bar missing", file: file, line: line)
+        let button = bar.buttons.element(boundBy: index)
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Tab \(index) missing", file: file, line: line)
+        button.tap()
+    }
+
     // MARK: - Emergency helpers
 
     func startEmergency(file: StaticString = #filePath, line: UInt = #line) {

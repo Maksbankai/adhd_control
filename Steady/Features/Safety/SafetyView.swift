@@ -7,71 +7,57 @@ enum Disclaimer {
 }
 
 struct SafetyView: View {
-    @State private var showCrisis = false
+    @Environment(AppEnvironment.self) private var env
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 Card {
                     Text(L10n.tr("safety.about"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(Disclaimer.text)
-                        .font(.body)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("safety.disclaimer")
                 }
 
-                InDangerButton(identifier: "safety.inDanger") { showCrisis = true }
+                InDangerButton(identifier: "safety.inDanger") {
+                    env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
+                }
 
                 VStack(spacing: Spacing.s) {
-                    NavigationLink {
-                        SafetyPlanEditor()
-                    } label: {
-                        navRow(L10n.tr("safety.myPlan"), symbol: "list.clipboard")
+                    Card {
+                        NavigationLink {
+                            SafetyPlanEditor()
+                        } label: {
+                            NavigationRow(title: L10n.tr("safety.myPlan"), systemImage: "list.clipboard", showsChevron: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("safety.plan")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("safety.plan")
 
-                    NavigationLink {
-                        TrustedContactsView()
-                    } label: {
-                        navRow(L10n.tr("safety.trustedPeople"), symbol: "person.2")
+                    Card {
+                        NavigationLink {
+                            TrustedContactsView()
+                        } label: {
+                            NavigationRow(title: L10n.tr("safety.trustedPeople"), systemImage: "person.2", showsChevron: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("safety.contacts")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("safety.contacts")
                 }
 
                 CrisisContentView(showPersonal: true)
             }
             .padding(Spacing.margin)
         }
-        .background(Color.bgBase.ignoresSafeArea())
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .navigationTitle(L10n.tr("home.dest.safety"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
-        .fullScreenCover(isPresented: $showCrisis) {
-            CrisisScreen()
-        }
-    }
-
-    private func navRow(_ title: String, symbol: String) -> some View {
-        HStack(spacing: Spacing.m) {
-            Image(systemName: symbol)
-                .frame(width: 28)
-                .foregroundStyle(Color.calmPrimary)
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.body.weight(.medium))
-                .foregroundStyle(Color.textPrimary)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, Spacing.m)
-        .frame(minHeight: 52)
-        .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -89,7 +75,9 @@ struct SafetyPlanEditor: View {
                     .onAppear { _ = ProfileStore.crisisPlan(context) }
             }
         }
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .navigationTitle(L10n.tr("safety.myPlan"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -102,7 +90,10 @@ private struct SafetyPlanForm: View {
         Form {
             Section {
                 Text(L10n.tr("plan.intro"))
-                    .font(.callout)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .listRowBackground(Color.steady.surfacePrimary)
             }
             field(L10n.tr("plan.q.warningSigns"), L10n.tr("plan.p.warningSigns"), text: $plan.warningSigns, id: "plan.warningSigns")
             field(L10n.tr("plan.q.coping"), L10n.tr("plan.p.coping"), text: $plan.copingSteps, id: "plan.coping")
@@ -112,6 +103,9 @@ private struct SafetyPlanForm: View {
             field(L10n.tr("plan.q.saferSpace"), L10n.tr("plan.p.saferSpace"), text: $plan.saferSpace, id: "plan.saferSpace")
             field(L10n.tr("plan.q.reasons"), L10n.tr("plan.p.optional"), text: $plan.reasonsToKeepGoing, id: "plan.reasons")
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary)
+        .tint(Color.steady.accentStrong)
         .onDisappear {
             plan.updatedAt = Date()
             try? context.save()
@@ -122,9 +116,12 @@ private struct SafetyPlanForm: View {
         Section {
             TextField(prompt, text: text, axis: .vertical)
                 .lineLimit(2...6)
+                .textRole(.body)
+                .steadyField()
                 .accessibilityIdentifier(id)
+                .listRowBackground(Color.clear)
         } header: {
-            Text(title)
+            SectionHeader(title: title)
         }
     }
 }
@@ -136,47 +133,85 @@ struct TrustedContactsView: View {
     @State private var phone = ""
     @State private var canText = true
 
+    private var canAdd: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && DialURL.tel(phone) != nil
+    }
+
     var body: some View {
         Form {
             Section {
                 Text(L10n.tr("contacts.intro"))
-                    .font(.callout)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .listRowBackground(Color.steady.surfacePrimary)
             }
             Section {
                 if contacts.isEmpty {
                     Text(L10n.tr("contacts.empty"))
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
                 ForEach(contacts) { contact in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(contact.name).font(.body.weight(.semibold))
-                        Text(contact.phone).font(.footnote).foregroundStyle(Color.textSecondary)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(contact.name)
+                            .textRole(.bodyEmphasis)
+                            .foregroundStyle(Color.steady.textPrimary)
+                        Text(contact.phone)
+                            .textRole(.secondary)
+                            .foregroundStyle(Color.steady.textSecondary)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
                 .onDelete { offsets in
                     for index in offsets { context.delete(contacts[index]) }
                     try? context.save()
                 }
             } header: {
-                Text(L10n.tr("contacts.yours"))
+                SectionHeader(title: L10n.tr("contacts.yours"))
             }
             Section {
                 TextField(L10n.tr("contacts.name"), text: $name)
                     .textContentType(.name)
+                    .textRole(.body)
+                    .steadyField()
                     .accessibilityIdentifier("contact.name")
+                    .listRowBackground(Color.clear)
                 TextField(L10n.tr("contacts.phone"), text: $phone)
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
+                    .textRole(.body)
+                    .steadyField()
                     .accessibilityIdentifier("contact.phone")
-                Toggle(L10n.tr("contacts.canText"), isOn: $canText)
+                    .listRowBackground(Color.clear)
+                Toggle(isOn: $canText) {
+                    Text(L10n.tr("contacts.canText"))
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .tint(Color.steady.accentStrong)
+                .frame(minHeight: HitTarget.minimum)
+                .listRowBackground(Color.steady.surfacePrimary)
                 Button(L10n.tr("common.add")) { add() }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || DialURL.tel(phone) == nil)
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(!canAdd)
+                    .opacity(canAdd ? 1 : 0.5)
                     .accessibilityIdentifier("contact.add")
+                    .listRowBackground(Color.clear)
             } header: {
-                Text(L10n.tr("contacts.addSomeone"))
+                SectionHeader(title: L10n.tr("contacts.addSomeone"))
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
+        .tint(Color.steady.accentStrong)
         .navigationTitle(L10n.tr("safety.trustedPeople"))
+        .persistentDangerAccess()
         .navigationBarTitleDisplayMode(.inline)
     }
 

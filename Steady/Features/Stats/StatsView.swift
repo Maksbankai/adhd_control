@@ -114,101 +114,103 @@ struct StatsView: View {
     var body: some View {
         let s = summary
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.l) {
+            VStack(alignment: .leading, spacing: Spacing.sectionGap) {
                 Picker(L10n.tr("stats.range"), selection: $range) {
                     ForEach(StatsRange.allCases) { r in
                         Text(r.title).tag(r)
                     }
                 }
                 .pickerStyle(.segmented)
+                .tint(Color.steady.accentStrong)
                 .accessibilityIdentifier("stats.range")
 
                 Card {
-                    Text(L10n.tr("stats.emergencyMode"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                    SectionHeader(title: L10n.tr("stats.emergencyMode"))
                     statRow(L10n.tr("stats.timesUsed"), "\(s.sessions)", id: "stats.sessions")
                     statRow(L10n.tr("stats.finished"), "\(s.completed)", id: "stats.completed")
                     statRow(L10n.tr("stats.stoppedEarly"), "\(s.stoppedEarly)", id: "stats.stoppedEarly")
                     statRow(L10n.tr("stats.supportOpened"), "\(s.supportOpened)", id: "stats.support")
                     Text(L10n.tr("stats.stoppingEarlyFine"))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
                 }
 
                 Card {
-                    Text(L10n.tr("stats.beforeAfter"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                    SectionHeader(title: L10n.tr("stats.beforeAfter"))
                     if let before = s.averageBefore, let after = s.averageAfter {
                         Chart {
                             BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.before")),
                                     y: .value(L10n.tr("stats.chart.average"), before))
-                                .foregroundStyle(Color.calmPrimary)
+                                .foregroundStyle(Color.steady.accentPrimary)
                             BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.after")),
                                     y: .value(L10n.tr("stats.chart.average"), after))
-                                .foregroundStyle(Color.accentWarm)
+                                .foregroundStyle(Color.steady.accentWarm)
                         }
                         .chartYScale(domain: 0.0...10.0)
+                        .chartXAxis {
+                            AxisMarks { _ in
+                                AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
+                            }
+                        }
+                        .chartYAxis {
+                            AxisMarks { _ in
+                                AxisGridLine().foregroundStyle(Color.steady.border)
+                                AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
+                            }
+                        }
                         .frame(height: 180)
                         .accessibilityLabel(L10n.f("stats.chart.label", oneDecimal(before), oneDecimal(after)))
                         Text(L10n.f("stats.averageChange", oneDecimal(before), oneDecimal(after)))
-                            .font(.callout)
-                            .foregroundStyle(Color.textPrimary)
+                            .textRole(.body)
+                            .foregroundStyle(Color.steady.textPrimary)
                     } else {
                         Text(L10n.tr("stats.beforeAfter.empty"))
-                            .font(.callout)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.secondary)
+                            .foregroundStyle(Color.steady.textSecondary)
                     }
                 }
 
                 Card {
-                    Text(L10n.tr("stats.urge.title"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                    SectionHeader(title: L10n.tr("stats.urge.title"))
                     if s.urgeAnswered == 0 {
                         Text(L10n.tr("stats.urge.empty"))
-                            .font(.callout)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.secondary)
+                            .foregroundStyle(Color.steady.textSecondary)
                     } else {
                         statRow(UrgeOutcome.yes.title, "\(s.urgeAvoided)", id: "stats.urge.yes")
                         statRow(UrgeOutcome.partly.title, "\(s.urgePartly)", id: "stats.urge.partly")
                         statRow(UrgeOutcome.no.title, "\(s.urgeActedOn)", id: "stats.urge.no")
                     }
                     Text(L10n.tr("stats.urge.note"))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
                 }
 
                 Card {
-                    Text(L10n.tr("stats.whatHelped"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                    SectionHeader(title: L10n.tr("stats.whatHelped"))
                     if s.tools.isEmpty {
                         Text(L10n.tr("stats.whatHelped.empty"))
-                            .font(.callout)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.secondary)
+                            .foregroundStyle(Color.steady.textSecondary)
                     }
                     ForEach(s.tools) { tool in
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
                             Text(ExerciseCatalog.exercise(tool.id).name)
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(Color.textPrimary)
+                                .textRole(.bodyEmphasis)
+                                .foregroundStyle(Color.steady.textPrimary)
                             Text(toolText(tool))
-                                .font(.footnote)
-                                .foregroundStyle(Color.textSecondary)
+                                .textRole(.metadata)
+                                .foregroundStyle(Color.steady.textSecondary)
                         }
                     }
                 }
 
                 Card {
-                    Text(L10n.tr("stats.triggers"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                    SectionHeader(title: L10n.tr("stats.triggers"))
                     if s.triggers.isEmpty {
                         Text(L10n.tr("stats.triggers.empty"))
-                            .font(.callout)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.secondary)
+                            .foregroundStyle(Color.steady.textSecondary)
                     }
                     ForEach(Array(s.triggers.prefix(8).enumerated()), id: \.offset) { _, item in
                         statRow(item.name, "\(item.count)", id: "stats.trigger")
@@ -216,24 +218,26 @@ struct StatsView: View {
                 }
 
                 Text(L10n.tr("stats.footer"))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
             }
             .padding(Spacing.margin)
         }
-        .background(Color.bgBase.ignoresSafeArea())
-        .navigationTitle(L10n.tr("home.dest.stats"))
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
+        .navigationTitle(L10n.tr("tab.insights"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func statRow(_ title: String, _ value: String, id: String) -> some View {
-        HStack {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             Text(title)
-                .foregroundStyle(Color.textPrimary)
-            Spacer()
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)
-                .font(.body.monospacedDigit().weight(.semibold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.bodyEmphasis)
+                .monospacedDigit()
+                .foregroundStyle(Color.steady.textPrimary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(id)

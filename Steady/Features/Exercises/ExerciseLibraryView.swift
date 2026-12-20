@@ -27,6 +27,7 @@ struct LibraryFilter: Equatable {
 struct ExerciseLibraryView: View {
     @Query private var toolkit: [ToolkitItem]
     @State private var filter = LibraryFilter()
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var favourites: Set<ExerciseID> {
         Set(toolkit.filter { $0.kindRaw == ToolkitItem.favouriteKind }.compactMap(\.exerciseID))
@@ -52,14 +53,19 @@ struct ExerciseLibraryView: View {
                     Button(L10n.tr("library.clearFilters")) {
                         filter = LibraryFilter(search: filter.search)
                     }
+                    .buttonStyle(TertiaryButtonStyle())
                     .accessibilityIdentifier("library.filter.clear")
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
             }
 
             Section {
                 if results.isEmpty {
                     Text(L10n.tr("library.noResults"))
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.body)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowBackground(Color.steady.surfacePrimary)
                 }
                 ForEach(results) { ex in
                     NavigationLink {
@@ -68,11 +74,18 @@ struct ExerciseLibraryView: View {
                         ExerciseRow(exercise: ex, isFavourite: favourites.contains(ex.id))
                     }
                     .accessibilityIdentifier("library.row.\(ex.id.rawValue)")
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
             } header: {
                 Text(L10n.plural("library.count", results.count))
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .textCase(nil)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .searchable(text: $filter.search, prompt: L10n.tr("library.search"))
         .navigationTitle(L10n.tr("home.dest.exercises"))
         .navigationBarTitleDisplayMode(.inline)
@@ -82,18 +95,36 @@ struct ExerciseLibraryView: View {
                                         title: @escaping (T) -> String,
                                         id: @escaping (T) -> String,
                                         set: @escaping (T?) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(label)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.textSecondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Spacing.s) {
-                    ForEach(values, id: \.self) { value in
-                        ChipButton(title: title(value), isSelected: selected == value, identifier: id(value)) {
-                            set(selected == value ? nil : value)
-                        }
+                .textRole(.secondary)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.steady.textSecondary)
+                .textCase(nil)
+                .fixedSize(horizontal: false, vertical: true)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    chips(values: values, selected: selected, title: title, id: id, set: set)
+                }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Spacing.s) {
+                        chips(values: values, selected: selected, title: title, id: id, set: set)
                     }
                 }
+            }
+        }
+        .listRowBackground(Color.steady.surfacePrimary)
+    }
+
+    @ViewBuilder
+    private func chips<T: Hashable>(values: [T], selected: T?,
+                                    title: @escaping (T) -> String,
+                                    id: @escaping (T) -> String,
+                                    set: @escaping (T?) -> Void) -> some View {
+        ForEach(values, id: \.self) { value in
+            ChipButton(title: title(value), isSelected: selected == value, identifier: id(value)) {
+                set(selected == value ? nil : value)
             }
         }
     }
@@ -104,28 +135,41 @@ struct ExerciseRow: View {
     let isFavourite: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(exercise.name)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
-                if isFavourite {
-                    Image(systemName: "star.fill")
-                        .foregroundStyle(Color.accentWarm)
-                        .accessibilityLabel(L10n.tr("library.favourite"))
+        HStack(alignment: .top, spacing: Spacing.sm) {
+            IconTile(systemImage: HomeView.symbol(for: exercise.kind))
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Text(exercise.name)
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if isFavourite {
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(Color.steady.accentWarmText)
+                            .accessibilityLabel(L10n.tr("library.favourite"))
+                    }
                 }
+                Text(exercise.purpose)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.s) { metadata }
+                    VStack(alignment: .leading, spacing: Spacing.xxs) { metadata }
+                }
+                .textRole(.metadata)
+                .foregroundStyle(Color.steady.textSecondary)
             }
-            Text(exercise.purpose)
-                .font(.footnote)
-                .foregroundStyle(Color.textSecondary)
-            HStack(spacing: Spacing.s) {
-                Text(L10n.f("library.about", durationText(exercise.typicalSeconds)))
-                Text(L10n.f("library.evidence", exercise.evidence.letter, exercise.evidence.title))
-            }
-            .font(.caption)
-            .foregroundStyle(Color.textSecondary)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Spacing.xs)
+    }
+
+    @ViewBuilder
+    private var metadata: some View {
+        Text(L10n.f("library.about", durationText(exercise.typicalSeconds)))
+        Text(L10n.f("library.evidence", exercise.evidence.letter, exercise.evidence.title))
     }
 }
 

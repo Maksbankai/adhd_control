@@ -29,7 +29,7 @@ final class LocalizationUITests: SteadyUITestCase {
         let app = launch(language: nil)
         XCTAssertTrue(app.waitForLabel("home.emergency", "Muszę się uspokoić"))
 
-        app.tapElement("home.settings")
+        app.openTab(4)
         XCTAssertTrue(app.waitFor("settings.language.en"), "Language picker missing in Settings")
         app.tapElement("settings.language.en")
 
@@ -38,7 +38,7 @@ final class LocalizationUITests: SteadyUITestCase {
                       "Settings title did not switch to English")
         XCTAssertTrue(app.node("settings.language.en").isSelected, "English chip not selected")
 
-        app.navigationBars["Settings"].buttons.element(boundBy: 0).tap()
+        app.openTab(0)
         XCTAssertTrue(app.waitForLabel("home.emergency", "I need to calm down"),
                       "Home button is not English: \(app.node("home.emergency").label)")
 

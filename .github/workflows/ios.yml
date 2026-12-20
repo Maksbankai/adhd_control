@@ -217,6 +217,13 @@ jobs:
         run: |
           APP="build/DerivedData/Build/Products/Release-iphoneos/Steady.app"
           test -d "$APP"
+          # Ad-hoc sign with the entitlements so SideStore sees the App Group when it re-signs.
+          EXT="$APP/PlugIns/SteadyWidgets.appex"
+          test -d "$EXT"
+          codesign --force --sign - --entitlements SteadyWidgets/SteadyWidgets.entitlements "$EXT"
+          codesign --force --sign - --entitlements Steady/Steady.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.com.maksbankai.steady"
+          codesign -d --entitlements - "$EXT" 2>/dev/null | grep -q "group.com.maksbankai.steady"
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           (cd dist && zip -qry "Steady-unsigned-${GITHUB_SHA:0:7}.ipa" Payload)
@@ -228,3 +235,43 @@ jobs:
           name: Steady-unsigned-ipa
           path: dist/*.ipa
           retention-days: 30
+
+  # Every push that passes the tests replaces the .ipa on the rolling "latest" pre-release,
+  # so README always links to the newest build:
+  # https://github.com/Maksbankai/adhd_control/releases/download/latest/Steady.ipa
+  publish-latest-ipa:
+    name: Publish .ipa to the "latest" release
+    needs: [test, device-ipa]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: publish-latest-ipa
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the .ipa built in this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n Steady-unsigned-ipa -D dist
+
+      - name: Move the "latest" tag and upload Steady.ipa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp dist/*.ipa dist/Steady.ipa
+          SHORT="${GITHUB_SHA:0:7}"
+          NOTES="Unsigned build of \`${GITHUB_REF_NAME}\` at ${SHORT}, built $(date -u '+%Y-%m-%d %H:%M') UTC. Unit and UI tests passed. Install with SideStore (it re-signs the app with your Apple ID)."
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --prerelease --title "Steady latest build (${SHORT})" --notes "$NOTES"
+          else
+            gh release create latest --prerelease --title "Steady latest build (${SHORT})" --notes "$NOTES" --verify-tag
+          fi
+          gh release upload latest dist/Steady.ipa --clobber
