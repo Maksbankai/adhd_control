@@ -10,16 +10,17 @@ struct StageHeading: View {
     var body: some View {
         VStack(spacing: Spacing.s) {
             Text(text)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.stepInstruction)
+                .foregroundStyle(Color.steady.textPrimary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 560)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier(identifier ?? "")
             if let subtitle {
                 Text(subtitle)
-                    .font(.body)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -36,13 +37,14 @@ struct DangerCheckView: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Text(L10n.tr("danger.intro"))
-                .font(.title3)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.secondary)
+                .foregroundStyle(Color.steady.textSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             StageHeading(text: L10n.tr("danger.question"), identifier: "danger.question")
             VStack(spacing: Spacing.m) {
                 Button(L10n.tr("danger.yes")) { onAnswer(.yes) }
-                    .buttonStyle(PrimaryButtonStyle(tint: .dangerBg, textColor: .dangerText))
+                    .buttonStyle(PrimaryButtonStyle(tint: Color.steady.danger, textColor: Color.steady.onDanger))
                     .accessibilityIdentifier("danger.yes")
                 Button(L10n.tr("danger.no")) { onAnswer(.no) }
                     .buttonStyle(SecondaryButtonStyle())
@@ -70,8 +72,8 @@ struct IntensityStageView: View {
             if purpose == .initial {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text(L10n.tr("intensity.tagQuestion"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
                     FlowRows(items: EmotionTag.allCases, perRow: 3) { tag in
                         ChipButton(title: tag.title, isSelected: vm.selectedTag == tag,
                                    identifier: "tag.\(tag.rawValue)") {
@@ -83,10 +85,10 @@ struct IntensityStageView: View {
 
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text(L10n.tr("intensity.provokedQuestion"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: Spacing.s) {
+                    AdaptiveRow {
                         ChipButton(title: L10n.tr("common.yes"), isSelected: vm.state.provoked == true,
                                    identifier: "provoked.yes") {
                             vm.send(.setProvoked(vm.state.provoked == true ? nil : true))
@@ -101,9 +103,9 @@ struct IntensityStageView: View {
 
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text(L10n.tr("intensity.howLong"))
-                        .font(.headline)
-                        .foregroundStyle(Color.textPrimary)
-                    HStack(spacing: Spacing.s) {
+                        .textRole(.cardTitle)
+                        .foregroundStyle(Color.steady.textPrimary)
+                    AdaptiveRow {
                         ForEach(DurationVariant.allCases, id: \.self) { variant in
                             ChipButton(title: variant.title, isSelected: vm.state.variant == variant,
                                        identifier: "duration.\(variant.rawValue)") {
@@ -112,8 +114,8 @@ struct IntensityStageView: View {
                         }
                     }
                     Text(vm.state.variant.subtitle)
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -137,8 +139,8 @@ struct InterruptView: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Image(systemName: "hand.raised.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(Color.calmPrimary)
+                .font(.largeTitle)
+                .foregroundStyle(Color.steady.accentStrong)
                 .accessibilityHidden(true)
             StageHeading(text: L10n.tr("interrupt.title"), subtitle: L10n.tr("interrupt.subtitle"))
             VStack(alignment: .leading, spacing: Spacing.s) {
@@ -147,8 +149,9 @@ struct InterruptView: View {
                 Text(L10n.tr("interrupt.line.2"))
                 Text(L10n.tr("interrupt.line.3"))
             }
-            .font(.title3)
-            .foregroundStyle(Color.textPrimary)
+            .textRole(.body)
+            .foregroundStyle(Color.steady.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
 
@@ -172,16 +175,16 @@ struct DistanceCard: View {
     var body: some View {
         Card {
             Text(L10n.tr("distance.title"))
-                .font(.headline)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.cardTitle)
+                .foregroundStyle(Color.steady.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.tr("distance.text"))
-                .font(.body)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(ChooseCopy.breakCaveat)
-                .font(.callout)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.secondary)
+                .foregroundStyle(Color.steady.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(L10n.tr("distance.stepAway"), action: onStepAway)
                 .buttonStyle(SecondaryButtonStyle())
@@ -225,14 +228,15 @@ struct ExerciseStageView: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Text(isRegulate ? L10n.tr("regulate.header") : L10n.tr("refocus.header"))
-                .font(.headline)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.steady.textSecondary)
 
             if isRegulate {
                 // Expectation-setting (addendum D1) [CR copy].
                 Text(EmergencyCopy.expectation)
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("regulate.expectation")
@@ -240,12 +244,13 @@ struct ExerciseStageView: View {
 
             if vm.state.showBreatheNormally {
                 Text(L10n.tr("regulate.breatheNormally"))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.sectionTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(Spacing.m)
                     .frame(maxWidth: .infinity)
-                    .background(Color.calmSoft, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                    .background(Color.steady.accentSoft, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                     .accessibilityIdentifier("regulate.breatheNormallyNotice")
             }
 
@@ -290,9 +295,9 @@ struct ExerciseStageView: View {
                                 showAlternatives = false
                                 vm.send(.switchExercise(id))
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(ex.name).font(.body.weight(.semibold))
-                                    Text(ex.purpose).font(.footnote)
+                                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                                    Text(ex.name).textRole(.bodyEmphasis)
+                                    Text(ex.purpose).textRole(.metadata)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
@@ -354,8 +359,8 @@ struct UnderstandView: View {
                 StageHeading(text: allowedHeading,
                              subtitle: L10n.tr("understand.hardToCarry"))
                 Text(L10n.tr("understand.urgeQuestion"))
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                 FlowRows(items: Self.urges, perRow: 2) { item in
                     ChipButton(title: Self.urge(item), isSelected: urge == item,
                                identifier: "understand.urge.\(item)") {
@@ -376,16 +381,16 @@ struct UnderstandView: View {
                 StageHeading(text: L10n.tr("understand.factsTitle"),
                              subtitle: L10n.tr("understand.factsSubtitle"))
                 TextField(L10n.tr("understand.factsPlaceholder"), text: $facts, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .steadyField()
                     .lineLimit(1...3)
                     .accessibilityIdentifier("understand.facts")
                 TextField(L10n.tr("understand.storyPlaceholder"), text: $story, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .steadyField()
                     .lineLimit(1...3)
                     .accessibilityIdentifier("understand.story")
                 Text(L10n.tr("understand.pickLine"))
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                 ForEach(Array(Self.reframes.enumerated()), id: \.offset) { index, line in
                     Button {
                         reframe = index
@@ -395,8 +400,8 @@ struct UnderstandView: View {
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .overlay(
-                        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                            .stroke(reframe == index ? Color.calmPrimary : Color.clear, lineWidth: 2)
+                        RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                            .stroke(reframe == index ? Color.steady.accentStrong : Color.clear, lineWidth: 2)
                     )
                     .accessibilityAddTraits(reframe == index ? .isSelected : [])
                     .accessibilityIdentifier("understand.reframe.\(index)")
@@ -432,42 +437,43 @@ struct ChooseView: View {
                 Button {
                     vm.send(.openCrisis)
                 } label: {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(L10n.tr("choose.safetyPlan"))
-                            .font(.headline)
+                            .textRole(.cardTitle)
                         Text(L10n.tr("choose.safetyPlan.subtitle"))
-                            .font(.footnote)
+                            .textRole(.metadata)
                     }
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("choose.safetyPlanCard")
             }
 
             ForEach(Array(vm.orderedPlans.enumerated()), id: \.element.id) { index, plan in
                 Card {
                     Text(L10n.tr("choose.yourPlan"))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
                     Text(plan.text)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.bodyEmphasis)
+                        .foregroundStyle(Color.steady.textPrimary)
                     Button(L10n.tr("choose.doPlan")) { vm.send(.chose(.ifThenPlan(plan.id))) }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(SecondaryButtonStyle())
                         .accessibilityIdentifier("choose.plan.\(index)")
                 }
             }
 
             Card {
                 Text(L10n.tr("choose.break.title"))
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                 Text(L10n.f("choose.break.youCanSay", ChooseCopy.breakScript))
-                    .font(.body)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
                 Text(ChooseCopy.breakCaveat)
-                    .font(.callout)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textSecondary)
                     .accessibilityIdentifier("choose.timeOutCaveat")
                 Button(L10n.tr("choose.break.button")) { vm.send(.chose(.timeOut)) }
                     .buttonStyle(SecondaryButtonStyle())
@@ -476,18 +482,18 @@ struct ChooseView: View {
 
             Card {
                 Text(L10n.tr("choose.pause.title"))
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                 Text(L10n.tr("choose.pause.text"))
-                    .font(.body)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
                 Text(L10n.tr("choose.calmExamples"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textSecondary)
                 ForEach(ChooseCopy.calmMessages, id: \.self) { message in
                     Text(L10n.f("common.quoted", message))
-                        .font(.callout)
-                        .foregroundStyle(Color.textPrimary)
+                        .textRole(.secondary)
+                        .foregroundStyle(Color.steady.textPrimary)
                         .textSelection(.enabled)
                 }
                 Button(L10n.tr("choose.pause.button")) { vm.send(.chose(.pauseBeforeReplying)) }
@@ -502,10 +508,10 @@ struct ChooseView: View {
                     }
                     vm.send(.chose(.textSupport))
                 } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: Spacing.xxs) {
                         Text(L10n.f("choose.textContact", contact.name))
                         Text(L10n.tr("choose.textContact.note"))
-                            .font(.footnote)
+                            .textRole(.metadata)
                     }
                 }
                 .buttonStyle(SecondaryButtonStyle())
@@ -543,17 +549,17 @@ struct FeedbackView: View {
             StageHeading(text: L10n.tr("feedback.title"), subtitle: L10n.tr("feedback.subtitle"))
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text(L10n.tr("feedback.whereNow"))
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                 IntensityPicker(selection: $vm.finalIntensity, idPrefix: "feedback.intensity",
                                 previous: vm.state.initialIntensity)
             }
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text(L10n.tr("feedback.urgeQuestion"))
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: Spacing.s) {
+                AdaptiveRow {
                     ForEach(UrgeOutcome.allCases, id: \.self) { outcome in
                         ChipButton(title: outcome.title, isSelected: vm.state.urgeOutcome == outcome,
                                    identifier: "feedback.urge.\(outcome.rawValue)") {
@@ -592,7 +598,7 @@ struct AlternativeView: View {
                          subtitle: L10n.tr("alternative.subtitle"))
             if vm.state.suggestSafetyPlan {
                 Button(L10n.tr("choose.safetyPlan")) { vm.send(.openCrisis) }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("alternative.safetyPlan")
             }
             ForEach(Array(vm.state.alternatives.enumerated()), id: \.element) { index, id in
@@ -600,10 +606,11 @@ struct AlternativeView: View {
                 Button {
                     vm.send(.switchExercise(id))
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(ex.name).font(.body.weight(.semibold))
-                        Text(ex.purpose).font(.footnote)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(ex.name).textRole(.bodyEmphasis)
+                        Text(ex.purpose).textRole(.metadata)
                     }
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(SecondaryButtonStyle())
@@ -629,8 +636,8 @@ struct DoneView: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             Image(systemName: "checkmark.circle")
-                .font(.system(size: 52))
-                .foregroundStyle(Color.calmPrimary)
+                .font(.largeTitle)
+                .foregroundStyle(Color.steady.accentStrong)
                 .accessibilityHidden(true)
             StageHeading(text: L10n.tr("done.title"),
                          subtitle: L10n.tr("done.subtitle"))
@@ -645,8 +652,8 @@ struct DoneView: View {
             }
             if noteSaved {
                 Text(L10n.tr("done.noteSaved"))
-                    .font(.callout)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textSecondary)
                     .accessibilityIdentifier("done.noteSaved")
             }
         }
@@ -670,4 +677,18 @@ struct DoneView: View {
 enum EmergencyCopy {
     /// Calming was weaker in provoked participants (addendum 2026-12-10, D1).
     static var expectation: String { L10n.tr("regulate.expectation") }
+}
+
+/// Horizontal row of chips that stacks vertically at accessibility text sizes.
+struct AdaptiveRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
+        layout { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }

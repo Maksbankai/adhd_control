@@ -55,7 +55,7 @@ struct RootView: View {
                 PrivacyCover()
             }
         }
-        .tint(Color.calmPrimary)
+        .tint(Color.steady.accentStrong)
         .environment(\.sensoryMode, profiles.first?.sensoryMode ?? false)
         // Reading the store here makes the whole tree follow the in-app language.
         .environment(\.locale, LanguageStore.shared.language.locale)

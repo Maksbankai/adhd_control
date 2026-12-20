@@ -24,16 +24,18 @@ struct CrisisContentView: View {
             // 1. Emergency number
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text(L10n.tr("crisis.immediateDanger"))
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.stepInstruction)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let first = info.emergency.first {
                     callButton(title: L10n.f("crisis.call", first.number), number: first.number,
                                identifier: "crisis.emergency.call", prominent: true)
                     if first.status == .unverified {
                         Text(L10n.tr("crisis.checkNumber"))
-                            .font(.callout)
-                            .foregroundStyle(Color.textSecondary)
+                            .textRole(.warning)
+                            .foregroundStyle(Color.steady.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 ForEach(Array(info.emergency.dropFirst().enumerated()), id: \.offset) { index, number in
@@ -41,44 +43,46 @@ struct CrisisContentView: View {
                                identifier: "crisis.emergency.other.\(index)", prominent: false)
                 }
                 Text(L10n.tr("crisis.distance"))
-                    .font(.callout)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(L10n.tr("crisis.callsFromPhone"))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // 2. Crisis lines
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text(L10n.tr("crisis.talkNow"))
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.sectionTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(info.lines.enumerated()), id: \.offset) { index, line in
                     lineCard(line, index: index)
                 }
                 if let note = info.displayNote() {
                     Text(note)
-                        .font(.callout)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.warning)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Button {
                     openURL(info.directoryURL)
                 } label: {
                     Label(L10n.tr("crisis.findHelpline"), systemImage: "globe")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("crisis.findAHelpline")
 
-                HStack {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(regionText(info))
-                        .font(.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                    Spacer()
+                        .textRole(.metadata)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button(L10n.tr("crisis.changeCountry")) { showCountryPicker = true }
-                        .font(.footnote.weight(.semibold))
-                        .frame(minHeight: 44)
+                        .buttonStyle(TertiaryButtonStyle())
                         .accessibilityIdentifier("crisis.changeCountry")
                 }
             }
@@ -86,18 +90,21 @@ struct CrisisContentView: View {
             // 3. Safety plan
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text(L10n.tr("crisis.yourPlan"))
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.sectionTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if !personalVisible {
                     Text(L10n.tr("crisis.unlockToSee"))
-                        .font(.callout)
-                        .foregroundStyle(Color.textSecondary)
+                        .textRole(.warning)
+                        .foregroundStyle(Color.steady.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     personalPlan
                 }
             }
         }
+        .tint(Color.steady.accentStrong)
         .sheet(isPresented: $showCountryPicker) {
             NavigationStack {
                 CountryPickerView()
@@ -109,24 +116,30 @@ struct CrisisContentView: View {
     @ViewBuilder
     private var personalPlan: some View {
         if let plan = plans.first, !plan.isEmpty {
-            planRow(L10n.tr("plan.row.warningSigns"), plan.warningSigns)
-            planRow(L10n.tr("plan.row.coping"), plan.copingSteps)
-            planRow(L10n.tr("plan.row.distractions"), plan.distractions)
-            planRow(L10n.tr("plan.row.people"), plan.peopleToAsk)
-            planRow(L10n.tr("plan.row.professionals"), plan.professionals)
-            planRow(L10n.tr("plan.row.saferSpace"), plan.saferSpace)
-            planRow(L10n.tr("plan.q.reasons"), plan.reasonsToKeepGoing)
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    planRow(L10n.tr("plan.row.warningSigns"), plan.warningSigns)
+                    planRow(L10n.tr("plan.row.coping"), plan.copingSteps)
+                    planRow(L10n.tr("plan.row.distractions"), plan.distractions)
+                    planRow(L10n.tr("plan.row.people"), plan.peopleToAsk)
+                    planRow(L10n.tr("plan.row.professionals"), plan.professionals)
+                    planRow(L10n.tr("plan.row.saferSpace"), plan.saferSpace)
+                    planRow(L10n.tr("plan.q.reasons"), plan.reasonsToKeepGoing)
+                }
+            }
         } else {
             Text(L10n.tr("crisis.noPlan"))
-                .font(.callout)
-                .foregroundStyle(Color.textSecondary)
+                .textRole(.warning)
+                .foregroundStyle(Color.steady.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         ForEach(Array(contacts.enumerated()), id: \.element.id) { index, contact in
-            VStack(alignment: .leading, spacing: Spacing.s) {
+            Card {
                 Text(contact.name)
-                    .font(.headline)
-                    .foregroundStyle(Color.textPrimary)
-                HStack(spacing: Spacing.s) {
+                    .textRole(.cardTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: Spacing.s) {
                     Button {
                         if let url = DialURL.tel(contact.phone) { openURL(url) }
                     } label: {
@@ -147,8 +160,6 @@ struct CrisisContentView: View {
                     }
                 }
             }
-            .padding(Spacing.m)
-            .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
     }
 
@@ -156,13 +167,16 @@ struct CrisisContentView: View {
     private func planRow(_ title: String, _ value: String) -> some View {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.secondary)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(trimmed)
-                    .font(.body)
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -175,40 +189,52 @@ struct CrisisContentView: View {
         return L10n.f("crisis.region.numbersFor", name, info.verifiedOn ?? "")
     }
 
+    @ViewBuilder
     private func callButton(title: String, number: String, identifier: String, prominent: Bool) -> some View {
-        Button {
+        let action = {
             if let url = DialURL.tel(number) { openURL(url) }
-        } label: {
-            Label(title, systemImage: "phone.fill")
-                .font(prominent ? Font.title2.weight(.bold) : Font.body.weight(.semibold))
-                .foregroundStyle(prominent ? Color.dangerText : Color.textPrimary)
-                .frame(maxWidth: .infinity, minHeight: prominent ? 72 : 52)
-                .background(prominent ? Color.dangerBg : Color.bgSurface,
-                            in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(number)
-        .accessibilityIdentifier(identifier)
+        if prominent {
+            Button(action: action) {
+                Label(title, systemImage: "phone.fill")
+                    .font(.title2.weight(.bold))
+            }
+            .buttonStyle(PrimaryButtonStyle(tint: Color.steady.danger, textColor: Color.steady.onDanger))
+            .accessibilityLabel(title)
+            .accessibilityValue(number)
+            .accessibilityIdentifier(identifier)
+        } else {
+            Button(action: action) {
+                Label(title, systemImage: "phone.fill")
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .labelStyle(DangerIconLabelStyle())
+            .accessibilityLabel(title)
+            .accessibilityValue(number)
+            .accessibilityIdentifier(identifier)
+        }
     }
 
     private func lineCard(_ line: CrisisDirectory.Line, index: Int) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
+        Card {
             Text(line.displayName())
-                .font(.headline)
-                .foregroundStyle(Color.textPrimary)
+                .textRole(.cardTitle)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
             let details = [line.hours, line.displayNote()].compactMap { $0 }.joined(separator: " · ")
             if !details.isEmpty {
                 Text(details)
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if line.status == .directory {
                 Text(L10n.tr("crisis.directoryOnly"))
-                    .font(.footnote)
-                    .foregroundStyle(Color.accentWarm)
+                    .textRole(.secondary)
+                    .foregroundStyle(Color.steady.accentWarmText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: Spacing.s) {
+            VStack(spacing: Spacing.s) {
                 if let call = line.call {
                     Button {
                         if let url = DialURL.tel(call) { openURL(url) }
@@ -216,6 +242,8 @@ struct CrisisContentView: View {
                         Label(L10n.f("crisis.call", call), systemImage: "phone.fill")
                     }
                     .buttonStyle(SecondaryButtonStyle())
+                    .labelStyle(DangerIconLabelStyle())
+                    .frame(minHeight: HitTarget.primary)
                     .accessibilityValue(call)
                     .accessibilityIdentifier("crisis.line.call.\(index)")
                 }
@@ -226,14 +254,25 @@ struct CrisisContentView: View {
                         Label(L10n.f("crisis.text", text), systemImage: "message.fill")
                     }
                     .buttonStyle(SecondaryButtonStyle())
+                    .labelStyle(DangerIconLabelStyle())
+                    .frame(minHeight: HitTarget.primary)
                     .accessibilityValue(text)
                     .accessibilityIdentifier("crisis.line.text.\(index)")
                 }
             }
         }
-        .padding(Spacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+}
+
+/// Icon in `dangerOnSurface`, title in primary text, for call/text buttons that sit on a surface.
+private struct DangerIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Spacing.s) {
+            configuration.icon
+                .foregroundStyle(Color.steady.dangerOnSurface)
+            configuration.title
+                .foregroundStyle(Color.steady.textPrimary)
+        }
     }
 }
 
@@ -248,9 +287,10 @@ struct CrisisScreen: View {
                 CrisisContentView(showPersonal: showPersonal)
                     .padding(Spacing.margin)
             }
-            .background(Color.bgBase.ignoresSafeArea())
+            .background(Color.steady.backgroundPrimary.ignoresSafeArea())
             .navigationTitle(L10n.tr("crisis.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .tint(Color.steady.accentStrong)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.tr("common.close")) { dismiss() }
@@ -280,8 +320,9 @@ struct CountryPickerView: View {
                     row(title: L10n.tr("country.automatic"), selected: profiles.first?.regionOverride == nil)
                 }
                 .accessibilityIdentifier("country.automatic")
+                .listRowBackground(Color.steady.surfacePrimary)
             }
-            Section(L10n.tr("country.countries")) {
+            Section {
                 ForEach(sortedRegions, id: \.self) { code in
                     Button {
                         select(code)
@@ -289,13 +330,25 @@ struct CountryPickerView: View {
                         row(title: name(for: code), selected: profiles.first?.regionOverride == code)
                     }
                     .accessibilityIdentifier("country.\(code)")
+                    .listRowBackground(Color.steady.surfacePrimary)
                 }
+            } header: {
+                Text(L10n.tr("country.countries"))
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .textCase(nil)
             }
             Section {
                 Text(L10n.tr("country.notListed"))
-                    .font(.footnote)
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .listRowBackground(Color.clear)
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
+        .tint(Color.steady.accentStrong)
         .navigationTitle(L10n.tr("country.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -311,10 +364,13 @@ struct CountryPickerView: View {
 
     private func row(title: String, selected: Bool) -> some View {
         HStack {
-            Text(title).foregroundStyle(Color.textPrimary)
+            Text(title)
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             if selected {
-                Image(systemName: "checkmark").foregroundStyle(Color.calmPrimary)
+                Image(systemName: "checkmark").foregroundStyle(Color.steady.accentStrong)
             }
         }
         .accessibilityAddTraits(selected ? .isSelected : [])

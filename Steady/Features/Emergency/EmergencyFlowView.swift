@@ -6,7 +6,7 @@ import UIKit
 struct EmergencyFlowView: View {
     @State private var vm: EmergencyViewModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(vm: EmergencyViewModel) {
         _vm = State(initialValue: vm)
@@ -14,12 +14,13 @@ struct EmergencyFlowView: View {
 
     var body: some View {
         ZStack {
-            Color.bgBase.ignoresSafeArea()
+            Color.steady.backgroundPrimary.ignoresSafeArea()
             VStack(spacing: 0) {
                 topBar
                 ScrollView {
                     VStack(spacing: Spacing.l) {
                         stageContent
+                            .transition(.opacity)
                     }
                     .padding(.horizontal, Spacing.margin)
                     .padding(.vertical, Spacing.m)
@@ -32,7 +33,7 @@ struct EmergencyFlowView: View {
             }
             if vm.showExitConfirm { exitConfirmOverlay }
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: vm.stage)
+        .calmAnimation(Motion.gentle, value: vm.stage)
         .onChange(of: vm.shouldDismiss) { _, shouldClose in
             if shouldClose { dismiss() }
         }
@@ -49,9 +50,12 @@ struct EmergencyFlowView: View {
         vm.stage != .done && vm.stage != .crisis
     }
 
+    @ViewBuilder
     private var topBar: some View {
+        let rowLayout = adaptiveLayout(vertical: VStackLayout(alignment: .leading, spacing: Spacing.s),
+                                       horizontal: HStackLayout(spacing: Spacing.s))
         VStack(spacing: Spacing.s) {
-            HStack(spacing: Spacing.s) {
+            rowLayout {
                 if showsStageControls {
                     Button {
                         vm.send(.back)
@@ -80,7 +84,7 @@ struct EmergencyFlowView: View {
                         .accessibilityIdentifier("stage.pause")
                     }
                 }
-                Spacer(minLength: 0)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 if vm.stage != .done {
                     Button {
                         vm.showExitConfirm = true
@@ -91,9 +95,9 @@ struct EmergencyFlowView: View {
                     .accessibilityIdentifier("stage.exit")
                 }
             }
-            HStack {
+            rowLayout {
                 ProgressDots(count: 9, index: vm.progressIndex)
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 if vm.stage != .crisis && vm.stage != .done {
                     InDangerButton(identifier: "stage.inDanger", compact: true) {
                         vm.send(.openCrisis)
@@ -107,6 +111,10 @@ struct EmergencyFlowView: View {
         .labelStyle(.titleAndIcon)
     }
 
+    private func adaptiveLayout<V: Layout, H: Layout>(vertical: V, horizontal: H) -> AnyLayout {
+        dynamicTypeSize.isAccessibilitySize ? AnyLayout(vertical) : AnyLayout(horizontal)
+    }
+
     @ViewBuilder
     private var bottomBar: some View {
         if showsStageControls && vm.stage != .feedback {
@@ -114,11 +122,9 @@ struct EmergencyFlowView: View {
                 vm.send(.skip)
             } label: {
                 Text(skipTitle)
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.textSecondary)
+            .buttonStyle(TertiaryButtonStyle())
             .padding(.horizontal, Spacing.margin)
             .padding(.bottom, Spacing.s)
             .disabled(vm.state.isPaused)
@@ -128,11 +134,9 @@ struct EmergencyFlowView: View {
                 vm.send(.skip)
             } label: {
                 Text(L10n.tr("common.skip"))
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.textSecondary)
+            .buttonStyle(TertiaryButtonStyle())
             .padding(.horizontal, Spacing.margin)
             .padding(.bottom, Spacing.s)
             .accessibilityIdentifier("stage.skip")
@@ -150,15 +154,19 @@ struct EmergencyFlowView: View {
 
     private var pausedOverlay: some View {
         ZStack {
-            Color.bgBase.opacity(0.96)
+            Color.steady.backgroundPrimary.opacity(0.96)
             VStack(spacing: Spacing.l) {
                 Text(L10n.tr("stage.paused.title"))
-                    .font(.title.weight(.bold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.screenTitle)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(L10n.tr("stage.paused.text"))
-                    .font(.title3)
-                    .foregroundStyle(Color.textSecondary)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button(L10n.tr("stage.control.resume")) { vm.send(.resume) }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("pause.resume")
@@ -177,9 +185,10 @@ struct EmergencyFlowView: View {
                 .onTapGesture { vm.showExitConfirm = false }
             VStack(spacing: Spacing.m) {
                 Text(L10n.tr("stage.exit.question"))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Color.textPrimary)
+                    .textRole(.stepInstruction)
+                    .foregroundStyle(Color.steady.textPrimary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Button(L10n.tr("stage.exit.stay")) { vm.showExitConfirm = false }
                     .buttonStyle(PrimaryButtonStyle())
@@ -195,7 +204,7 @@ struct EmergencyFlowView: View {
                 }
             }
             .padding(Spacing.l)
-            .background(Color.bgSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .steadySurface(Color.steady.surfacePrimary, radius: Radius.card, stroke: Color.steady.border)
             .padding(Spacing.margin)
         }
     }
