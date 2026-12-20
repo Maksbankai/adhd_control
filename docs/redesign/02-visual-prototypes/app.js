@@ -110,7 +110,7 @@ const F = {
       <div class="grow" style="display:grid;place-items:center">${orbit(112)}</div>
       <p class="cap fc" style="margin:-4px 0 10px">Przeciągnij perłę do celu albo dotknij ikony</p>
       <button class="pill" style="margin-bottom:4px">Muszę się uspokoić ${ic('arrow-right')}</button></div>` + tabs())],
-    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:36px">Co robimy?</p>
+    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:28px">Co robimy?</p>
       <div style="display:flex;justify-content:center;margin:10px 0">${pearl(70, false)}</div>
       <button class="pill" style="min-height:64px;font-size:21px">Muszę się uspokoić</button>
       <ul class="ed big" style="padding:0;margin:12px 0 0">${sats.map(s => `<li>${ic(s[0], 'bold-duotone')}<span>${s[1]}</span></li>`).join('')}</ul></div>` + tabs())],
@@ -120,15 +120,15 @@ const F = {
       <ul class="ed" style="padding:0;margin:10px 0 0">${[['20', 'Złość', '7 → 3', 'Wolny wydech pomógł'], ['18', 'Lęk', '6 → 4', 'Po rozmowie z szefem'], ['15', 'Spokój', '2', 'Spacer wieczorem'], ['12', 'Wstyd', '8 → 5', 'Plan „nie piszę od razu”']].map(e => `<li style="align-items:flex-start"><b class="dn">${e[0]}</b><span><span class="et">${e[1]} <em>${e[2]}</em></span><small style="display:block">${e[3]}</small></span></li>`).join('')}</ul>
       <div class="grow"></div><button class="pill ghost" style="margin-bottom:6px">${ic('add-circle')} Nowy wpis</button></div>` + tabs(2))],
     ['Przegląd', () => phone('', top() + `<div class="body">${head('Przegląd', 'Ostatnie 7 dni')}
-      <p class="q" style="font-size:24px;margin:14px 0">Po ćwiczeniu napięcie spadało średnio o <span class="hl">4 punkty</span>.</p>
+      <p class="q" style="font-size:20px;margin:14px 0">Po ćwiczeniu napięcie spadało średnio o <span class="hl">4 punkty</span>.</p>
       <div class="bars">${[['pn', 3], ['wt', 0], ['śr', 6], ['cz', 2], ['pt', 7], ['sb', 0], ['nd', 4]].map(d => `<div><i style="height:${d[1] * 13 + 4}px"></i><small>${d[0]}</small></div>`).join('')}</div>
       <p class="cap" style="text-align:left;margin-top:8px">Najczęściej wieczorem. Najlepiej działał wolny wydech.</p></div>` + tabs(3))],
     ['Ustawienia', () => phone('', top() + `<div class="body">${head('Ustawienia')}
       <ul class="ed set" style="padding:0;margin:8px 0 0">${[['Język', 'Polski'], ['Dźwięki', 'Wł.'], ['Wibracje', 'Wł.'], ['Tryb przeciążenia', 'Wył.'], ['Blokada aplikacji', 'Face ID'], ['Moje dane', ''], ['O aplikacji', '']].map(e => `<li><span>${e[0]}</span><small>${e[1]}</small>${ic('alt-arrow-right')}</li>`).join('')}</ul></div>` + tabs(4))],
     ['Plan bezpieczeństwa', () => phone('', top() + `<div class="body">${head('Mój plan', 'Na naprawdę trudne chwile')}
-      <ol class="ed" style="padding:0;margin:8px 0 0">${['Po czym poznaję, że jest źle', 'Co mogę zrobić sam', 'Co mnie odciąga', 'Do kogo piszę', 'Profesjonalna pomoc', 'Bezpieczne miejsce', 'Dla czego warto'].map((e, i) => `<li><b>${i + 1}</b><span style="font-size:17px">${e}</span>${ic('alt-arrow-right')}</li>`).join('')}</ol></div>` + tabs(0))],
+      <ol class="ed" style="padding:0;margin:8px 0 0">${['Po czym poznaję, że jest źle', 'Co mogę zrobić sam', 'Co mnie odciąga', 'Do kogo piszę', 'Profesjonalna pomoc', 'Bezpieczne miejsce', 'Dla czego warto'].map((e, i) => `<li><b>${i + 1}</b><span style="font-size:16px">${e}</span>${ic('alt-arrow-right')}</li>`).join('')}</ol></div>` + tabs(0))],
     ['Emergency · проверка', () => phone('stage', `<div class="bar1"><button class="iconbtn" aria-label="Zamknij">${ic('close-circle')}</button><span class="cap" style="font-weight:700;color:var(--ink)">Krok 1 z 4</span><span style="width:52px"></span></div>
-      <div class="body"><div class="grow" style="display:flex;flex-direction:column;justify-content:center"><p class="dsp" style="font-size:31px;overflow-wrap:anywhere">Czy jesteś teraz w niebezpieczeństwie?</p><p class="hi" style="color:var(--ink)">Odpowiedz szczerze. To zostaje tylko na twoim telefonie.</p></div>
+      <div class="body"><div class="grow" style="display:flex;flex-direction:column;justify-content:center"><p class="dsp" style="font-size:26px;overflow-wrap:anywhere">Czy jesteś teraz w niebezpieczeństwie?</p><p class="hi" style="color:var(--ink)">Odpowiedz szczerze. To zostaje tylko na twoim telefonie.</p></div>
       <button class="pill danger" style="margin-bottom:10px">Tak, potrzebuję pomocy</button><button class="pill ghost" style="margin-bottom:10px">Nie</button><button class="pill ghost" style="margin-bottom:22px;background:transparent;border-color:transparent">Nie wiem</button></div>`)],
     ['Онбординг', () => phone('', `<div class="body" style="text-align:center;align-items:center"><div class="grow" style="display:grid;place-items:center">${pearl(120)}</div>
       <p class="dsp">Cześć. Jestem Steady.</p><p class="hi" style="margin:10px 0 24px">Pomagam zejść z emocji, kiedy jest ich za dużo. Bez kont, bez chmury, tylko ty i telefon.</p>
