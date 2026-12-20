@@ -110,7 +110,7 @@ const F = {
       <div class="grow" style="display:grid;place-items:center">${orbit(112)}</div>
       <p class="cap fc" style="margin:-4px 0 10px">Przeciągnij perłę do celu albo dotknij ikony</p>
       <button class="pill" style="margin-bottom:4px">Muszę się uspokoić ${ic('arrow-right')}</button></div>` + tabs())],
-    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:28px">Co robimy?</p>
+    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:36px">Co robimy?</p>
       <div style="display:flex;justify-content:center;margin:10px 0">${pearl(70, false)}</div>
       <button class="pill" style="min-height:64px;font-size:21px">Muszę się uspokoić</button>
       <ul class="ed big" style="padding:0;margin:12px 0 0">${sats.map(s => `<li>${ic(s[0], 'bold-duotone')}<span>${s[1]}</span></li>`).join('')}</ul></div>` + tabs())],
@@ -128,7 +128,7 @@ const F = {
     ['Plan bezpieczeństwa', () => phone('', top() + `<div class="body">${head('Mój plan', 'Na naprawdę trudne chwile')}
       <ol class="ed" style="padding:0;margin:8px 0 0">${['Po czym poznaję, że jest źle', 'Co mogę zrobić sam', 'Co mnie odciąga', 'Do kogo piszę', 'Profesjonalna pomoc', 'Bezpieczne miejsce', 'Dla czego warto'].map((e, i) => `<li><b>${i + 1}</b><span style="font-size:16px">${e}</span>${ic('alt-arrow-right')}</li>`).join('')}</ol></div>` + tabs(0))],
     ['Emergency · проверка', () => phone('stage', `<div class="bar1"><button class="iconbtn" aria-label="Zamknij">${ic('close-circle')}</button><span class="cap" style="font-weight:700;color:var(--ink)">Krok 1 z 4</span><span style="width:52px"></span></div>
-      <div class="body"><div class="grow" style="display:flex;flex-direction:column;justify-content:center"><p class="dsp" style="font-size:26px;overflow-wrap:anywhere">Czy jesteś teraz w niebezpieczeństwie?</p><p class="hi" style="color:var(--ink)">Odpowiedz szczerze. To zostaje tylko na twoim telefonie.</p></div>
+      <div class="body"><div class="grow" style="display:flex;flex-direction:column;justify-content:center"><p class="dsp" style="font-size:31px;overflow-wrap:anywhere">Czy jesteś teraz w niebezpieczeństwie?</p><p class="hi" style="color:var(--ink)">Odpowiedz szczerze. To zostaje tylko na twoim telefonie.</p></div>
       <button class="pill danger" style="margin-bottom:10px">Tak, potrzebuję pomocy</button><button class="pill ghost" style="margin-bottom:10px">Nie</button><button class="pill ghost" style="margin-bottom:22px;background:transparent;border-color:transparent">Nie wiem</button></div>`)],
     ['Онбординг', () => phone('', `<div class="body" style="text-align:center;align-items:center"><div class="grow" style="display:grid;place-items:center">${pearl(120)}</div>
       <p class="dsp">Cześć. Jestem Steady.</p><p class="hi" style="margin:10px 0 24px">Pomagam zejść z emocji, kiedy jest ich za dużo. Bez kont, bez chmury, tylko ty i telefon.</p>
