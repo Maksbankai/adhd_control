@@ -1,141 +1,161 @@
-# Steady 2.0 — Phase 0: Repository audit
+# Steady — Repository audit (refreshed for Steady 3)
 
-Date: 2026-12-19. Branch audited: `main` at `9398b60`. Method: static reading of the source (no Mac in the audit environment, nothing was compiled). Every claim below cites a file; anything not checked is marked **not verified**.
+Refreshed: 2026-12-20, branch `claude/steady-3-discovery` at `8883412`. The first audit (Phase 0, 2026-12-19, `main` at `9398b60`) is superseded; this file keeps what is still true and corrects what changed during redesign phases 0–7.5.
+
+Method: static reading of the source. No Mac in the audit environment, nothing was compiled or run. Every claim cites a file; anything not checked is marked **not verified**. Companion docs: `docs/redesign/plan-steady-3.md` (section 16 lists this audit's scope), `docs/redesign/02a-reference-analysis.md`, `docs/redesign/PROGRESS.md`, `docs/redesign/HANDOFF.md`, `docs/redesign/archive/01-design-specification-steady2.md` (the Steady 2 spec, archived).
 
 ## 1. Repository at a glance
 
 | Item | Value | Source |
 |---|---|---|
-| Project generator | XcodeGen (`Steady.xcodeproj` is generated, not committed) | `project.yml` |
-| Targets | `Steady` (app), `SteadyTests` (unit, Swift Testing), `SteadyUITests` (XCTest UI) | `project.yml` |
-| Extensions | **None** (no widget, intents or Live Activity target) | `project.yml` |
-| Deployment target | **iOS 17.0**, iPhone only, portrait only | `project.yml` |
+| Project generator | XcodeGen; `Steady.xcodeproj` is generated in CI, not committed | `project.yml` |
+| Targets | `Steady` (app), `SteadyWidgets` (WidgetKit extension, new), `SteadyTests` (unit, Swift Testing), `SteadyUITests` (XCTest UI) | `project.yml` |
+| Deployment target | **iOS 17.0**, iPhone only (`TARGETED_DEVICE_FAMILY: "1"`), portrait only | `project.yml` |
 | Swift | `SWIFT_VERSION 5.0`, `SWIFT_STRICT_CONCURRENCY minimal` | `project.yml` |
-| Bundle id | `com.maksbankai.steady` (placeholder per HANDOFF) | `project.yml` |
-| Signing | No team. Simulator ad-hoc; device `.ipa` built unsigned | `project.yml`, `ios.yml` |
-| Entitlements / App Groups | **None** (no `.entitlements` file) | repo tree |
-| URL scheme | `steady://emergency` | `project.yml`, `SteadyApp.swift:62` |
-| Source size | 45 Swift files, ~9.3k lines; features ~4k lines | `wc` |
-| Assets | `AppIcon` (single 1024 png), `AccentColor`. No colour sets | `Assets.xcassets` |
-| SwiftUI previews | **0** `#Preview` blocks in the codebase | grep |
-| CI | GitHub Actions `macos-26`, Xcode 26.6 (fallback newest): unit + UI tests, simulator `.app`, unsigned device `.ipa` | `.github/workflows/ios.yml` |
-| Last CI | `9398b60` green on `feat/unsigned-ipa` (2026-12-16). The `main` run of the same commit was **cancelled**, not failed | Actions API |
+| Bundle ids | `com.maksbankai.steady`, `.widgets`, `.tests`, `.uitests` | `project.yml` |
+| App Group | `group.com.maksbankai.steady` on app and widget (new) | `project.yml`, `Steady/Steady.entitlements`, `SteadyWidgets/SteadyWidgets.entitlements` |
+| URL scheme | `steady://` (`CFBundleURLTypes`) | `project.yml` |
+| Source size | ~11.5k lines of Swift in ~60 files (`find`/`cat`/`wc`) | repo |
+| Previews | 4 `#Preview` blocks, all in the component gallery (Light, Dark, AX5, long Polish strings) | `Steady/DesignSystem/Components/Gallery/ComponentGallery.swift` |
+| Fonts | System only (SF, `.rounded` design for display and numbers). No bundled font files | `Steady/DesignSystem/Tokens/Typography.swift`, `find *.ttf *.otf` empty |
+| Assets | `Steady/Resources/Assets.xcassets` (AppIcon, AccentColor). Colours are in code, not colour sets | `Steady/Resources/` |
+| Signing / CI | No team. CI on `macos-26`, Xcode 26.6: unit + UI tests, simulator `.app`, unsigned device `.ipa` (ad-hoc signed with entitlements so SideStore sees the App Group), rolling `latest` release | `.github/workflows/ios.yml` |
+| Last CI-verified state | Phase 6 (`e48b445`): 127 unit + 22 UI green (`PROGRESS.md`). Phases 7, 7.5 and the later commits: **not verified** here (PROGRESS table still says "pending") |
 
 ## 2. Architecture
 
-- **App entry** `SteadyApp` creates one `AppEnvironment` (`@Observable` service container) and injects it with `.environment(env)` + `.modelContainer(env.container)` (`SteadyApp.swift:20-28`).
-- **RootView** is a `ZStack`: Onboarding *or* Home, then `LockedView` overlay when app lock is on, then `PrivacyCover` when the scene is not active (`SteadyApp.swift:32-68`).
-- **Layers:** `Core/Engine` (pure logic, no SwiftUI), `Core/Persistence` (SwiftData), `Core/Safety` (crisis directory), `Core/Feedback` (haptics, speech), `Core/Localization`, `DesignSystem`, `Features/*` (views + one view model for Emergency).
-- **Emergency flow** is a pure reducer `EmergencyFlow.send(_:) -> [EmergencyEffect]` (`Core/Engine/EmergencyFlow.swift:187`); `EmergencyViewModel` applies effects; `SessionRecorder` writes them to SwiftData. This separation is good for the redesign: views can be restyled without touching safety logic.
+- **Entry:** `SteadyApp` builds one `AppEnvironment` (`@Observable` service container: model container, `AppRouter`, `AppLock`, haptics, speech, crisis directory, launch config) and injects it with `.environment(env)` and `.modelContainer(env.container)` (`Steady/App/SteadyApp.swift`, `AppEnvironment.swift`).
+- **RootView** (`SteadyApp.swift`): `ZStack` of Onboarding **or** `MainTabView`, then the `LockedView` overlay while the app lock is on, then `PrivacyCover` when the scene is not active (skipped in UI tests). It is the **only** place that presents Emergency and Crisis (`.fullScreenCover(item: env.router.cover)`), and the only `onOpenURL` handler.
+- **Layers:** `Steady/Core/Engine` (pure logic, no SwiftUI: `EmergencyFlow`, `RecommendationEngine`, `ExerciseCatalog`, `BreathingPattern`), `Core/Persistence` (SwiftData + `SessionRecorder`), `Core/Safety` (`CrisisDirectory`, `CrisisResolver`), `Core/Feedback` (haptics, speech), `Core/Localization` (`L10n`), `DesignSystem` (tokens + components), `Features/*` (views; one view model, `EmergencyViewModel`), `Shared/` (compiled into app **and** widget), `SteadyWidgets/`.
+- **Emergency flow** is a pure reducer `EmergencyFlow.send(_:) -> [EmergencyEffect]` (`Core/Engine/EmergencyFlow.swift`). `EmergencyViewModel` applies effects; `SessionRecorder` writes to SwiftData. Restyling views does not require touching the reducer.
+- **Design system (new since the first audit):**
+  - `Shared/Colors.swift`: `ThemeHex` light/dark (+ Increase Contrast overrides), `Palette`, `Color.steady.*`. Palette is **"Słoneczny poranek"**: `backgroundPrimary #FFFBF0`, `surfacePrimary #FFFFFF`, `textPrimary #2B2416`, `accentPrimary #FFD866` (surface only), `accentFill #FFC93C` with `onAccentFill #2B2416`, `accentStrong #8A5A00` (text, icons, tints), `accentWarm` clay, `danger #B3261E` used only for danger (Maks chose option 4 on 2026-12-20). Dark values exist for every token even though Steady 3 is light-first.
+  - `Shared/Spacing.swift`; `DesignSystem/Tokens/{Typography,Shapes,Shadows,Animation}.swift` (`TextRole` Dynamic Type styles, no fixed sizes; motion helper honours Reduce Motion and sensory mode).
+  - `DesignSystem/Components/{Buttons,Cards,Feedback,Indicators,Inputs,Navigation,Gallery}` (about 134 lines per file group; exact component list not enumerated here).
+  - `SteadyTests/DesignTokenContrastTests.swift` pins WCAG AA for the text/fill pairs in `Palette` (3 tests; a new palette needs these updated).
+- **Typography reality:** all roles use system text styles (`.largeTitle`, `.headline` …) with `design: .rounded` only for `display` and `number`. Anything custom (Fontshare etc.) would be new work and does not scale with Dynamic Type unless wrapped (e.g. `Font.custom(_:size:relativeTo:)`). Polish diacritics must be checked per font. **Not verified** for any candidate font.
 
 ## 3. Navigation (current)
 
-- One `NavigationStack(path:)` on Home with `HomeDestination` = `exercises, toolkit, journal, stats, settings, safety` (`HomeView.swift:5, 31, 113`). No `TabView`, no `SceneStorage`, no state restoration.
-- **Full-screen covers:** Emergency flow, Crisis screen, exercise session. Presented from Home, LockedView, Onboarding, Safety, Exercise detail, and from inside the flow (`StageViews.swift:653`).
-- **Sheets:** plan editor, journal editor, country picker, safety-plan editor.
-- **Deep link:** `steady://emergency` sets `env.emergencyRequested`; `HomeView` observes it and starts the flow (`HomeView.swift:127-138`). No other routes.
-- **Screens (35 view structs):** Home; Emergency flow + 12 stage views; Exercise library/row/detail/session/player (+ breathing pacer, pulse counting, steps); Toolkit + PlanEditor; Journal list/row/editor + Triggers; Stats; Safety + SafetyPlanEditor + TrustedContacts; Crisis content/screen + CountryPicker; Settings; Onboarding; LockedView; PrivacyCover.
-- **Style split:** Journal, Toolkit, Settings, Safety editors and Library use `Form`/`List` with grouped sections; Home, Emergency, Crisis, Player use custom `ScrollView` layouts. This is the "inconsistency" the plan wants removed.
+- **Five tabs** in `Steady/App/Navigation/MainTabView.swift`: Home, Toolkit, Journal, Insights, Settings. Classic `TabView(selection:)` + `.tabItem` (no iOS 18 `Tab` API). Selected tab persists via `@SceneStorage("steady.selectedTab")`.
+- **State:** `AppRouter` (`AppRouter.swift`): `selectedTab`, `homePath: [HomeRoute]` (`.safety`), `toolkitPath: [ToolkitRoute]` (`.exercise(ExerciseID)`), `toolkitSegment` (`.mine` / `.library`), `cover: RootCover?` (`.emergency(vm)` / `.crisis(showPersonal:)`), `pendingLink`.
+- Exercise library is **inside** the Toolkit tab (segmented "Mine / All exercises", identifier `toolkit.segment`); Safety is a pushed screen from a Home card (`home.safety`), also reachable by deep link.
+- **Always-visible danger access:** `persistentDangerAccess()` puts a danger capsule (`nav.inDanger`) in the navigation bar of Toolkit, Journal, Insights, Settings; Home has its own (`home.inDanger`, `DangerToolbarItem`). A UI test checks it is reachable from every tab (`NavigationUITests.test16`).
+- **Home** (`Features/Home/HomeView.swift`, ~212 lines): hero "emergency" card (`home.emergency`), Safety card (`home.safety`), a suggestion card (`home.suggestion`), exercises entry (`home.exercises`), a nudge (`home.nudge`). Phase 7.5 simplified it and made the SOS a small pill.
+- **Screens (Features/):** Home; Emergency (`EmergencyFlowView`, `StageViews` with the stage views); Exercises (library, detail, player, runner); Toolkit; Journal (list, editor, triggers); Stats; Safety (`SafetyView`, plan editor, trusted contacts) and `CrisisViews` (crisis content, screen, country picker); Settings; Onboarding; plus `LockedView` and `PrivacyCover` in `SteadyApp.swift`.
+- **Deep links** (`DeepLink` in `AppRouter.swift`): `steady://emergency`, `steady://crisis`, `steady://safety`, `steady://exercise/<ExerciseID>`, `steady://home|toolkit|journal|insights|settings`. Unknown hosts or unknown exercise ids are **rejected** (init returns nil). `action(restricted:)`: Emergency and Crisis open immediately even when locked or in onboarding but **without personal data**; all other links wait (`pendingLink`) until unlocked and onboarding is done. Tested in `SteadyTests/DeepLinkTests.swift` (5).
+- **Covers:** only RootView presents Emergency/Crisis, so covers cannot stack. Sheets (plan editor, journal editor, country picker, safety-plan editor) are still presented by their own screens.
 
 ## 4. Data and persistence
 
-- **SwiftData**, 9 `@Model` types, every field defaulted or optional: `EmergencySession` (+ cascade `StageResult`), `ExerciseFeedback`, `UserProfile`, `ToolkitItem` (favourites and if-then plans share one model via `kindRaw`), `JournalEntry`, `TriggerItem`, `CrisisPlan`, `TrustedContact` (`Persistence/Models/*`).
-- Store at `Application Support/Store/Steady.store`, `cloudKitDatabase: .none`, folder and every file (incl. `-wal`/`-shm`) at `FileProtectionType.complete`, excluded from backup (`PersistenceController.swift:19-45`). Protection is re-applied on every scene-active.
-- **No `VersionedSchema` / migration plan.** Lightweight migration only.
-- **UserDefaults** holds only `appLanguage` and `appLockEnabled`. No `@AppStorage`. All other settings live in `UserProfile` (SwiftData).
-- "History storage" switch = `UserProfile.storeHistory`; when off, `SessionRecorder` skips stage results and ratings.
-- "Delete all data" deletes rows (keeps a reset profile), clears UserDefaults except language, turns lock off. Store files stay.
-- **Exercise ids** are stable string-raw enum cases (26), stored raw. Good for widgets: a widget can reference an exercise by id without the database.
+- **SwiftData, 9 `@Model` types**, all fields defaulted or optional (`Core/Persistence/Models/SessionModels.swift`, `UserModels.swift`): `EmergencySession` (cascade `StageResult`), `StageResult`, `ExerciseFeedback`, `UserProfile` (singleton, includes `onboardingCompleted`, `sensoryMode`, `storeHistory`, haptics and voice settings), `ToolkitItem` (favourites and if-then plans share one model via `kindRaw` = `favourite` | `ifThenPlan`), `JournalEntry`, `TriggerItem`, `CrisisPlan` (singleton), `TrustedContact`. List in `PersistenceController.modelTypes`.
+- **Store:** `Application Support/Store/Steady.store`, `cloudKitDatabase: .none`; folder and every file (incl. `-wal`/`-shm`) at `FileProtectionType.complete`, excluded from backup, protection re-applied each time the scene becomes active (`PersistenceController.swift`, `AppEnvironment.sceneBecameActive`).
+- **No `VersionedSchema` / migration plan.** Only SwiftData lightweight migration. Any model change in Steady 3 needs a migration decision first.
+- **UserDefaults** holds only `appLanguage` (`LanguageStore`, `L10n.swift`) and `appLockEnabled` (`AppLock.swift`). All other settings live in `UserProfile`. `PrivacyInfo.xcprivacy` declares UserDefaults API use, no tracking, no collected data.
+- "History storage" off (`UserProfile.storeHistory`): `SessionRecorder` skips stage results and ratings. "Delete all data" erases rows (keeps a reset profile), clears the UserDefaults domain, keeps the chosen language, turns the lock off, refreshes widgets (`AppEnvironment.deleteAllData`).
+- **Exercise ids:** 26 stable string-raw `ExerciseID` cases, stored raw. `ExerciseCatalog.exercise(_:)` falls back to `all[0]` for an unknown id (`ExerciseCatalog.swift:23`); the deep link parser guards against this by validating ids first.
+- **Store failure** falls back to an in-memory store with a warning (`AppEnvironment`); **not re-checked** in this refresh.
 
-**Consequence for widgets:** a widget extension **cannot** read the main store: it is in the app's private container and under `.complete` protection (unreadable while the device is locked, which is exactly when Lock Screen widgets render). The plan's "small shared data layer" is therefore required, not optional: a tiny App Group file/`UserDefaults(suiteName:)` written by the app, containing only non-sensitive ids and titles, with weaker protection (`completeUntilFirstUserAuthentication`).
+## 5. Widgets (new since the first audit)
 
-## 5. Design system (current)
-
-- `DesignSystem/Tokens.swift` (47 lines): 12 colour tokens with light/dark hex pairs (`bgBase`, `bgSurface`, `bgSunken`, `textPrimary`, `textSecondary`, `calmPrimary`, `calmPrimaryText`, `calmSoft`, `accentWarm`, `dangerBg`, `dangerText`, `divider`); `Spacing` (4/8/16/24/32, margin 20); `Radius` (card 20, button 28). No typography, shadow, motion or shape tokens.
-- `DesignSystem/Components.swift` (200 lines): `PrimaryButtonStyle`, `SecondaryButtonStyle`, `ChromeButtonStyle`, `ChipButton`, `InDangerButton`, `Card`, `ProgressDots`, `IntensityPicker`, `FlowRows`.
-- Hardcoded visual values in feature views: ~23 literal sizes/radii/paddings (e.g. hero `cornerRadius: 32`, `minHeight: 300` in `HomeView.swift`). Small, easy to migrate.
-- Colour tokens differ from the plan's palette (e.g. plan `accentPrimary #6D9990` vs current `calmPrimary #2F6F73`). The plan's `#6D9990` on white is ~3.3:1, below WCAG AA for text; it can only be a fill behind dark/large text. To resolve in Phase 1.
+- **Extension** `SteadyWidgets/SteadyWidgets.swift` (142 lines), two static widgets: `QuickCalm` (`.systemSmall`, tap opens `steady://emergency`) and `MyToolkit` (`.systemMedium`: calm button, up to 3 favourite exercises via `steady://exercise/<id>`, "open toolkit" via `steady://toolkit`). **No** Lock Screen accessory families, no configurable widgets, no interactive intents, no Live Activity yet.
+- **Data path:** the app writes `widget-snapshot.json` into the App Group container (`Steady/App/WidgetSnapshotWriter.swift`, `Shared/WidgetSnapshot.swift`) with `.completeFileProtectionUntilFirstUserAuthentication`. Written on launch/refresh, on background and after delete-all (`AppEnvironment.refreshWidgets`), skipped in UI and unit tests. The extension never opens the SwiftData store.
+- **Snapshot privacy:** the snapshot contains only `version`, `languageCode`, five UI strings (already localised in the in-app language), and up to 3 shortcuts `{exercise id, exercise title, SF Symbol name}`. No journal text, triggers, intensity, plans, contacts, or session history (`WidgetSnapshot` doc comment; `SteadyTests/WidgetSnapshotTests.swift`, 5 tests).
+- **App Group resolution under sideloading** (`WidgetShared.resolvedAppGroup`, `Shared/WidgetSnapshot.swift`): tries the shipped group, then groups renamed by AltStore/SideStore (`ALTAppGroups` in Info.plist), then groups from `embedded.mobileprovision`. This was the fix for "widgets visible but favourite exercises do not appear" (commit `09ad65b`). **Whether it works on Maks's phone is not verified here** (needs a device).
+- **Known gap:** favourites are pushed to the widget only when `refreshWidgets()` runs (launch, backgrounding, delete-all). Toggling a favourite in-app does not call it directly (grep shows four call sites, all in `AppEnvironment`); the widget therefore updates after the app goes to background. Intended or not: **not verified**.
+- Icons in the widget use SF Symbols named in the snapshot. Any non-SF icon set (Solar, 3D icons) would need to be added to the widget target's assets as well.
 
 ## 6. Localization
 
-- `Localizable.xcstrings`: 709 keys, source `en`, every key has `en` + `pl`. All UI text goes through `L10n.tr` (in-app language switch, Polish default regardless of device language, re-renders live).
-- Widgets: the extension will **not** see `LanguageStore`'s choice unless the language is written to the App Group too, and it needs its own string catalog (or a shared one added to both targets).
+- `Steady/Resources/Localizable.xcstrings`: **739 keys**, source `en`, every key has `en` and `pl` (counted with a script). All UI text goes through `L10n.tr` / `L10n.f` (`Core/Localization/L10n.swift`). In-app language switch (Polish default regardless of device language), re-renders live through `.environment(\.locale, …)` in `RootView`. `CFBundleLocalizations: [pl, en]`, `developmentLanguage: pl`.
+- `crisis_resources.json` carries its own Polish labels (`labelPl`, `namePl`, `notePl`) outside the catalog.
+- Widgets get their strings from the snapshot (language chosen in-app), not from the catalog; the widget target does not compile the string catalog.
+- Polish words are long: the gallery has a "Long Polish strings" preview. Any new copy needs both languages; keys are the contract for UI tests (see section 9).
 
 ## 7. Accessibility and sensory settings
 
-- `accessibilityReduceMotion` is read in `EmergencyFlowView` and `ExercisePlayerView` only.
-- Sensory mode (`UserProfile.sensoryMode`) turns off haptics and voice (`AppEnvironment.swift:67-69`); whether it also reduces animation is **not verified**.
-- Many `accessibilityIdentifier`s exist (UI tests depend on them — must be kept during the redesign). No automated accessibility audit; AX5 layouts **not verified** on a simulator.
+- `accessibilityReduceMotion` is read in `DesignSystem/Tokens/Animation.swift` (motion helper, also checks sensory mode) and `ExercisePlayerView.swift`. Elsewhere SwiftUI animations are not individually gated. **Not verified** across every screen.
+- Sensory mode (`UserProfile.sensoryMode`) disables breathing haptics and voice (`AppEnvironment.applyFeedbackSettings`) and is injected as `\.sensoryMode`.
+- Dynamic Type: text roles use system styles only. AX5 and VoiceOver on a simulator: **not verified**.
+- Increase Contrast overrides exist for `textSecondary` and `border` (`Colors.swift`).
 
-## 8. Tests
+## 8. Tests and CI
 
-- Unit (Swift Testing): EmergencyFlow 31, RecommendationEngine 21, CrisisResolver 15, Localization 14, Persistence 9 = **90**.
-- UI (XCTest): EmergencyScenario 15, LocalizationUI 2, OnboardingNoDiagnosis 3 = **20**. They pin English with `-appLanguage en` and drive screens by identifiers.
-- Launch args (`LaunchConfig.swift`, DEBUG): `-uiTesting -resetData -showOnboarding -skipOnboarding -profile -duration -breathing -region -seed -timeScale -autoAdvance`.
-- Risk: redesign changes view hierarchy → identifiers and `accessibilityElement(children:)` must survive (known gotcha in project memory: a container's identifier is copied to children unless `.accessibilityElement(children: .contain)`).
+- **Unit (Swift Testing)** in `SteadyTests/`: EmergencyFlow 31, RecommendationEngine 21, CrisisResolver 15, Localization 14, Persistence 9, DeepLink 5, WidgetSnapshot 5, DesignTokenContrast 3 (counted `@Test` = 103; PROGRESS reports 127 because some tests are parameterised).
+- **UI (XCTest)** in `SteadyUITests/`: EmergencyScenario 15, Localization 2, Navigation 2, OnboardingNoDiagnosis 3 = 22. They launch with `-uiTesting -appLanguage en` and drive screens by accessibility identifiers (helpers in `Support/UITestHelpers.swift`).
+- **Debug launch arguments** (`Steady/App/LaunchConfig.swift`): `-uiTesting -resetData -showOnboarding -skipOnboarding -profile -duration -breathing -region -seed -timeScale -autoAdvance`. UI tests run with animations disabled and `timeScale 20`. `TestSeeder.swift` seeds data.
+- **CI** (`.github/workflows/ios.yml`): `test` (xcodegen, offline guard `Scripts/check-no-network.sh`, simulator picked by `Scripts/pick-simulator.sh`, unit then UI tests, xcresult upload), `simulator-app`, `device-ipa`, `publish-latest-ipa`. Concurrency cancels in-progress runs per ref, so a newer push cancels an older run (the earlier "cancelled main run" mystery is probably this; **not verified**).
+- No screenshot tests yet; no Mac for visual checks.
 
-## 9. Findings / bugs found during the audit
+## 9. What Steady 3 must preserve
 
-1. **Deep link bypasses app lock and shows personal data (real, confirmed in code).** `steady://emergency` → `HomeView.startEmergency()` → `EmergencyViewModel.make(... includePersonal: true default)`, presented as a `fullScreenCover` from Home, which covers the `LockedView` overlay (`HomeView.swift:127-138, 150`; `EmergencyViewModel.swift:66,78`). The lock screen's own button uses `includePersonal: false`. Today the URL is only reachable by typing it; once a widget uses it this becomes a privacy leak (if-then plans and favourites visible on a locked app). **Must be fixed before widgets (Phase 7).**
-2. **Crisis screen from Safety without explicit environment (possible, not confirmed).** `SafetyView.swift:52-54` presents `CrisisScreen()` with no `.environment(env)` / `.modelContainer`, unlike every other call site. `CrisisContentView` and `CountryPickerView` require `@Environment(AppEnvironment.self)`. On iOS 17+ covers normally inherit the presenter's environment, so it probably works, but a missing `@Observable` environment object crashes at runtime, and no UI test opens Crisis from Safety. Fix in Phase 3 (make it consistent; cheap).
-3. **Deep link during onboarding** is held until Home appears (`HomeView.onAppear`), i.e. a widget tap before onboarding is finished does nothing visible. Needs a decision in Phase 7.
-4. Disk store failure silently falls back to in-memory with a warning (`AppEnvironment.swift:~34`); `fatalError` only if in-memory also fails.
-5. `ExerciseCatalog.exercise(_:)` falls back to `all[0]` for an unknown id — a stale widget id would open the wrong exercise silently. Widget code must validate ids.
-6. `SessionRecorder.save` swallows errors while the device is locked (`.complete` protection); relevant for Live Activity / intent-driven saves.
-7. No schema versioning: fine while models are untouched; the redesign should not change models.
+1. **Data models and store.** The 9 `@Model` types and their field names (`Core/Persistence/Models/*`), store path `Application Support/Store/Steady.store`, `cloudKitDatabase: .none`, `.complete` file protection and backup exclusion, "delete all data" semantics, `storeHistory` behaviour. No migration plan exists, so adding or renaming a stored property is a real risk; if the redesign needs new data, plan a `VersionedSchema` first. `UserDefaults` keys `appLanguage` and `appLockEnabled` must keep working.
+2. **Exercise ids** (26 `ExerciseID` raw values): used in `ToolkitItem`, `ExerciseFeedback`, widget snapshot and `steady://exercise/<id>`.
+3. **Deep links** and their security semantics: the `DeepLink` set above, rejection of unknown input, Emergency/Crisis immediately available but **without personal data** when locked or in onboarding, other links deferred. The widget builds these URLs in `WidgetLinks` (`SteadyWidgets.swift`); the URL scheme in `project.yml` stays.
+4. **Emergency Mode flow:** the `EmergencyFlow` reducer and its effects are untouched by visual work (31 tests). The one-owner rule (RootView presents the covers) and the danger access on every tab. Identifiers that the 22 UI tests use (non-exhaustive, extracted from `SteadyUITests`): `home.emergency`, `home.inDanger`, `home.exercises`, `home.safety`, `nav.inDanger`, `stage.pause|resume|skip|exit|inDanger`, `exit.confirm`, `danger.yes|no|notSure|question`, `intensity.8`, `intensity.continue`, `understand.label.angry|hurt`, `understand.reframe.0`, `provoked.yes`, `distance.stepAway`, `regulate.exercise|dizzy|notBreathing|madeWorse|expectation|breatheNormallyNotice`, `refocus.exercise`, `interrupt.next`, `keepGoing.yes|no`, `choose.okForNow|plan.0|safetyPlanCard|textSupport|timeOut|timeOutCaveat`, `alternative.option.0|stop`, `feedback.helped|neutral|worse|urge.yes`, `exercise.done`, `done.home|inDanger|saveNote|noteSaved`, `journal.note|save`, `crisis.emergency.call|line.call.0|findAHelpline|back|close`, `safety.inDanger`, `lock.emergency|inDanger|unlock`, `onboarding.continue|skip|emergency|consent.none|consent.save|profile.preferNotToSay`, `settings.language.en`, `toolkit.segment`, `stats.stoppedEarly|urge.yes`. Also the known gotcha: a container's identifier is copied to its children unless `.accessibilityElement(children: .contain)` is used. Tab order is relied on by `UITestHelpers.openTab(_:)` (index-based): **not re-verified** which order it expects, but it matches the current five tabs.
+5. **Crisis directory:** `Resources/crisis_resources.json` (schema/data versions, 19 countries, fallback `112`, per-entry `verified|directory|unverified|paused` status), `CrisisResolver` (region override, then locale), and the rules that Crisis shows emergency number first and never hides behind navigation. `CrisisResolverTests` (15) and UI tests assert numbers per region (999, 911, 112).
+6. **App lock:** `AppLock` (Face ID/passcode, 60 s grace, default off), `LockedView` keeps Emergency and Crisis one tap away, `PrivacyCover` hides content in the app switcher, `NSFaceIDUsageDescription`.
+7. **Localization keys:** all 739 `en`+`pl` keys; renamed or removed keys break UI tests (they match English labels with `-appLanguage en`) and `LocalizationTests`. New copy must be added in both languages. Warm "ty" tone for Polish is a product decision (Maks, 2026-12-20); existing strings were reviewed in `docs/l10n-review-pl.md`.
+8. **Widget snapshot privacy:** only ids, titles, symbol names and UI strings in the App Group, `completeUntilFirstUserAuthentication`; never journal, triggers, intensity, plans, contacts or history. The extension must not read the SwiftData store. Keep `WidgetShared.resolvedAppGroup` (sideload group renaming) and the `codesign --entitlements` step in CI.
+9. **Offline:** no network code (`Scripts/check-no-network.sh` guards CI); no analytics, no tracking (`PrivacyInfo.xcprivacy`). New assets (sound, 3D art, icons, fonts) must be bundled, and their licences recorded.
+10. **Contrast rule:** `accentPrimary` is never text; `accentStrong` for text/icons; `danger` red only for danger. `DesignTokenContrastTests` enforces pairs.
 
-## 10. iOS version analysis
+## 10. Constraints and risks for the redesign
 
-| Wanted feature | Min iOS | Fits 17.0? |
+- **No Mac, CI-only builds** (~20–40 min per round). Screenshots can only come from CI attachments or Maks's device. A blind-compiled SwiftUI shader or `MeshGradient` costs a full CI cycle per mistake.
+- **HTML mockups must match SwiftUI** (Maks, 2026-12-20): the token files (`Shared/Colors.swift`, `Spacing.swift`, `Typography.swift`, `Shapes.swift`) are the source of truth for the mockups.
+- **Sideloading:** the app is installed with a free-account re-signing tool; App Groups depend on that tool. Widgets and any new extension (e.g. Live Activity, Control widget) share this risk.
+- **No migration plan** (section 4), so data-model ideas ("mood check-in", "quick check-in") must be reviewed against SwiftData first.
+- **Dark mode:** tokens exist but every Steady 3 screen is light-first (Maks, 2026-12-20: "only light for now"). Dark values are untested against new colours.
+- **Fonts:** none bundled; Fontshare candidates must cover Polish diacritics, be wired through Dynamic Type, and be added to both targets if used in widgets. Not verified.
+- **Previews:** only the gallery has `#Preview`; screens cannot be previewed in Xcode without wiring `AppEnvironment` and a model container.
+
+## 11. Notes for raising the minimum iOS to 26
+
+Maks stated the target is iOS 26+ (2026-12-20). Findings from reading the repo:
+
+**Config changes (small):**
+- `project.yml`: `options.deploymentTarget.iOS: "17.0"` → `"26.0"`. It is the only deployment-target setting (no per-target override, no `IPHONEOS_DEPLOYMENT_TARGET`).
+- `README.md` line "The minimum deployment target is iOS 17.0" and `docs/05-technical-architecture.md` (lines naming "iOS 17+", the `#available(iOS 18, *)` snippet around line 1072), `docs/HANDOFF.md` ("iOS 17 has no simulator on the runners"), `docs/03-PRD.md` NFR-50 and `docs/04-UX-spec.md` header: text updates only.
+- `.github/workflows/ios.yml`: **no change required.** CI already uses `macos-26`, Xcode 26.6 and a simulator picked as the newest runtime not newer than the SDK (`Scripts/pick-simulator.sh`), i.e. tests already run on iOS 26.x, never on 17 (the architecture doc says so, line ~36). The compile-time check against 17.0 disappears, which is fine.
+- `device-ipa` job: unchanged (`-sdk iphoneos`, unsigned, ad-hoc `codesign`). The sideloading tool must support installing an iOS 26 minimum; this is only a problem if Maks's phone runs older iOS (**not verified**; he said 26+).
+- Widget target inherits the same deployment target; no separate setting.
+
+**Dead `#available` checks:** none. A grep over `Steady`, `Shared`, `SteadyWidgets` and `Scripts` finds **no** `#available`, `@available` or `#unavailable` in any Swift file. The `#available(iOS 18, *)` in `docs/05-technical-architecture.md` is an unused code snippet in the doc, not code. Nothing to delete.
+
+**APIs the app currently avoids because of 17.0 and can now adopt:**
+- Liquid Glass (`.glassEffect`, `GlassEffectContainer`, glass button styles), minimized/bottom-accessory tab bar behaviours: iOS 26. With a native `TabView` rebuilt with Xcode 26 the bar already renders as Liquid Glass at runtime on iOS 26; custom `.background` on bars may fight it. Visual check needed.
+- New `Tab(...)` API and `TabView` customisation (iOS 18), `MeshGradient` (18), `ScrollView` visual effects, zoom navigation transition (18), `@Entry` macro, Control Center controls (18), `SwiftData` improvements (`#Index`, history, 18), `Observations` (26). None is required, none exists in the repo today.
+- Widgets: `AppIntentConfiguration`/interactive widgets work from 17 already; iOS 26 adds `WidgetKit` Liquid Glass styling (`widgetAccentedRenderingMode`, `containerBackground` handling). The current widgets use `containerBackground` colour fills; **not verified** how they render in iOS 26 clear/tinted modes.
+- Custom shaders (`ShaderLibrary`, `.colorEffect`, `.layerEffect`) need iOS 17 and compile blind: provide a static Reduce Motion fallback.
+
+**Risks specific to iOS 26-only:**
+- `UIView.setAnimationsEnabled(false)` and other UI-test setup in `SteadyApp.swift` stay as they are; no API conflicts found.
+- The existing `Label`+`.tabItem` tab bar and `.tint(Color.steady.accentStrong)` will pick up the new system appearance; the persistent danger capsule in navigation bars (`DangerToolbarItem`) may be rendered inside a glass bar button background. Both are **not verified** (no simulator).
+- Swift 5 mode and `SWIFT_STRICT_CONCURRENCY minimal` can stay; raising the OS floor does not require Swift 6.
+- Simulator-only differences: CI already runs on iOS 26 simulators, so "works in CI" already means "works on 26".
+
+## 12. Findings from the first audit: status
+
+| # | Finding | Status |
 |---|---|---|
-| `TabView` + `.tabItem` (5 tabs) | 13 | yes |
-| New `Tab(...)` API, `.sidebarAdaptable` | 18 | guard / avoid |
-| Tab bar minimize, Liquid Glass (`.glassEffect`, `GlassEffectContainer`) | 26 | `if #available(iOS 26, *)` only, purely decorative |
-| `MeshGradient` | 18 | optional, guarded |
-| `sensoryFeedback`, `scrollTransition`, `@Observable`, SwiftData | 17 | yes |
-| Home Screen widgets (static) | 14 | yes |
-| Configurable widget via `AppIntentConfiguration` | 17 | yes |
-| Interactive widget buttons (`Button(intent:)`) | 17 | yes |
-| Lock Screen `accessoryCircular/Rectangular/Inline` | 16 | yes |
-| App Intents + `openAppWhenRun` / `OpenIntent` | 16 | yes |
-| Live Activities (ActivityKit) | 16.1; buttons via intents 17 | yes |
-| Control Center controls | 18 | out of scope |
+| 1 | Deep link bypassed app lock and showed personal data | **Fixed.** `DeepLink.action(restricted:)`; `LockedView` and links use `includePersonal: false`; tests in `DeepLinkTests` |
+| 2 | Crisis from Safety without environment | **Fixed by design.** Crisis is presented only by RootView with `.environment(env)` and `.modelContainer` |
+| 3 | Deep link during onboarding does nothing | **Changed.** Emergency/Crisis open (without personal data); other links wait and apply after onboarding (`pendingLink`) |
+| 4 | Store failure falls back to in-memory silently | Unchanged (not re-checked) |
+| 5 | `ExerciseCatalog.exercise(_:)` falls back to `all[0]` | Unchanged in the catalog; mitigated because `DeepLink` validates ids, and widget ids come from the app |
+| 6 | `SessionRecorder.save` swallows errors while locked | Unchanged (not re-checked) |
+| 7 | No schema versioning | Unchanged (section 4) |
+| – | Five tabs vs sections not placed | **Resolved:** Library inside Toolkit, Safety as a Home card |
+| – | Palette `#6D9990` fails AA | **Resolved:** replaced by "Słoneczny poranek"; contrast tests added |
+| – | Style split (`Form`/`List` vs custom) | Reduced by Phase 5 (all screens on the design system); whether any screen still uses plain `Form`/`List` styling is **not verified** in this refresh |
 
-**Recommendation: keep the minimum at iOS 17.0.** Everything essential (tabs, widgets, lock-screen accessories, configurable widgets, App Intents, Live Activities) works on 17. iOS 26 materials are cosmetic and go behind availability checks with a 17-compatible fallback. Revisit 17.4 only if SwiftData bugs appear (existing open decision in HANDOFF).
+## 13. Not verified
 
-## 11. Constraints that shape the plan
-
-- **No Mac.** Every build and test is a push to GitHub Actions (~20-40 min per round). "Manual visual inspection using the simulator" in Phase 9 is only possible via CI screenshots (a UI test that attaches screenshots to the `.xcresult`) or on Maks's device. Downloading Actions artifacts from this container is blocked, so screenshots must be checked another way (e.g. Maks downloads them, or they are committed/posted). **Not verified** which route works.
-- **Widget extension + App Group need signing.** CI builds unsigned (fine for compile). Running widgets on a real phone needs the `.ipa` re-signed with an App Group and a second bundle id (`com.maksbankai.steady.widgets`). Whether Maks's sideloading tool / free Apple ID supports App Groups and an extra app id is **not verified** — must be checked before Phase 7, otherwise widgets will compile but not work on his phone.
-- Accessibility identifiers used by 20 UI tests must survive the redesign.
-- Safety logic (`EmergencyFlow`) is covered by 31 tests; the redesign must not touch the reducer.
-
-## 12. Conflicts with the plan (need a call in Phase 1)
-
-1. **Five tabs vs existing sections.** Plan tabs: Home, Toolkit, Journal, Insights, Settings. Not placed: **Exercise library** and **Safety (plan, contacts, crisis lines)**. Proposal: Library inside Toolkit (segmented "Mine / All exercises") and reachable from Home; Safety as a permanent Home card + Settings row, and the red "I'm in danger" button on Home and in every tab's top bar (never behind a tab).
-2. **Palette contrast** (section 5): plan accent `#6D9990` fails AA for text; keep it as a surface colour and use `#416F68` (accentStrong) for text/buttons.
-3. Plan says "Polish default, English supported" — already true; no change.
-4. "Recent activity preview" on Home vs privacy: show only neutral counts or nothing when app lock is on.
-
-## 13. Proposed implementation order (each step = one PR + green CI)
-
-0. Audit (this document). ✅
-1. Design spec + navigation architecture doc; decide the conflicts in §12.
-2. Tokens (colour sets incl. dark, typography, spacing, radius, shadow, motion) + components + `#Preview` gallery. **Also fix finding 2.**
-3. TabView shell keeping all existing routes and identifiers; single owner for Emergency/Crisis covers at root level (removes 6 duplicated cover sites).
-4. Home.
-5. Screen groups: Library/Detail/Player → Toolkit/PlanEditor → Journal/Triggers → Stats → Safety/Plan/Contacts → Settings → Onboarding/Lock.
-6. Emergency Mode visuals only (reducer untouched; 31 + 15 tests must stay green).
-7. Widget architecture: **fix finding 1 first**, App Group, shared snapshot, extension target in `project.yml`, deep-link router (`steady://emergency`, `steady://exercise/<id>`, `steady://toolkit`).
-8. Widgets: Quick Calm, My Toolkit (configurable), Lock Screen accessories; Live Activity optional.
-9. QA matrix with CI screenshot tests at default size and AX5, light/dark, pl/en.
-10. Final report.
-
-## 14. Not verified
-
-- Actual rendering of any screen (no simulator here).
-- AX5 / VoiceOver behaviour.
-- Whether `SafetyView → CrisisScreen` actually crashes.
-- Whether sensory mode reduces animations.
-- Sideloading support for App Groups / extension bundle ids.
-- Why the `main` CI run of `9398b60` was cancelled (same commit was green on its feature branch).
+- Rendering of any screen, AX5, VoiceOver, Liquid Glass behaviour (no simulator here).
+- CI result of Phase 7, 7.5 and later commits (PROGRESS table is stale at "pending").
+- Whether widgets show favourites on Maks's device after the `resolvedAppGroup` fix.
+- Whether toggling a favourite refreshes the widget without leaving the app.
+- Whether sensory mode reduces every animation or only the ones using the motion helper.
+- Exact component inventory of `DesignSystem/Components` and whether any screen still uses stock `Form`/`List`.
+- Candidate fonts (Polish glyph coverage, licences) and the icon licence for Solar (CC BY, per the Steady 3 discussion, not checked).
