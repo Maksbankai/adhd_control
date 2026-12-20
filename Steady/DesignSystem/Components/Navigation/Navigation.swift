@@ -67,15 +67,18 @@ struct DangerToolbarItem: View {
         Button(action: action) {
             // Small "SOS" pill: always there, never shouting over the screen's content.
             // VoiceOver still reads the full "I'm in danger" label below.
-            HStack(spacing: 4) {
-                Image(systemName: "exclamationmark.circle")
+            HStack(spacing: 5) {
+                Image.solar("danger-circle-bold")
+                    .resizable()
+                    .frame(width: 16, height: 16)
                 Text(L10n.tr("danger.short"))
             }
-            .font(.footnote.weight(.bold))
+            .font(TextRole.nunito(.bold, 14, .footnote))
             .lineLimit(1)
             .foregroundStyle(Color.steady.dangerOnSurface)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 32)
+            .background(Color.steady.surfacePrimary, in: Capsule())
             .overlay { Capsule().strokeBorder(Color.steady.dangerOnSurface, lineWidth: 1.5) }
             .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
             .contentShape(Rectangle())

@@ -154,3 +154,13 @@ the design specification.
   redistributing from a public repo). Text roles in `Typography.swift` scale with Dynamic Type.
 - Solar icons: `Scripts/gen-icons.py` + `Scripts/icons.txt` → `Assets.xcassets/Solar/` (template SVG). Use `Image.solar("name")`.
 - Screens themselves are not redesigned yet (S3-2+).
+
+## Steady 3 · S3-2 Start (2026-12-21)
+
+- `PearlView` (mesh-gradient pearl, float, sheen, inhale/exhale) and `OrbitView` (4 targets: Oddech, Check-in, Plan,
+  Zestaw; drag the pearl onto a target or tap it; hold the pearl to breathe 4 s in / 6 s out).
+- `OrbitListFallback` at accessibility text sizes and with VoiceOver.
+- `PillButtonStyle` (sticker primary, ghost, danger); SOS pill restyled with the Solar icon.
+- Start rebuilt: wordmark + SOS, greeting, "Co robimy?" (changes to the target's preview while dragging), orbit, hint,
+  "Muszę się uspokoić →". Identifiers kept: home.emergency, home.inDanger, home.safety, home.exercises, home.suggestion.
+- Check-in target opens the Journal tab for now; the check-in wheel comes in S3-4.

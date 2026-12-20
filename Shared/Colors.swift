@@ -41,6 +41,8 @@ enum Palette {
     /// Filled primary actions (main pill, hero, selected chip, widget). Always with `onAccentFill`.
     static let accentFill     = one(Tokens.Hex.accent)
     static let onAccentFill   = one(Tokens.Hex.onAccent)
+    /// Bottom edge of the sticker pill: accent darkened 30%. Non-text.
+    static let accentEdge     = one(0xB38D2A)
     /// Subtle accent backgrounds (selected chip, hot orbit target, icon tiles).
     static let accentSoft     = one(Tokens.Hex.soft)
 
@@ -83,6 +85,7 @@ extension Color {
         static let accentStrong = Color(Palette.accentStrong)
         static let accentFill = Color(Palette.accentFill)
         static let onAccentFill = Color(Palette.onAccentFill)
+        static let accentEdge = Color(Palette.accentEdge)
         static let accentSoft = Color(Palette.accentSoft)
         static let accentWarm = Color(Palette.accentWarm)
         static let accentWarmText = Color(Palette.accentWarmText)
