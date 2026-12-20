@@ -55,6 +55,13 @@ final class AppEnvironment {
             try? context.save()
         }
         applyFeedbackSettings(profile)
+        refreshWidgets()
+    }
+
+    /// Hands the small, non-sensitive widget snapshot to the widget extension.
+    func refreshWidgets() {
+        guard !launch.isUITesting && !launch.isUnitTesting else { return }
+        WidgetSnapshotWriter.write(context: container.mainContext)
     }
 
     func crisisInfo(regionOverride: String?) -> ResolvedCrisisInfo {
@@ -80,6 +87,7 @@ final class AppEnvironment {
         // The language is a display preference, not personal data: keep the current choice.
         LanguageStore.shared.set(language)
         appLock.setEnabled(false)
+        refreshWidgets()
         if launch.isUITesting {
             // Keep UI tests on the Home screen after deleting.
             let profile = ProfileStore.current(container.mainContext)
@@ -98,6 +106,7 @@ final class AppEnvironment {
         haptics.stop()
         voice.stop()
         try? container.mainContext.save()
+        refreshWidgets()
         appLock.sceneDidEnterBackground()
     }
 }

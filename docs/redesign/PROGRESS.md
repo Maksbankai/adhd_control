@@ -4,7 +4,7 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 ## Current phase
 
-**Phase 5 — App-wide redesign: done (2026-12-20), CI green.** Waiting for Maks before Phase 6 (Emergency Mode).
+**Phase 7 — Widget architecture: in progress (2026-12-20).** Phase 6 done, CI green.
 
 Latest tested build: [Steady.ipa](https://github.com/Maksbankai/adhd_control/releases/download/latest/Steady.ipa) (rolling `latest` pre-release, replaced by CI after every push whose tests pass).
 
@@ -18,8 +18,8 @@ Latest tested build: [Steady.ipa](https://github.com/Maksbankai/adhd_control/rel
 | 3 Navigation | Done | 5 tabs, AppRouter, deep links, danger capsule | ✅ CI run 50544282116 (`6e8a7ca`) | ✅ 127 unit + 22 UI |
 | 4 Home | Done | Redesigned Home | ✅ CI run 50546894309 (`2c4a93f`) | ✅ 127 unit + 22 UI |
 | 5 App-wide redesign | Done | 7 screen groups on the design system | ✅ CI run 50555578023 (`aa3a1cb`) | ✅ 127 unit + 22 UI |
-| 6 Emergency Mode | Not started | | | |
-| 7 Widget architecture | Not started | | | |
+| 6 Emergency Mode | Done | Stage views, flow chrome, crisis screen; LegacyColors removed | ✅ CI run 50560415480 (`e48b445`) | ✅ 127 unit + 22 UI |
+| 7 Widget architecture | In progress | Widget extension, App Group, snapshot | pending | pending |
 | 8 Widgets | Not started | | | |
 | 9 QA | Not started | | | |
 | 10 Final report | Not started | `docs/redesign/10-final-report.md` | | |
@@ -70,6 +70,25 @@ Latest tested build: [Steady.ipa](https://github.com/Maksbankai/adhd_control/rel
 
 - Approved by Maks (2026-12-19): Polish tab labels Start / Zestaw / Dziennik / Przegląd / Ustawienia; dark-theme danger fill `#C8372E`.
 
+## Phase 7 notes (in progress)
+
+- New target `SteadyWidgets` (app extension, `com.maksbankai.steady.widgets`), embedded in the app. App Group `group.com.maksbankai.steady` on both (`Steady/Steady.entitlements`, `SteadyWidgets/SteadyWidgets.entitlements`).
+- `Shared/` is compiled into both targets: `Colors.swift`, `Spacing.swift`, `WidgetSnapshot.swift` (model, load/save in the App Group, protection `completeUntilFirstUserAuthentication`, fallback PL/EN text).
+- The snapshot holds only display strings in the app language plus up to 3 favourite exercise ids, names and icons. Never plans, journal, triggers, intensity or contacts (unit-tested).
+- App writes it at launch, on background and after "Delete all data" (`WidgetSnapshotWriter`), only if it changed, then `WidgetCenter.reloadAllTimelines()`. Skipped under UI/unit testing.
+- Widgets (first version, also the SideStore App Group test): Quick Calm (small → `steady://emergency`) and My Toolkit (medium: favourites → `steady://exercise/<id>`, `steady://toolkit`). If My Toolkit shows the user's favourites on the phone, the App Group works after SideStore re-signing.
+- CI device build: extension and app ad-hoc signed with their entitlements (`codesign -s -`) so SideStore can see the App Group; the step fails if the entitlement is missing.
+- Not yet: localized widget gallery names, Lock Screen accessories, configuration intent, Widgets section in Settings (Phase 8).
+
+## Phase 6 notes
+
+- Stage views, flow chrome and crisis screen restyled by Sonnet subagents; identifiers, `accessibilityValue/Label` and `vm.send(...)` calls diffed against the previous commit: identical.
+- One primary per screen: `choose.safetyPlanCard`, `choose.plan.N`, `alternative.safetyPlan` now Secondary style (behaviour unchanged).
+- Top bar stacks vertically at accessibility sizes; step crossfade (`Motion.gentle`) off under Reduce Motion or sensory mode.
+- Emergency call: red fill, ≥ 60 pt, dominant; crisis lines secondary with red icon.
+- `LegacyColors.swift` deleted; no old colour names remain.
+- Known issue: exit confirmation overlay does not scroll at AX5.
+
 ## Phase 5 notes
 
 - Groups: (1) Library, Exercise detail, Player; (2) Toolkit + Plan editor; (3) Journal + Triggers; (4) Insights; (5) Safety, Safety plan, Trusted contacts; (6) Settings; (7) Onboarding, Lock screen, Privacy cover. Written by Sonnet subagents with strict visual-only rules, reviewed, then built together.
@@ -107,4 +126,4 @@ Latest tested build: [Steady.ipa](https://github.com/Maksbankai/adhd_control/rel
 
 ## Next
 
-Phase 6: Emergency Mode visuals (stage views, flow chrome, crisis screen), reducer untouched; then remove LegacyColors.
+Finish Phase 7 (CI green, Maks confirms on the phone that My Toolkit shows his favourites), then Phase 8 (accessories, configuration, Settings → Widgets, localized names).

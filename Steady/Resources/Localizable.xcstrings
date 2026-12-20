@@ -12518,6 +12518,57 @@
           }
         }
       }
+    },
+    "widget.calm.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps to calm down"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kroki wyciszenia"
+          }
+        }
+      }
+    },
+    "widget.toolkit.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star an exercise in Steady to see it here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacz ćwiczenie gwiazdką w Steady, a pojawi się tutaj."
+          }
+        }
+      }
+    },
+    "widget.toolkit.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open toolkit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz zestaw"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

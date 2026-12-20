@@ -217,6 +217,13 @@ jobs:
         run: |
           APP="build/DerivedData/Build/Products/Release-iphoneos/Steady.app"
           test -d "$APP"
+          # Ad-hoc sign with the entitlements so SideStore sees the App Group when it re-signs.
+          EXT="$APP/PlugIns/SteadyWidgets.appex"
+          test -d "$EXT"
+          codesign --force --sign - --entitlements SteadyWidgets/SteadyWidgets.entitlements "$EXT"
+          codesign --force --sign - --entitlements Steady/Steady.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.com.maksbankai.steady"
+          codesign -d --entitlements - "$EXT" 2>/dev/null | grep -q "group.com.maksbankai.steady"
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           (cd dist && zip -qry "Steady-unsigned-${GITHUB_SHA:0:7}.ipa" Payload)
