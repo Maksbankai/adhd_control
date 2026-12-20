@@ -4,7 +4,9 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 ## Current phase
 
-**Phase 4 — Home: done (2026-12-19), CI green.** Waiting for Maks before Phase 5 (app-wide redesign).
+**Phase 5 — App-wide redesign: done (2026-12-20), CI green.** Waiting for Maks before Phase 6 (Emergency Mode).
+
+Latest tested build: [Steady.ipa](https://github.com/Maksbankai/adhd_control/releases/download/latest/Steady.ipa) (rolling `latest` pre-release, replaced by CI after every push whose tests pass).
 
 ## Phase log
 
@@ -15,12 +17,16 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 | 2 Design system | Done | Tokens, components, gallery, contrast test | ✅ CI run 50541183843 (`c88b74b`): app, simulator .app, device .ipa | ✅ 122 unit (incl. 24 contrast pairs) + 20 UI |
 | 3 Navigation | Done | 5 tabs, AppRouter, deep links, danger capsule | ✅ CI run 50544282116 (`6e8a7ca`) | ✅ 127 unit + 22 UI |
 | 4 Home | Done | Redesigned Home | ✅ CI run 50546894309 (`2c4a93f`) | ✅ 127 unit + 22 UI |
-| 5 App-wide redesign | Not started | | | |
+| 5 App-wide redesign | Done | 7 screen groups on the design system | ✅ CI run 50555578023 (`aa3a1cb`) | ✅ 127 unit + 22 UI |
 | 6 Emergency Mode | Not started | | | |
 | 7 Widget architecture | Not started | | | |
 | 8 Widgets | Not started | | | |
 | 9 QA | Not started | | | |
 | 10 Final report | Not started | `docs/redesign/10-final-report.md` | | |
+
+## Modified files (Phase 5)
+
+- Changed: `Features/Exercises/*View.swift`, `Features/Toolkit/ToolkitView.swift`, `Features/Journal/JournalViews.swift`, `Features/Stats/StatsView.swift`, `Features/Safety/SafetyView.swift`, `Features/Settings/SettingsView.swift`, `Features/Onboarding/OnboardingView.swift`, `App/SteadyApp.swift` (LockedView, PrivacyCover), `.github/workflows/ios.yml`, `README.md`
 
 ## Modified files (Phase 4)
 
@@ -64,6 +70,15 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 - Approved by Maks (2026-12-19): Polish tab labels Start / Zestaw / Dziennik / Przegląd / Ustawienia; dark-theme danger fill `#C8372E`.
 
+## Phase 5 notes
+
+- Groups: (1) Library, Exercise detail, Player; (2) Toolkit + Plan editor; (3) Journal + Triggers; (4) Insights; (5) Safety, Safety plan, Trusted contacts; (6) Settings; (7) Onboarding, Lock screen, Privacy cover. Written by Sonnet subagents with strict visual-only rules, reviewed, then built together.
+- Visual-only: logic, bindings, identifiers unchanged. Lists/Forms keep native behaviour (swipe to delete) on `backgroundPrimary` with surface rows and sentence-case headers.
+- Breathing pacer also goes static in sensory mode. Lock screen now scrolls so the danger button stays reachable at AX5.
+- Still on legacy colour names: Emergency flow and Crisis views (Phase 6). `LegacyColors.swift` goes after Phase 6.
+- CI: new job `publish-latest-ipa` (needs tests + device build, push events only) moves the `latest` tag and uploads `Steady.ipa`; README links to it. Repo stays public (Maks, 2026-12-20).
+- Not visually verified.
+
 ## Phase 4 notes
 
 - Home order: wordmark + time-of-day greeting → Emergency `HeroCard` → outline "I'm in danger" → safety-plan nudge (when the policy says so) → `SafetyPlanCard` (filled / not filled yet) → "Your toolkit" row (up to 4 favourites or if-then plans, "See all") → "For a calm moment" suggestion (first favourite, else slow-exhale breathing) → Browse exercises.
@@ -92,4 +107,4 @@ Plan: Steady 2.0 redesign plan (phases 0–10). Work one phase at a time; Maks a
 
 ## Next
 
-Phase 5: move the remaining screens to the design system in small groups: Library/Detail/Player → Toolkit/Plan editor → Journal/Triggers → Insights → Safety/Plan/Contacts → Settings → Onboarding/Lock.
+Phase 6: Emergency Mode visuals (stage views, flow chrome, crisis screen), reducer untouched; then remove LegacyColors.
