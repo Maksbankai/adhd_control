@@ -56,6 +56,8 @@ struct RootView: View {
             }
         }
         .tint(Color.steady.accentStrong)
+        // Steady 3 ships a light theme only for now.
+        .preferredColorScheme(.light)
         .environment(\.sensoryMode, profiles.first?.sensoryMode ?? false)
         // Reading the store here makes the whole tree follow the in-app language.
         .environment(\.locale, LanguageStore.shared.language.locale)
@@ -120,7 +122,7 @@ struct PrivacyCover: View {
                     .font(.largeTitle)
                     .foregroundStyle(Color.steady.accentStrong)
                 Text("Steady")
-                    .font(.system(.title, design: .rounded, weight: .semibold))
+                    .font(TextRole.pally(.bold, 28, .title))
                     .foregroundStyle(Color.steady.accentStrong)
             }
         }

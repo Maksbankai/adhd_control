@@ -143,3 +143,14 @@ the design specification.
 - The danger control is a small "SOS" outline pill everywhere (VoiceOver still says the full label).
 - Toolkit title and favourite buttons say "Zestaw", not "Przybornik".
 - Widgets (Phase 7) are paused until Maks has checked the new look.
+
+## Steady 3 · S3-1 Foundation (2026-12-20, branch claude/steady-3-discovery)
+
+- Minimum iOS raised to 26.0. Light mode forced in RootView.
+- One token source: `docs/redesign/02-visual-prototypes/tokens.json` → `Scripts/gen-tokens.py` → `Shared/Tokens.generated.swift`.
+  CI fails if the generated file is stale (`--check`).
+- Palette "Krem i miód" mapped onto the existing `Color.steady` names (light only), new stage/pearl colours. New contrast test pairs.
+- Fonts: Pally (display) + Nunito (text), downloaded by `Scripts/fetch-fonts.sh` in CI into `Shared/Fonts/` (gitignored, licence forbids
+  redistributing from a public repo). Text roles in `Typography.swift` scale with Dynamic Type.
+- Solar icons: `Scripts/gen-icons.py` + `Scripts/icons.txt` → `Assets.xcassets/Solar/` (template SVG). Use `Image.solar("name")`.
+- Screens themselves are not redesigned yet (S3-2+).

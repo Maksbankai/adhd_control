@@ -88,7 +88,7 @@ struct HomeView: View {
     private var topBar: some View {
         HStack {
             Text("Steady")
-                .font(.system(.title3, design: .rounded, weight: .bold))
+                .font(TextRole.pally(.bold, 20, .title3))
                 .foregroundStyle(Color.steady.accentStrong)
                 .accessibilityAddTraits(.isHeader)
             Spacer()

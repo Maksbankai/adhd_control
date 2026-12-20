@@ -65,11 +65,11 @@ struct QuickCalmView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text("Steady")
-                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .font(.custom("Pally-Bold", size: 13, relativeTo: .caption))
                 .foregroundStyle(Color.steady.onAccentFill.opacity(0.85))
             Spacer(minLength: 0)
             Text(entry.snapshot.strings.calmTitle)
-                .font(.system(.headline, design: .rounded, weight: .bold))
+                .font(.custom("Pally-Bold", size: 17, relativeTo: .headline))
                 .foregroundStyle(Color.steady.onAccentFill)
                 .fixedSize(horizontal: false, vertical: true)
             Text(entry.snapshot.strings.calmSubtitle)

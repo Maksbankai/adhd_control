@@ -2,7 +2,7 @@ name: Steady
 options:
   bundleIdPrefix: com.maksbankai
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "26.0"
   createIntermediateGroups: true
   # Polish is the default app language; English is the second localization.
   developmentLanguage: pl
@@ -71,6 +71,14 @@ targets:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: "Steady uses Face ID to keep your journal and plans private."
+        UIAppFonts:
+          - Pally-Regular.otf
+          - Pally-Medium.otf
+          - Pally-Bold.otf
+          - Nunito-Regular.otf
+          - Nunito-Medium.otf
+          - Nunito-SemiBold.otf
+          - Nunito-Bold.otf
         CFBundleURLTypes:
           - CFBundleURLName: com.maksbankai.steady
             CFBundleURLSchemes:
@@ -97,6 +105,14 @@ targets:
         CFBundleDisplayName: Steady
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts:
+          - Pally-Regular.otf
+          - Pally-Medium.otf
+          - Pally-Bold.otf
+          - Nunito-Regular.otf
+          - Nunito-Medium.otf
+          - Nunito-SemiBold.otf
+          - Nunito-Bold.otf
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

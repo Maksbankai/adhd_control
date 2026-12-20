@@ -43,6 +43,12 @@ jobs:
           xcodebuild -version
           echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
 
+      - name: Check generated tokens are fresh
+        run: python3 Scripts/gen-tokens.py --check
+
+      - name: Fetch fonts (Pally, Nunito from Fontshare)
+        run: bash Scripts/fetch-fonts.sh
+
       - name: Install XcodeGen
         run: |
           brew install xcodegen
@@ -145,6 +151,9 @@ jobs:
           fi
           xcodebuild -version
 
+      - name: Fetch fonts (Pally, Nunito from Fontshare)
+        run: bash Scripts/fetch-fonts.sh
+
       - name: Install XcodeGen and generate
         run: |
           brew install xcodegen
@@ -194,6 +203,9 @@ jobs:
             if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
           fi
           xcodebuild -version
+
+      - name: Fetch fonts (Pally, Nunito from Fontshare)
+        run: bash Scripts/fetch-fonts.sh
 
       - name: Install XcodeGen and generate
         run: |

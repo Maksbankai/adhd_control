@@ -23,7 +23,7 @@ CI replaces this file after every push whose unit and UI tests pass, so the link
 
 ## Requirements
 
-- Xcode 26 (CI uses Xcode 26.6 on `macos-26`). The minimum deployment target is iOS 17.0.
+- Xcode 26 (CI uses Xcode 26.6 on `macos-26`). The minimum deployment target is iOS 26.0. Fonts (Pally, Nunito) are not in the repo: run `bash Scripts/fetch-fonts.sh` before `xcodegen generate` (CI does it).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`.
 
 ## Build and test locally
@@ -89,3 +89,8 @@ docs/             research, PRD, UX spec, architecture, roadmap
 ```
 
 The crisis numbers in `Steady/Resources/crisis_resources.json` were last checked on 2026-12-09. They need to be checked again before each release. See `docs/ROADMAP.md`.
+
+## Credits
+
+- Icons: Solar Icon Set by 480 Design, CC BY 4.0 (via `@iconify-json/solar`).
+- Fonts: Pally (Indian Type Foundry, ITF Free Font License, fetched from Fontshare at build time) and Nunito (SIL OFL 1.1).

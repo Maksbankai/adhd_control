@@ -18,44 +18,55 @@ struct ThemeHex: Equatable, Sendable {
 /// Raw palette. Views never read this directly: use `Color.steady.*`.
 /// `DesignTokenContrastTests` checks the text/fill pairs in this table against WCAG AA.
 enum Palette {
-    // "Słoneczny poranek" (Maks chose option 4 on 2026-12-20): warm white, honey yellow, deep amber text.
-    static let backgroundPrimary   = ThemeHex(light: 0xFFFBF0, dark: 0x1A1710)
-    static let backgroundSecondary = ThemeHex(light: 0xFBF3E2, dark: 0x211D15)
-    static let surfacePrimary      = ThemeHex(light: 0xFFFFFF, dark: 0x26221A)
-    static let surfaceSecondary    = ThemeHex(light: 0xFBF5E8, dark: 0x2E2920)
+    // Steady 3, palette "Krem i miód" from Tokens.generated.swift. Light theme only for now, so the
+    // dark values repeat the light ones (the app also forces .light; widgets follow the system).
+    private static func one(_ hex: UInt32, highContrast: UInt32? = nil) -> ThemeHex {
+        ThemeHex(light: hex, dark: hex, lightHighContrast: highContrast, darkHighContrast: highContrast)
+    }
 
-    static let textPrimary   = ThemeHex(light: 0x2B2416, dark: 0xF7F1E2)
-    static let textSecondary = ThemeHex(light: 0x6A5F48, dark: 0xBDB29A,
-                                        lightHighContrast: 0x2B2416, darkHighContrast: 0xF7F1E2)
+    static let backgroundPrimary   = one(Tokens.Hex.bg)
+    static let backgroundSecondary = one(Tokens.Hex.bg2)
+    static let surfacePrimary      = one(Tokens.Hex.surface)
+    static let surfaceSecondary    = one(Tokens.Hex.bg2)
+
+    static let textPrimary   = one(Tokens.Hex.ink)
+    static let textSecondary = one(Tokens.Hex.ink2, highContrast: Tokens.Hex.ink)
     /// Non-text only (disabled glyphs, decoration). Never informational text.
-    static let textTertiary  = ThemeHex(light: 0xA89D86, dark: 0x857B66)
+    static let textTertiary  = one(0xA89D86)
 
-    /// Soft brand surfaces (orb, chart fills, illustration). Never text.
-    static let accentPrimary  = ThemeHex(light: 0xFFD866, dark: 0xFFC93C)
+    /// Soft brand surfaces (pearl glow, chart fills, illustration). Never text.
+    static let accentPrimary  = one(Tokens.Hex.glow)
     /// Accent text, icons, active states, control tints, outlines.
-    static let accentStrong   = ThemeHex(light: 0x8A5A00, dark: 0xFFD466)
-    /// Filled primary actions (main button, hero card, selected chip, widget). Always with `onAccentFill`.
-    static let accentFill     = ThemeHex(light: 0xFFC93C, dark: 0xFFC93C)
-    static let onAccentFill   = ThemeHex(light: 0x2B2416, dark: 0x2B2416)
-    /// Subtle accent backgrounds.
-    static let accentSoft     = ThemeHex(light: 0xFFF0C2, dark: 0x3D3418)
+    static let accentStrong   = one(Tokens.Hex.accentInk)
+    /// Filled primary actions (main pill, hero, selected chip, widget). Always with `onAccentFill`.
+    static let accentFill     = one(Tokens.Hex.accent)
+    static let onAccentFill   = one(Tokens.Hex.onAccent)
+    /// Subtle accent backgrounds (selected chip, hot orbit target, icon tiles).
+    static let accentSoft     = one(Tokens.Hex.soft)
 
     /// Clay decoration (non-text).
-    static let accentWarm     = ThemeHex(light: 0xC68A6B, dark: 0xB07A5E)
+    static let accentWarm     = one(0xC68A6B)
     /// Clay when it has to carry text or an icon.
-    static let accentWarmText = ThemeHex(light: 0x9A5B3C, dark: 0xD9A486)
+    static let accentWarmText = one(0x9A5B3C)
+
+    /// Full-screen stage gradient for exercises and Emergency Mode.
+    static let stageFrom = one(Tokens.Hex.stageFrom)
+    static let stageTo   = one(Tokens.Hex.stageTo)
+    /// The pearl's gradient stops and glow.
+    static let pearl1 = one(Tokens.Hex.pearl1)
+    static let pearl2 = one(Tokens.Hex.pearl2)
+    static let pearl3 = one(Tokens.Hex.pearl3)
 
     /// Danger only: "I'm in danger", emergency calls, critical safety warnings.
-    static let danger   = ThemeHex(light: 0xB3261E, dark: 0xC8372E)
-    static let onDanger = ThemeHex(light: 0xFFFFFF, dark: 0xFFFFFF)
-    /// Danger-coloured text, icons and outlines drawn on a surface (outline button, toolbar capsule).
-    /// Lighter in dark mode, where the fill red is below 4.5:1 as text.
-    static let dangerOnSurface = ThemeHex(light: 0xB3261E, dark: 0xFF8A80)
+    static let danger   = one(Tokens.Hex.danger)
+    static let onDanger = one(Tokens.Hex.onDanger)
+    /// Danger-coloured text, icons and outlines drawn on a surface (SOS pill).
+    static let dangerOnSurface = one(Tokens.Hex.danger)
 
-    static let border       = ThemeHex(light: 0xEFE6D2, dark: 0x3A342A,
-                                       lightHighContrast: 0x8F846C, darkHighContrast: 0x7A705C)
+    /// Hairlines between editorial rows and around surfaces.
+    static let border       = one(0xE6DED2, highContrast: 0x8F846C)
     /// Field and control outlines: at least 3:1 against surfaces (WCAG 1.4.11).
-    static let borderStrong = ThemeHex(light: 0x8F846C, dark: 0x7A705C)
+    static let borderStrong = one(0x8F846C)
 }
 
 extension Color {
@@ -75,6 +86,11 @@ extension Color {
         static let accentSoft = Color(Palette.accentSoft)
         static let accentWarm = Color(Palette.accentWarm)
         static let accentWarmText = Color(Palette.accentWarmText)
+        static let stageFrom = Color(Palette.stageFrom)
+        static let stageTo = Color(Palette.stageTo)
+        static let pearl1 = Color(Palette.pearl1)
+        static let pearl2 = Color(Palette.pearl2)
+        static let pearl3 = Color(Palette.pearl3)
         static let danger = Color(Palette.danger)
         static let onDanger = Color(Palette.onDanger)
         static let dangerOnSurface = Color(Palette.dangerOnSurface)
