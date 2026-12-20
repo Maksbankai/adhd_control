@@ -12688,6 +12688,23 @@
           }
         }
       }
+    },
+    "settings.widgetGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget data: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane widżetów: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

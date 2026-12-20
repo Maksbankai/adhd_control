@@ -3,15 +3,61 @@ import Foundation
 /// The only data the widget extension can see. Written by the app into the App Group
 /// container; never contains journal text, triggers, intensity, plans or contacts.
 enum WidgetShared {
+    /// The group in the entitlements we ship. Sideloaders (AltStore, SideStore) re-sign with a free
+    /// Apple ID and rename it, typically by appending the team ID, so never use this alone.
     static let appGroup = "group.com.maksbankai.steady"
     static let fileName = "widget-snapshot.json"
     static let maxShortcuts = 3
 
-    /// nil when the App Group is not available (unsigned build, unit tests, failed re-signing).
+    /// The App Group this install can really open, or nil (unsigned build, unit tests, failed re-signing).
+    static let resolvedAppGroup: String? = {
+        let candidates = [appGroup] + sideloadedGroups(in: .main) + sideloadedGroups(in: containingApp)
+            + provisionedGroups(in: .main) + provisionedGroups(in: containingApp)
+        var seen = Set<String>()
+        for group in candidates where seen.insert(group).inserted {
+            if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil {
+                return group
+            }
+        }
+        return nil
+    }()
+
     static var fileURL: URL? {
-        FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
+        guard let group = resolvedAppGroup else { return nil }
+        return FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: group)?
             .appendingPathComponent(fileName)
+    }
+
+    /// For an extension (Steady.app/PlugIns/X.appex) the app bundle two levels up; nil in the app itself.
+    private static var containingApp: Bundle? {
+        let url = Bundle.main.bundleURL
+        guard url.pathExtension == "appex" else { return nil }
+        return Bundle(url: url.deletingLastPathComponent().deletingLastPathComponent())
+    }
+
+    /// AltStore and SideStore write the renamed groups into Info.plist under ALTAppGroups.
+    private static func sideloadedGroups(in bundle: Bundle?) -> [String] {
+        let groups = bundle?.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        return groups.sorted { a, b in a.hasPrefix(appGroup) && !b.hasPrefix(appGroup) }
+    }
+
+    /// Last resort: the application-groups entitlement in embedded.mobileprovision.
+    static func provisionedGroups(in bundle: Bundle?) -> [String] {
+        guard let url = bundle?.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return groups(inProvisioningProfile: data)
+    }
+
+    /// A provisioning profile is a signed blob with a plain XML plist inside.
+    static func groups(inProvisioningProfile data: Data) -> [String] {
+        guard let text = String(data: data, encoding: .isoLatin1),
+              let start = text.range(of: "<?xml"),
+              let end = text.range(of: "</plist>", range: start.lowerBound..<text.endIndex),
+              let xml = String(text[start.lowerBound..<end.upperBound]).data(using: .isoLatin1),
+              let plist = try? PropertyListSerialization.propertyList(from: xml, format: nil) as? [String: Any],
+              let entitlements = plist["Entitlements"] as? [String: Any] else { return [] }
+        return entitlements["com.apple.security.application-groups"] as? [String] ?? []
     }
 }
 

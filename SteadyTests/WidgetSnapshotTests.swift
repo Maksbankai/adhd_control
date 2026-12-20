@@ -50,4 +50,21 @@ struct WidgetSnapshotTests {
         #expect(!json.contains("secret"))
         #expect(snapshot.strings.calmTitle == "I need to calm down")
     }
+
+    @Test func readsAppGroupsFromProvisioningProfile() {
+        let xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0"><dict><key>Entitlements</key><dict>
+        <key>com.apple.security.application-groups</key>
+        <array><string>group.com.maksbankai.steady.ABCDE12345</string></array>
+        </dict></dict></plist>
+        """
+        var blob = Data([0x30, 0x80, 0x06, 0x09])
+        blob.append(xml.data(using: .utf8)!)
+        blob.append(Data([0x00, 0x00, 0xA0]))
+        #expect(WidgetShared.groups(inProvisioningProfile: blob) == ["group.com.maksbankai.steady.ABCDE12345"])
+        #expect(WidgetShared.groups(inProvisioningProfile: Data("junk".utf8)).isEmpty)
+    }
 }
+

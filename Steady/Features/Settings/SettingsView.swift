@@ -236,6 +236,13 @@ private struct SettingsForm: View {
                     .foregroundStyle(Color.steady.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .listRowBackground(Color.steady.surfacePrimary)
+                // Helps check sideloaded installs: the widget only sees favourites when this group opens.
+                Text(L10n.f("settings.widgetGroup", WidgetShared.resolvedAppGroup ?? "—"))
+                    .textRole(.metadata)
+                    .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .listRowBackground(Color.steady.surfacePrimary)
+                    .accessibilityIdentifier("settings.widgetGroup")
             } header: {
                 sectionHeader(L10n.tr("settings.about"))
             }
