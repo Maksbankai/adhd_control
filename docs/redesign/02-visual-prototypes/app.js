@@ -1,7 +1,7 @@
 {
 const $ = s => document.querySelector(s);
 let T, I, concept = 'A', pal = 'miod';
-try { concept = localStorage.getItem('st3c') || 'A'; pal = localStorage.getItem('st3p') || 'miod'; } catch (e) {}
+try { concept = localStorage.getItem('st3c') || 'F'; pal = localStorage.getItem('st3p') || 'miod'; } catch (e) {}
 
 const ic = (n, v = 'linear') => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n + '-' + v] || I[n + '-linear'] || ''}</svg>`;
 const sb = `<div class="sb"><span>21:14</span><span>100%</span></div>`;
@@ -98,7 +98,44 @@ const C = {
       <div class="grow"></div><button class="pill" style="margin-bottom:6px">Zapisz</button></div>` + tabs())]
   ]
 };
-const CON = { A, B, C };
+
+/* ----- final direction: B + C typography ----- */
+const head = (t, sub = '') => `<div style="margin-top:14px">${sub ? `<p class="hi" style="margin:0 0 2px">${sub}</p>` : ''}<p class="dsp">${t}</p></div>`;
+const seg = (a, b) => `<div class="seg2"><span class="on">${a}</span><span>${b}</span></div>`;
+const F = {
+  name: 'B + C · Финал', short: 'Финал',
+  about: ['Твой выбор: орбита на главном, типографика журнала во всех остальных разделах, палитра «Krem i miód».', 'Жемчужину на первом экране можно реально тащить к цели. При крупном шрифте орбита превращается в спокойный список, чтобы ничего не налезало.', 'Дальше: мелкие правки по твоим комментам, потом финальная спецификация и код.'],
+  screens: [
+    ['Start · тащи жемчужину', () => phone('fin', top() + `<div class="body" style="align-items:center;text-align:center"><p class="hi">Dobry wieczór, Maks</p><p class="q fq">Co robimy?</p>
+      <div class="grow" style="display:grid;place-items:center">${orbit(112)}</div>
+      <p class="cap fc" style="margin:-4px 0 10px">Przeciągnij perłę do celu albo dotknij ikony</p>
+      <button class="pill" style="margin-bottom:4px">Muszę się uspokoić ${ic('arrow-right')}</button></div>` + tabs())],
+    ['Start · крупный шрифт', () => phone('big', top() + `<div class="body"><p class="hi" style="font-size:19px">Dobry wieczór</p><p class="q" style="font-size:36px">Co robimy?</p>
+      <div style="display:flex;justify-content:center;margin:10px 0">${pearl(70, false)}</div>
+      <button class="pill" style="min-height:64px;font-size:21px">Muszę się uspokoić</button>
+      <ul class="ed big" style="padding:0;margin:12px 0 0">${sats.map(s => `<li>${ic(s[0], 'bold-duotone')}<span>${s[1]}</span></li>`).join('')}</ul></div>` + tabs())],
+    ['Zestaw', () => phone('', top() + `<div class="body">${head('Zestaw')}${seg('Moje', 'Wszystkie')}
+      <ul class="ed" style="padding:0;margin:6px 0 0">${[['Wolny wydech', '2 min', 1], ['5-4-3-2-1', '3 min', 1], ['Zimna woda na dłonie', '1 min', 0], ['Rozluźnij ramiona', '4 min', 0], ['Jeśli piszę wściekłą wiadomość…', 'plan', 0]].map((e, i) => `<li><b>0${i + 1}</b><span>${e[0]}</span><small>${e[1]}</small>${e[2] ? `<i class="star">${ic('stars-minimalistic', 'bold')}</i>` : ''}</li>`).join('')}</ul></div>` + tabs(1))],
+    ['Dziennik', () => phone('', top() + `<div class="body">${head('Dziennik', 'Grudzień')}
+      <ul class="ed" style="padding:0;margin:10px 0 0">${[['20', 'Złość', '7 → 3', 'Wolny wydech pomógł'], ['18', 'Lęk', '6 → 4', 'Po rozmowie z szefem'], ['15', 'Spokój', '2', 'Spacer wieczorem'], ['12', 'Wstyd', '8 → 5', 'Plan „nie piszę od razu”']].map(e => `<li style="align-items:flex-start"><b class="dn">${e[0]}</b><span><span class="et">${e[1]} <em>${e[2]}</em></span><small style="display:block">${e[3]}</small></span></li>`).join('')}</ul>
+      <div class="grow"></div><button class="pill ghost" style="margin-bottom:6px">${ic('add-circle')} Nowy wpis</button></div>` + tabs(2))],
+    ['Przegląd', () => phone('', top() + `<div class="body">${head('Przegląd', 'Ostatnie 7 dni')}
+      <p class="q" style="font-size:24px;margin:14px 0">Po ćwiczeniu napięcie spadało średnio o <span class="hl">4 punkty</span>.</p>
+      <div class="bars">${[['pn', 3], ['wt', 0], ['śr', 6], ['cz', 2], ['pt', 7], ['sb', 0], ['nd', 4]].map(d => `<div><i style="height:${d[1] * 13 + 4}px"></i><small>${d[0]}</small></div>`).join('')}</div>
+      <p class="cap" style="text-align:left;margin-top:8px">Najczęściej wieczorem. Najlepiej działał wolny wydech.</p></div>` + tabs(3))],
+    ['Ustawienia', () => phone('', top() + `<div class="body">${head('Ustawienia')}
+      <ul class="ed set" style="padding:0;margin:8px 0 0">${[['Język', 'Polski'], ['Dźwięki', 'Wł.'], ['Wibracje', 'Wł.'], ['Tryb przeciążenia', 'Wył.'], ['Blokada aplikacji', 'Face ID'], ['Moje dane', ''], ['O aplikacji', '']].map(e => `<li><span>${e[0]}</span><small>${e[1]}</small>${ic('alt-arrow-right')}</li>`).join('')}</ul></div>` + tabs(4))],
+    ['Plan bezpieczeństwa', () => phone('', top() + `<div class="body">${head('Mój plan', 'Na naprawdę trudne chwile')}
+      <ol class="ed" style="padding:0;margin:8px 0 0">${['Po czym poznaję, że jest źle', 'Co mogę zrobić sam', 'Co mnie odciąga', 'Do kogo piszę', 'Profesjonalna pomoc', 'Bezpieczne miejsce', 'Dla czego warto'].map((e, i) => `<li><b>${i + 1}</b><span style="font-size:17px">${e}</span>${ic('alt-arrow-right')}</li>`).join('')}</ol></div>` + tabs(0))],
+    ['Emergency · проверка', () => phone('stage', `<div class="bar1"><button class="iconbtn" aria-label="Zamknij">${ic('close-circle')}</button><span class="cap" style="font-weight:700;color:var(--ink)">Krok 1 z 4</span><span style="width:52px"></span></div>
+      <div class="body"><div class="grow" style="display:flex;flex-direction:column;justify-content:center"><p class="dsp" style="font-size:31px;overflow-wrap:anywhere">Czy jesteś teraz w niebezpieczeństwie?</p><p class="hi" style="color:var(--ink)">Odpowiedz szczerze. To zostaje tylko na twoim telefonie.</p></div>
+      <button class="pill danger" style="margin-bottom:10px">Tak, potrzebuję pomocy</button><button class="pill ghost" style="margin-bottom:10px">Nie</button><button class="pill ghost" style="margin-bottom:22px;background:transparent;border-color:transparent">Nie wiem</button></div>`)],
+    ['Онбординг', () => phone('', `<div class="body" style="text-align:center;align-items:center"><div class="grow" style="display:grid;place-items:center">${pearl(120)}</div>
+      <p class="dsp">Cześć. Jestem Steady.</p><p class="hi" style="margin:10px 0 24px">Pomagam zejść z emocji, kiedy jest ich za dużo. Bez kont, bez chmury, tylko ty i telefon.</p>
+      <button class="pill" style="margin-bottom:10px">Zaczynamy</button><div class="dots3"><i class="on"></i><i></i><i></i></div></div>`)]
+  ]
+};
+const CON = { F, A, B, C };
 
 /* ----- render ----- */
 function applyPal() {
@@ -136,21 +173,30 @@ function breathe(root, autoplay) {
   loops.push(stop);
   return { start, stop };
 }
+function dragPearl(ph) {
+  const pe = ph.querySelector('.pearl'), box = pe.closest('.pw').parentElement, satsEl = [...ph.querySelectorAll('.sat')], q = ph.querySelector('.fq'), c = ph.querySelector('.fc');
+  let sx, sy, on = false, hot = -1;
+  const reset = () => { pe.style.animation = ''; pe.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1)'; pe.style.transform = ''; satsEl.forEach(x => x.classList.remove('hot')); q.textContent = 'Co robimy?'; c.textContent = 'Przeciągnij perłę do celu albo dotknij ikony'; };
+  pe.addEventListener('pointerdown', e => { on = true; sx = e.clientX; sy = e.clientY; pe.setPointerCapture(e.pointerId); pe.style.transition = 'none'; pe.style.animation = 'none'; });
+  pe.addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; pe.style.transform = `translate(${dx}px,${dy}px)`; const pr = pe.getBoundingClientRect(); hot = -1; satsEl.forEach((s, j) => { const r = s.querySelector('span').getBoundingClientRect(); const d = Math.hypot(r.left + r.width / 2 - (pr.left + pr.width / 2), r.top + r.height / 2 - (pr.top + pr.height / 2)); const h = d < 80; s.classList.toggle('hot', h); if (h) hot = j; }); if (hot >= 0) { q.textContent = ['Oddech · 2 min', 'Check-in · 10 s', 'Mój plan', 'Zestaw'][hot]; c.textContent = 'Puść, żeby zacząć'; } else { q.textContent = 'Co robimy?'; c.textContent = 'Przeciągnij perłę do celu albo dotknij ikony'; } });
+  pe.addEventListener('pointerup', () => { on = false; if (hot >= 0) { q.textContent = ['Zaczynamy oddech', 'Otwieram check-in', 'Otwieram plan', 'Otwieram zestaw'][hot]; setTimeout(reset, 1400); } else reset(); });
+}
 function bind() {
   loops.splice(0).forEach(f => f());
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.slot').forEach((slot, i) => {
     const ph = slot.querySelector('.ph');
     // hold to breathe on home pearls
-    if (i === 0 && concept !== 'C') {
+    if (i === 0 && concept !== 'C' && concept !== 'F') {
       const b = breathe(ph, false), pe = ph.querySelector('.pearl');
       pe.addEventListener('pointerdown', e => { e.preventDefault(); b.start(); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => pe.addEventListener(ev, () => b.stop()));
       pe.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); b.start(); } });
       pe.addEventListener('keyup', () => b.stop());
     }
-    if (i === 1 && concept !== 'B') breathe(ph, !reduce);
-    if (i === 2) {
+    if (i === 1 && concept !== 'B' && concept !== 'F') breathe(ph, !reduce);
+    if (concept === 'F' && i === 0) dragPearl(ph);
+    if (i === 2 && ph.querySelector('.ex-p')) {
       const b = breathe(ph, !reduce), pb = ph.querySelector('.ex-p'), rp = ph.querySelector('.rp');
       let playing = !reduce;
       pb.onclick = () => { playing = !playing; playing ? b.start() : b.stop(); pb.innerHTML = playing ? ic('pause', 'bold') : ic('play', 'bold'); pb.setAttribute('aria-label', playing ? 'Pauza' : 'Wznów'); };
@@ -201,5 +247,5 @@ function cmp() {
     CMP.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${v}/10<div class="bar" style="width:${v * 10}%"></div></td>`).join('')}</tr>`).join('') +
     `<tr><td><b>Мой совет</b></td><td colspan="3">A как основа (жемчужина + одна кнопка), а для Дневника и Статистики взять типографику из C. B — только жест «потяни к цели», как бонус.</td></tr>`;
 }
-Promise.all([fetch('tokens.json').then(r => r.json()), fetch('icons.json').then(r => r.json())]).then(([t, i]) => { T = t; I = i; if (!T.palettes[pal]) pal = 'miod'; if (!CON[concept]) concept = 'A'; render(); cmp(); });
+Promise.all([fetch('tokens.json').then(r => r.json()), fetch('icons.json').then(r => r.json())]).then(([t, i]) => { T = t; I = i; if (!T.palettes[pal]) pal = 'miod'; if (!CON[concept]) concept = 'F'; render(); cmp(); });
 }

@@ -105,3 +105,21 @@ td .bar{height:8px;border-radius:4px;background:#2B2724;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.pearl,.pearl::after,.ambient .pearl{animation:none!important;transition:none!important}}
 .pill svg{width:20px;height:20px;flex:none}
 .ph svg{flex:none}
+
+.seg2{display:inline-flex;margin:14px 0 4px;background:var(--bg2);border-radius:999px;padding:3px}
+.seg2 span{padding:8px 16px;border-radius:999px;font:700 14px Nunito;color:var(--ink2)}
+.seg2 span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ed li svg{width:20px;height:20px;color:var(--ink2)}
+.ed li .star svg{color:var(--accentInk);width:18px;height:18px}
+.ed .dn{font:700 30px/1 Pally;color:var(--ink);width:44px}
+.ed .et{font:700 19px Pally}.ed em{font:700 15px Nunito;font-style:normal;color:var(--accentInk);margin-left:6px}
+.ed.set li span{font:700 17px Nunito}
+.ed.big li{gap:12px;padding:16px 0}.ed.big li svg{width:28px;height:28px;color:var(--accentInk)}.ed.big li span{font-size:24px}
+.hl{background:linear-gradient(transparent 58%,var(--accent) 58%)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:6px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bars i{width:100%;border-radius:8px 8px 4px 4px;background:var(--accent)}
+.bars small{font:700 12px Nunito;color:var(--ink2)}
+.pill.danger{background:#B3261E;color:#fff;box-shadow:0 3px 0 #7d1a15}
+.dots3{display:flex;gap:6px;margin-bottom:20px}.dots3 i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--ink) 20%,transparent)}.dots3 i.on{background:var(--ink);width:22px;border-radius:4px}
+.fin .pearl{cursor:grab;z-index:2}
