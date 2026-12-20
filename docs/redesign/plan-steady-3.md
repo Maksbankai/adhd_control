@@ -741,8 +741,8 @@ Give the user space to think, space to breathe, and one clear next step.
    eye has an anchor. Harmonious colours and purposeful animation, as in Headspace, How We Feel and Apple Fitness.
    Not taken from them: Fitness rings and streaks (no gamification), emotion colours that use red (red is danger
    only), swipe-only interactions (every gesture has a button).
-9. **Liked reference:** the pearl on cream (`references/ref-liked-pearl.png`). Keep the object and the cream; drop the
-   low-contrast monospace text and the hamburger menu. Rejected: dense dashboards (`references/ref-rejected-cluttered.png`).
+9. **Liked reference:** the pearl on cream (kept in project files, not in this public repo). Keep the object and the cream; drop the
+   low-contrast monospace text and the hamburger menu. Rejected: dense dashboards (project files).
 10. **Prototypes** are interactive HTML pages that open on the phone. They must match the later SwiftUI result: one
     shared token file (colours, type scale, spacing, radii, motion) feeds both the HTML and the Swift code, and CI
     screenshots of the SwiftUI screens are compared with the prototype.
