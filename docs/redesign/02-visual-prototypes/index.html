@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steady 3: три концепта</title>
+<meta name="claude:search" content="Interactive phone prototypes of a calm-app redesign in three concepts: an organic glowing pearl, a spatial orbit interface and an editorial typographic layout. The viewer switches concept and one of six light palettes and can hold the pearl to breathe, drag a check-in dot and play an exercise.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+  <h1>Steady 3: три концепта</h1>
+  <p>Один и тот же продукт тремя способами. Выбери концепт и палитру. Жемчужину можно зажать, точку чек-ина двигать, упражнение запускать. Шрифты Pally (заголовки) и Nunito (текст), иконки Solar. Всё в светлой теме.</p>
+  <div class="ctl" role="group" aria-label="Концепт" id="concepts"></div>
+  <div class="ctl pal" role="group" aria-label="Палитра" id="palettes"></div>
+</header>
+<section class="about" id="about"></section>
+<div class="rail" id="rail" tabindex="0" aria-label="Экраны"></div>
+<div class="railnav"><button id="prev" aria-label="Назад">←</button><button id="next" aria-label="Вперёд">→</button></div>
+<section class="cmp">
+  <h2>Сравнение</h2>
+  <div class="scroll"><table id="cmp"></table></div>
+  <p class="note">Тексты на экранах — пример. Все пары цветов текст/фон в палитрах проверены на WCAG AA (не ниже 4.5:1). Красный только у SOS.</p>
+</section>
+<script src="app.js"></script>
+</body></html>
