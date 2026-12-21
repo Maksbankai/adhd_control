@@ -50,6 +50,7 @@ final class NavigationUITests: SteadyUITestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("test thought")
+        app.node("pearl.title").tap() // dismiss the keyboard so the button is visible
         app.tapElement("pearl.release")
         XCTAssertTrue(app.waitFor("pearl.released", timeout: 10), "The thought was not released")
         app.tapElement("pearl.close")
