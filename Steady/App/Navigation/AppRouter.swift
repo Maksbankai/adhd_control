@@ -7,6 +7,17 @@ enum AppTab: String, CaseIterable, Hashable {
 
     var titleKey: String { "tab.\(rawValue)" }
 
+    /// Solar icon for the tab bar (spec §3 TabBar).
+    var solarIcon: String {
+        switch self {
+        case .home: return "home-2-linear"
+        case .toolkit: return "widget-4-linear"
+        case .journal: return "notebook-linear"
+        case .insights: return "chart-2-linear"
+        case .settings: return "settings-linear"
+        }
+    }
+
     var symbol: String {
         switch self {
         case .home: return "house"

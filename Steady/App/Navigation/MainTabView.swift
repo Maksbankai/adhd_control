@@ -10,7 +10,7 @@ struct MainTabView: View {
         @Bindable var router = env.router
         TabView(selection: $router.selectedTab) {
             HomeView()
-                .tabItem { Label(L10n.tr(AppTab.home.titleKey), systemImage: AppTab.home.symbol) }
+                .tabItem { Label { Text(L10n.tr(AppTab.home.titleKey)) } icon: { Image.solar(AppTab.home.solarIcon) } }
                 .tag(AppTab.home)
 
             NavigationStack(path: $router.toolkitPath) {
@@ -21,28 +21,28 @@ struct MainTabView: View {
                         }
                     }
             }
-            .tabItem { Label(L10n.tr(AppTab.toolkit.titleKey), systemImage: AppTab.toolkit.symbol) }
+            .tabItem { Label { Text(L10n.tr(AppTab.toolkit.titleKey)) } icon: { Image.solar(AppTab.toolkit.solarIcon) } }
             .tag(AppTab.toolkit)
 
             NavigationStack {
                 JournalListView()
                     .persistentDangerAccess()
             }
-            .tabItem { Label(L10n.tr(AppTab.journal.titleKey), systemImage: AppTab.journal.symbol) }
+            .tabItem { Label { Text(L10n.tr(AppTab.journal.titleKey)) } icon: { Image.solar(AppTab.journal.solarIcon) } }
             .tag(AppTab.journal)
 
             NavigationStack {
                 StatsView()
                     .persistentDangerAccess()
             }
-            .tabItem { Label(L10n.tr(AppTab.insights.titleKey), systemImage: AppTab.insights.symbol) }
+            .tabItem { Label { Text(L10n.tr(AppTab.insights.titleKey)) } icon: { Image.solar(AppTab.insights.solarIcon) } }
             .tag(AppTab.insights)
 
             NavigationStack {
                 SettingsView()
                     .persistentDangerAccess()
             }
-            .tabItem { Label(L10n.tr(AppTab.settings.titleKey), systemImage: AppTab.settings.symbol) }
+            .tabItem { Label { Text(L10n.tr(AppTab.settings.titleKey)) } icon: { Image.solar(AppTab.settings.solarIcon) } }
             .tag(AppTab.settings)
         }
         .tint(Color.steady.accentStrong)
