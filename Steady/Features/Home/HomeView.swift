@@ -35,7 +35,7 @@ struct HomeView: View {
                     PearlReleaseView(hapticsOn: profiles.first?.hapticsEnabled ?? true) {
                         setPearl(open: false)
                     }
-                    .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: 104))
+                    .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: 128))
                     .zIndex(2)
                 }
             }

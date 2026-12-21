@@ -51,7 +51,9 @@ struct RootView: View {
                 LockedView()
                     .transition(.opacity)
             }
-            if phase != .active && !env.launch.isUITesting {
+            // Only in the background (app switcher snapshot). Not on .inactive, which also happens when
+            // Control Center or Notification Center is pulled down over the app.
+            if phase == .background && !env.launch.isUITesting {
                 PrivacyCover()
             }
         }
@@ -118,9 +120,7 @@ struct PrivacyCover: View {
         ZStack {
             Color.steady.backgroundPrimary.ignoresSafeArea()
             VStack(spacing: Spacing.m) {
-                Image(systemName: "circle.circle")
-                    .font(.largeTitle)
-                    .foregroundStyle(Color.steady.accentStrong)
+                PearlView(size: 96)
                 Text("Steady")
                     .font(TextRole.pally(.bold, 28, .title))
                     .foregroundStyle(Color.steady.accentStrong)

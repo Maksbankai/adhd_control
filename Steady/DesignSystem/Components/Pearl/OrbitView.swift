@@ -22,15 +22,17 @@ enum OrbitPhase: Equatable {
 }
 
 /// Start (spec §4.1; Maks 2026-12-21: keep the orbit, the pearl must not duplicate the buttons).
-/// Pearl in the centre, 4 targets on a dashed circle (top, right, bottom, left).
+/// Pearl in the centre, 4 targets on a dashed circle that turns very slowly (one turn in 3 minutes).
 /// Tap a target to open it, or drag the pearl onto a target and let go. Tap the pearl itself to open
-/// "Let go of a thought". When it opens (`scattered`), the targets fly outward and the pearl swells,
-/// while the next screen grows out of the pearl as a circle (see `CircleReveal`).
+/// "Let go of a thought". The pearl is heavy: it trails the finger on a soft spring and squashes along the
+/// direction of movement like a bubble, wobbling back when released. Hot targets use hysteresis so the
+/// pearl does not flicker on the edge. When it opens (`scattered`), the targets fly outward and the pearl swells.
+/// Reduce Motion / sensory mode: no turning, no wobble, the pearl follows the finger directly.
 struct OrbitView: View {
     let targets: [OrbitTarget]
     @Binding var phase: OrbitPhase
-    var radius: CGFloat = 112
-    var pearlSize: CGFloat = 104
+    var radius: CGFloat = 132
+    var pearlSize: CGFloat = 128
     var scattered: Bool = false
     var onPearlTap: () -> Void
     /// The pearl's centre in global coordinates, for the circle reveal.
@@ -39,58 +41,88 @@ struct OrbitView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
     @State private var offset: CGSize = .zero
+    @State private var stretch: CGFloat = 0
+    @State private var stretchAngle: Double = 0
+    @State private var dragging = false
+    /// Orbit angle frozen while dragging, so targets don't slide away under the pearl.
+    @State private var frozenAngle: Double?
+    @State private var angleShift: Double = 0
     @State private var opened = 0
 
     private var calm: Bool { reduceMotion || sensoryMode }
-    private var side: CGFloat { radius * 2 + 96 }
+    private var side: CGFloat { radius * 2 + 80 }
+    private static let secondsPerTurn = 180.0
+    private static let enterHot: CGFloat = 70
+    private static let leaveHot: CGFloat = 100
 
     var body: some View {
-        ZStack {
-            Circle()
-                .strokeBorder(Color.steady.textPrimary.opacity(0.16),
-                              style: StrokeStyle(lineWidth: 1.5, dash: [5, 6]))
-                .frame(width: radius * 2, height: radius * 2)
-                .scaleEffect(scattered ? 1.5 : 1)
-                .opacity(scattered ? 0 : 1)
-                .animation(calm ? nil : .easeOut(duration: 0.5), value: scattered)
-                .accessibilityHidden(true)
-
-            ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
-                OrbitTargetButton(target: target, isHot: phase == .hot(index))
-                    .offset(position(of: index, spread: scattered ? 1.9 : 1))
-                    .scaleEffect(scattered ? 0.6 : 1)
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || frozenAngle != nil || scattered)) { context in
+            let angle = orbitAngle(at: context.date)
+            ZStack {
+                Circle()
+                    .strokeBorder(Color.steady.textPrimary.opacity(0.16),
+                                  style: StrokeStyle(lineWidth: 1.5, dash: [5, 6]))
+                    .frame(width: radius * 2, height: radius * 2)
+                    .rotationEffect(.degrees(angle))
+                    .scaleEffect(scattered ? 1.5 : 1)
                     .opacity(scattered ? 0 : 1)
-                    .animation(calm ? nil : .spring(response: 0.55, dampingFraction: 0.8)
-                        .delay(scattered ? Double(index) * 0.04 : 0.15 + Double(index) * 0.04), value: scattered)
-            }
+                    .animation(calm ? nil : .easeOut(duration: 0.5), value: scattered)
+                    .accessibilityHidden(true)
 
-            PearlView(size: pearlSize, state: pearlState)
-                .scaleEffect(scattered ? 1.5 : 1)
-                .animation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.75), value: scattered)
-                .offset(offset)
-                .frame(width: pearlSize + 24, height: pearlSize + 24)
-                .contentShape(Circle())
-                .onGeometryChange(for: CGPoint.self) {
-                    let f = $0.frame(in: .global); return CGPoint(x: f.midX, y: f.midY)
-                } action: { onPearlCenter($0) }
-                .gesture(pearlGesture)
-                .accessibilityElement()
-                .accessibilityLabel(L10n.tr("pearl.label"))
-                .accessibilityHint(L10n.tr("pearl.hint"))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { onPearlTap() }
-                .accessibilityIdentifier("home.pearl")
-                .zIndex(1)
+                ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
+                    OrbitTargetButton(target: target, isHot: phase == .hot(index))
+                        .offset(position(of: index, angle: angle, spread: scattered ? 1.9 : 1))
+                        .scaleEffect(scattered ? 0.6 : 1)
+                        .opacity(scattered ? 0 : 1)
+                        .animation(calm ? nil : .spring(response: 0.55, dampingFraction: 0.8)
+                            .delay(scattered ? Double(index) * 0.04 : 0.15 + Double(index) * 0.04), value: scattered)
+                }
+
+                pearl
+            }
+            .frame(width: side, height: side)
         }
-        .frame(width: side, height: side)
         .sensoryFeedback(.selection, trigger: hotIndex)
         .sensoryFeedback(.success, trigger: opened)
     }
 
-    /// Target i sits at angle i × 90° starting from the top, clockwise.
-    private func position(of index: Int, spread: CGFloat = 1) -> CGSize {
-        let angle = (Double(index) * 90 - 90) * .pi / 180
-        return CGSize(width: cos(angle) * radius * spread, height: sin(angle) * radius * spread)
+    private var pearl: some View {
+        PearlView(size: pearlSize, state: pearlState)
+            // Bubble squash along the direction of travel (rotate, stretch, rotate back).
+            .rotationEffect(.radians(stretchAngle))
+            .scaleEffect(x: 1 + stretch, y: 1 - stretch * 0.7)
+            .rotationEffect(.radians(-stretchAngle))
+            .scaleEffect(scattered ? 1.5 : 1)
+            .animation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.75), value: scattered)
+            .offset(offset)
+            .frame(width: pearlSize + 24, height: pearlSize + 24)
+            .contentShape(Circle())
+            .onGeometryChange(for: CGPoint.self) {
+                let f = $0.frame(in: .global); return CGPoint(x: f.midX, y: f.midY)
+            } action: { onPearlCenter($0) }
+            .gesture(pearlGesture)
+            .accessibilityElement()
+            .accessibilityLabel(L10n.tr("pearl.label"))
+            .accessibilityHint(L10n.tr("pearl.hint"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onPearlTap() }
+            .accessibilityIdentifier("home.pearl")
+            .zIndex(1)
+    }
+
+    // MARK: - Geometry
+
+    private func orbitAngle(at date: Date) -> Double {
+        if calm { return 0 }
+        if let frozenAngle { return frozenAngle }
+        let raw = date.timeIntervalSinceReferenceDate / Self.secondsPerTurn * 360
+        return (raw + angleShift).truncatingRemainder(dividingBy: 360)
+    }
+
+    /// Target i sits at i × 90° from the top, clockwise, plus the slow orbit angle.
+    private func position(of index: Int, angle: Double, spread: CGFloat = 1) -> CGSize {
+        let a = (Double(index) * 90 - 90 + angle) * .pi / 180
+        return CGSize(width: cos(a) * radius * spread, height: sin(a) * radius * spread)
     }
 
     private var hotIndex: Int? {
@@ -106,16 +138,36 @@ struct OrbitView: View {
         }
     }
 
+    // MARK: - Gesture
+
     private var pearlGesture: some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { value in
                 let distance = hypot(value.translation.width, value.translation.height)
-                guard distance > 8 || phase != .idle else { return }
-                offset = value.translation
-                phase = nearestTarget(to: value.translation).map { .hot($0) } ?? .dragging
+                guard distance > 8 || dragging else { return }
+                if !dragging {
+                    dragging = true
+                    frozenAngle = orbitAngle(at: Date())
+                }
+                let angle = frozenAngle ?? 0
+                if calm {
+                    offset = value.translation
+                } else {
+                    // Heavy: the pearl trails the finger on a soft spring.
+                    withAnimation(.interactiveSpring(response: 0.42, dampingFraction: 0.72)) {
+                        offset = value.translation
+                    }
+                    let speed = hypot(value.velocity.width, value.velocity.height)
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                        stretch = min(speed / 2600, 0.16)
+                        if speed > 40 { stretchAngle = atan2(value.velocity.height, value.velocity.width) }
+                    }
+                }
+                let newPhase = hotTarget(for: value.translation, angle: angle).map { OrbitPhase.hot($0) } ?? .dragging
+                if newPhase != phase { phase = newPhase }
             }
             .onEnded { value in
-                let moved = hypot(value.translation.width, value.translation.height) > 8
+                let moved = dragging
                 let target = hotIndex
                 returnHome()
                 if !moved {
@@ -127,17 +179,30 @@ struct OrbitView: View {
             }
     }
 
-    private func nearestTarget(to point: CGSize) -> Int? {
-        targets.indices
-            .map { ($0, hypot(position(of: $0).width - point.width, position(of: $0).height - point.height)) }
-            .filter { $0.1 < 80 }
-            .min { $0.1 < $1.1 }?
-            .0
+    /// Hysteresis: a target becomes hot within 70 pt and stays hot until 100 pt.
+    private func hotTarget(for point: CGSize, angle: Double) -> Int? {
+        let distances = targets.indices.map { i -> (Int, CGFloat) in
+            let p = position(of: i, angle: angle)
+            return (i, hypot(p.width - point.width, p.height - point.height))
+        }
+        if let current = hotIndex, let d = distances.first(where: { $0.0 == current })?.1, d < Self.leaveHot {
+            let closer = distances.first { $0.0 != current && $0.1 < Self.enterHot && $0.1 < d }
+            return closer?.0 ?? current
+        }
+        return distances.filter { $0.1 < Self.enterHot }.min { $0.1 < $1.1 }?.0
     }
 
     private func returnHome() {
-        withAnimation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.85)) {
+        if let frozenAngle {
+            // Resume turning from where the orbit stopped.
+            let raw = Date().timeIntervalSinceReferenceDate / Self.secondsPerTurn * 360
+            angleShift = frozenAngle - raw
+        }
+        frozenAngle = nil
+        dragging = false
+        withAnimation(calm ? nil : .spring(response: 0.6, dampingFraction: 0.55)) {
             offset = .zero
+            stretch = 0
             phase = .idle
         }
     }
@@ -152,9 +217,9 @@ private struct OrbitTargetButton: View {
             VStack(spacing: 4) {
                 Image.solar("\(target.icon)-bold-duotone")
                     .resizable()
-                    .frame(width: 24, height: 24)
+                    .frame(width: 28, height: 28)
                     .foregroundStyle(Color.steady.accentStrong)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 62, height: 62)
                     .background(isHot ? Color.steady.accentSoft : Color.steady.surfacePrimary, in: Circle())
                     .overlay {
                         Circle().strokeBorder(isHot ? Color.steady.accentStrong : Color.steady.textPrimary.opacity(0.08),
@@ -162,12 +227,12 @@ private struct OrbitTargetButton: View {
                     }
                     .shadow(color: .black.opacity(0.14), radius: 9, y: 6)
                 Text(target.title)
-                    .font(TextRole.nunito(.bold, 14, .footnote))
+                    .font(TextRole.nunito(.bold, 15, .footnote))
                     .foregroundStyle(Color.steady.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
             }
-            .frame(minWidth: 64, minHeight: 64)
+            .frame(minWidth: 72, minHeight: 72)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())

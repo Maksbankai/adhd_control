@@ -181,3 +181,7 @@ the design specification.
 - Przegląd: range pill, one statement with the key number underlined, weekday bars, editorial sections.
 - Ustawienia: editorial sections, credits (Solar CC BY 4.0, Pally, Nunito) in About.
 - Mój plan: 7 numbered rows, each opens its own field editor.
+- 2026-12-21 polish (Maks): orbit turns slowly (3 min per turn, frozen while dragging), bigger pearl (128) and
+  targets (62); heavy pearl on a soft spring with bubble squash + wobble; hot targets use hysteresis (70/100 pt)
+  so the pearl no longer jitters on the edge; privacy cover only in background (not for Control Center);
+  new app icon (Scripts/make-app-icon.py).
