@@ -54,6 +54,7 @@ struct PearlReleaseView: View {
                     .padding(.top, Spacing.l)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(released ? "pearl.released" : "pearl.title")
+                    .onTapGesture { focused = false }
 
                 Spacer(minLength: Spacing.m)
 
