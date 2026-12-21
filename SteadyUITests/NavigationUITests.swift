@@ -28,4 +28,15 @@ final class NavigationUITests: SteadyUITestCase {
             .matching(NSPredicate(format: "identifier BEGINSWITH %@", "library.row.")).firstMatch
         XCTAssertTrue(anyRow.waitForExistence(timeout: 15), "Library did not open in Toolkit")
     }
+
+    @MainActor
+    func test18_dragPearlOntoPlanOpensSafety() {
+        let app = launch()
+        let pearl = app.node("home.pearl")
+        let plan = app.node("home.safety")
+        XCTAssertTrue(pearl.waitForExistence(timeout: 15), "Pearl missing on Start")
+        XCTAssertTrue(plan.waitForExistence(timeout: 5))
+        pearl.press(forDuration: 0.1, thenDragTo: plan)
+        XCTAssertTrue(app.waitFor("safety.inDanger"), "Dragging the pearl onto Plan did not open the safety plan")
+    }
 }

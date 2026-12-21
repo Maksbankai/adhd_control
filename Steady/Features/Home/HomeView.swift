@@ -18,38 +18,12 @@ struct HomeView: View {
     var body: some View {
         @Bindable var router = env.router
         NavigationStack(path: $router.homePath) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.l) {
-                    topBar
-
-                    if let warning = env.storeWarning {
-                        Card {
-                            Text(warning)
-                                .textRole(.warning)
-                                .foregroundStyle(Color.steady.textPrimary)
-                        }
-                    }
-
-                    question
-
-                    if useFallback {
-                        OrbitListFallback(targets: targets)
-                    } else {
-                        OrbitView(targets: targets, phase: $phase) {
-                            env.router.navigate(.exercise(suggestedExercise))
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-
-                    if showNudge && phase == .idle { nudge } else if !useFallback { hint }
-
-                    emergencyButton
-                }
-                .padding(.horizontal, Spacing.margin)
-                .padding(.top, Spacing.s)
-                .padding(.bottom, Spacing.xl)
+            // No ScrollView when everything fits: a scroll view's pan steals the pearl drag.
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView { content }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: .infinity, alignment: .top)
             .background(Color.steady.backgroundPrimary.ignoresSafeArea())
             .navigationTitle("Steady")
             .navigationBarTitleDisplayMode(.inline)
@@ -60,6 +34,39 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            topBar
+
+            if let warning = env.storeWarning {
+                Card {
+                    Text(warning)
+                        .textRole(.warning)
+                        .foregroundStyle(Color.steady.textPrimary)
+                }
+            }
+
+            question
+
+            if useFallback {
+                OrbitListFallback(targets: targets)
+            } else {
+                OrbitView(targets: targets, phase: $phase) {
+                    env.router.navigate(.exercise(suggestedExercise))
+                }
+                .frame(maxWidth: .infinity)
+            }
+
+            if showNudge && phase == .idle { nudge } else if !useFallback { hint }
+
+            emergencyButton
+        }
+        .padding(.horizontal, Spacing.margin)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     // MARK: - Sections
