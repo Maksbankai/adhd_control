@@ -41,11 +41,17 @@ final class NavigationUITests: SteadyUITestCase {
     }
 
     @MainActor
-    func test19_tapPearlOpensQuietRoom() {
+    func test19_tapPearlLetsGoOfAThought() {
         let app = launch()
         app.tapElement("home.pearl")
-        XCTAssertTrue(app.waitFor("pearl.close"), "Tapping the pearl did not open the quiet room")
+        XCTAssertTrue(app.waitFor("pearl.close"), "Tapping the pearl did not open the let-go screen")
         XCTAssertTrue(app.waitFor("pearl.inDanger"), "SOS missing on the full-screen pearl")
+        let field = app.node("pearl.thought")
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("test thought")
+        app.tapElement("pearl.release")
+        XCTAssertTrue(app.waitFor("pearl.released", timeout: 10), "The thought was not released")
         app.tapElement("pearl.close")
         XCTAssertTrue(app.waitFor("home.emergency"), "Did not return to Start")
     }

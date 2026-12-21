@@ -7260,13 +7260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the pearl for a quiet moment. You can also drag it onto a button."
+            "value" : "Tap the pearl to hand it a thought. You can also drag it onto a button."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dotknij perły, żeby na chwilę odpocząć. Możesz ją też przeciągnąć na przycisk."
+            "value" : "Dotknij perły, żeby oddać jej myśl. Możesz ją też przeciągnąć na przycisk."
           }
         }
       }
@@ -9151,13 +9151,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quiet room with the pearl"
+            "value" : "Let go of a thought"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cichy pokój z perłą"
+            "value" : "Puść myśl"
           }
         }
       }
@@ -9168,13 +9168,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens a quiet room with the pearl. Drag onto a button to open it."
+            "value" : "Opens a place to let go of a thought. Drag onto a button to open it."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwiera cichy pokój z perłą. Przeciągnij na przycisk, żeby go otworzyć."
+            "value" : "Otwiera miejsce, gdzie możesz puścić myśl. Przeciągnij na przycisk, żeby go otworzyć."
           }
         }
       }
@@ -9196,53 +9196,104 @@
         }
       }
     },
-    "pearl.room.a11y" : {
+    "pearl.release.again" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can squish and pull it with your finger."
+            "value" : "You can hand over another thought or close."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz ją ugniatać i ciągnąć palcem."
+            "value" : "Możesz oddać kolejną myśl albo zamknąć."
           }
         }
       }
     },
-    "pearl.room.hint" : {
+    "pearl.release.button" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look, squish or tap the pearl. Close whenever you like."
+            "value" : "Give it to the pearl"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patrz, ugniataj albo dotykaj perły. Zamknij, kiedy zechcesz."
+            "value" : "Oddaj perle"
           }
         }
       }
     },
-    "pearl.room.title" : {
+    "pearl.release.done" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing to do here"
+            "value" : "Let go"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu nic nie musisz"
+            "value" : "Puszczone"
+          }
+        }
+      }
+    },
+    "pearl.release.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write it or dictate it. Nothing is saved."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz albo podyktuj. Nic nie zapisuję."
+          }
+        }
+      }
+    },
+    "pearl.release.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I dread tomorrow’s talk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na przykład: boję się jutrzejszej rozmowy"
+          }
+        }
+      }
+    },
+    "pearl.release.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What keeps going round in your head?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co ci krąży po głowie?"
           }
         }
       }
