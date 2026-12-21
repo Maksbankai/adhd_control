@@ -50,7 +50,7 @@ struct OrbitView: View {
     @State private var opened = 0
 
     private var calm: Bool { reduceMotion || sensoryMode }
-    private var side: CGFloat { radius * 2 + 80 }
+    private var side: CGFloat { radius * 2 + 84 }
     private static let secondsPerTurn = 180.0
     private static let enterHot: CGFloat = 70
     private static let leaveHot: CGFloat = 100
@@ -154,12 +154,12 @@ struct OrbitView: View {
                     offset = value.translation
                 } else {
                     // Heavy: the pearl trails the finger on a soft spring.
-                    withAnimation(.interactiveSpring(response: 0.42, dampingFraction: 0.72)) {
+                    withAnimation(.interactiveSpring(response: 0.32, dampingFraction: 0.86)) {
                         offset = value.translation
                     }
                     let speed = hypot(value.velocity.width, value.velocity.height)
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                        stretch = min(speed / 2600, 0.16)
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.82)) {
+                        stretch = min(speed / 5000, 0.07)
                         if speed > 40 { stretchAngle = atan2(value.velocity.height, value.velocity.width) }
                     }
                 }
@@ -200,7 +200,7 @@ struct OrbitView: View {
         }
         frozenAngle = nil
         dragging = false
-        withAnimation(calm ? nil : .spring(response: 0.6, dampingFraction: 0.55)) {
+        withAnimation(calm ? nil : .spring(response: 0.45, dampingFraction: 0.68)) {
             offset = .zero
             stretch = 0
             phase = .idle
@@ -217,9 +217,9 @@ private struct OrbitTargetButton: View {
             VStack(spacing: 4) {
                 Image.solar("\(target.icon)-bold-duotone")
                     .resizable()
-                    .frame(width: 28, height: 28)
+                    .frame(width: 30, height: 30)
                     .foregroundStyle(Color.steady.accentStrong)
-                    .frame(width: 62, height: 62)
+                    .frame(width: 66, height: 66)
                     .background(isHot ? Color.steady.accentSoft : Color.steady.surfacePrimary, in: Circle())
                     .overlay {
                         Circle().strokeBorder(isHot ? Color.steady.accentStrong : Color.steady.textPrimary.opacity(0.08),

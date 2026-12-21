@@ -15,6 +15,7 @@ struct HomeView: View {
     @State private var phase: OrbitPhase = .idle
     @State private var pearlOpen = false
     @State private var pearlCenter: CGPoint = .zero
+    @State private var screenWidth: CGFloat = 393
     @Query private var profiles: [UserProfile]
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -23,19 +24,23 @@ struct HomeView: View {
     var body: some View {
         @Bindable var router = env.router
         NavigationStack(path: $router.homePath) {
-            // No ScrollView when everything fits: a scroll view's pan steals the pearl drag.
+            // No ScrollView for the orbit: a scroll view's pan steals the pearl drag, and switching layouts
+            // mid-drag made the pearl jump. Large text / VoiceOver uses the scrolling list instead.
             ZStack {
-                ViewThatFits(in: .vertical) {
-                    content
-                    ScrollView { content }
+                Group {
+                    if useFallback {
+                        ScrollView { content }
+                    } else {
+                        content.frame(maxHeight: .infinity, alignment: .top)
+                    }
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
 
                 if pearlOpen {
                     PearlReleaseView(hapticsOn: profiles.first?.hapticsEnabled ?? true) {
                         setPearl(open: false)
                     }
-                    .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: 128))
+                    .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: orbitRadius))
                     .zIndex(2)
                 }
             }
@@ -53,7 +58,7 @@ struct HomeView: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: Spacing.l) {
+        VStack(alignment: .leading, spacing: useFallback ? Spacing.l : 0) {
             topBar
 
             if let warning = env.storeWarning {
@@ -68,20 +73,26 @@ struct HomeView: View {
 
             if useFallback {
                 OrbitListFallback(targets: targets) { setPearl(open: true) }
+                if showNudge { nudge }
+                emergencyButton
             } else {
-                OrbitView(targets: targets, phase: $phase, scattered: pearlOpen,
+                Spacer(minLength: Spacing.s)
+                OrbitView(targets: targets, phase: $phase, radius: orbitRadius, pearlSize: orbitRadius,
+                          scattered: pearlOpen,
                           onPearlTap: { setPearl(open: true) },
                           onPearlCenter: { pearlCenter = $0 })
                     .frame(maxWidth: .infinity)
+                Spacer(minLength: Spacing.s)
+                Group {
+                    if showNudge && phase == .idle { nudge } else { hint }
+                }
+                .padding(.bottom, Spacing.sm)
+                emergencyButton
             }
-
-            if showNudge && phase == .idle { nudge } else if !useFallback { hint }
-
-            emergencyButton
         }
         .padding(.horizontal, Spacing.margin)
         .padding(.top, Spacing.s)
-        .padding(.bottom, Spacing.xl)
+        .padding(.bottom, useFallback ? Spacing.xl : Spacing.s)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
@@ -109,7 +120,9 @@ struct HomeView: View {
             Text(title)
                 .textRole(.homeTitle)
                 .foregroundStyle(Color.steady.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+                // One line, always: a title that wraps while dragging would move the orbit under the finger.
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .contentTransition(.opacity)
                 .calmAnimation(Motion.standard, value: title)
         }
@@ -123,8 +136,8 @@ struct HomeView: View {
             .font(TextRole.nunito(.medium, 15, .subheadline))
             .foregroundStyle(Color.steady.textSecondary)
             .multilineTextAlignment(.center)
+            .lineLimit(2, reservesSpace: true)
             .frame(maxWidth: .infinity)
-            .fixedSize(horizontal: false, vertical: true)
             .calmAnimation(Motion.standard, value: hintKey)
             .accessibilityHidden(true)
     }
@@ -170,6 +183,9 @@ struct HomeView: View {
 
     // MARK: - Orbit
 
+    /// Orbit as big as the screen allows: targets (66 pt + label) must stay inside the width.
+    private var orbitRadius: CGFloat { min(150, max(112, (screenWidth - 100) / 2)) }
+
     private var useFallback: Bool { voiceOver || typeSize >= .accessibility1 }
 
     private var targets: [OrbitTarget] {
@@ -189,7 +205,7 @@ struct HomeView: View {
                 env.router.navigate(.tab(.journal))
             },
             OrbitTarget(id: "plan", icon: "shield-check", title: L10n.tr("home.target.plan"),
-                        preview: L10n.tr("home.safety.title"),
+                        preview: L10n.tr("home.target.plan.preview"),
                         detail: L10n.tr(planIsFilled ? "home.tile.plan.filled" : "home.tile.plan.empty"),
                         accessibilityIdentifier: "home.safety") {
                 env.router.homePath.append(.safety)
