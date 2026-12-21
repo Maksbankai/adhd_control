@@ -41,10 +41,10 @@ final class NavigationUITests: SteadyUITestCase {
     }
 
     @MainActor
-    func test19_tapPearlOpensFullScreenBreathing() {
+    func test19_tapPearlOpensQuietRoom() {
         let app = launch()
         app.tapElement("home.pearl")
-        XCTAssertTrue(app.waitFor("pearl.close"), "Tapping the pearl did not open full-screen breathing")
+        XCTAssertTrue(app.waitFor("pearl.close"), "Tapping the pearl did not open the quiet room")
         XCTAssertTrue(app.waitFor("pearl.inDanger"), "SOS missing on the full-screen pearl")
         app.tapElement("pearl.close")
         XCTAssertTrue(app.waitFor("home.emergency"), "Did not return to Start")

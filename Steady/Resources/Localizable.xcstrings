@@ -7260,13 +7260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the pearl to breathe together. You can also drag it onto a button."
+            "value" : "Tap the pearl for a quiet moment. You can also drag it onto a button."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dotknij perły, żeby razem pooddychać. Możesz ją też przeciągnąć na przycisk."
+            "value" : "Dotknij perły, żeby na chwilę odpocząć. Możesz ją też przeciągnąć na przycisk."
           }
         }
       }
@@ -9145,121 +9145,19 @@
         }
       }
     },
-    "pearl.breath.back" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wróć"
-          }
-        }
-      }
-    },
-    "pearl.breath.count" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breath %@ of %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oddech %@ z %@"
-          }
-        }
-      }
-    },
-    "pearl.breath.done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gotowe"
-          }
-        }
-      }
-    },
-    "pearl.breath.doneHint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Come back whenever you like."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Możesz wrócić, kiedy chcesz."
-          }
-        }
-      }
-    },
-    "pearl.breath.enough" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That’s enough"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wystarczy"
-          }
-        }
-      }
-    },
-    "pearl.breath.ready" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Get comfortable"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usiądź wygodnie"
-          }
-        }
-      }
-    },
     "pearl.fallback" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathe with the pearl · 1 min"
+            "value" : "Quiet room with the pearl"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oddychaj z perłą · 1 min"
+            "value" : "Cichy pokój z perłą"
           }
         }
       }
@@ -9270,13 +9168,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens full-screen breathing with the pearl. Drag onto a button to open it."
+            "value" : "Opens a quiet room with the pearl. Drag onto a button to open it."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwiera oddychanie z perłą na cały ekran. Przeciągnij na przycisk, żeby go otworzyć."
+            "value" : "Otwiera cichy pokój z perłą. Przeciągnij na przycisk, żeby go otworzyć."
           }
         }
       }
@@ -9294,6 +9192,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perła"
+          }
+        }
+      }
+    },
+    "pearl.room.a11y" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can squish and pull it with your finger."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz ją ugniatać i ciągnąć palcem."
+          }
+        }
+      }
+    },
+    "pearl.room.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look, squish or tap the pearl. Close whenever you like."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrz, ugniataj albo dotykaj perły. Zamknij, kiedy zechcesz."
+          }
+        }
+      }
+    },
+    "pearl.room.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to do here"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nic nie musisz"
           }
         }
       }

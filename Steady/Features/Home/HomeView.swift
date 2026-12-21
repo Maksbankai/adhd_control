@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Start tab, Steady 3 (spec §4.1, revised 2026-12-21): one question, the pearl, four buttons, one big action.
-/// Tap the pearl for full-screen breathing; drag it onto a button to open that button.
+/// Tap the pearl for the quiet room; drag it onto a button to open that button.
 /// The SOS pill sits top right like on every other screen. No stats, streaks or counters.
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
@@ -32,8 +32,7 @@ struct HomeView: View {
                 .frame(maxHeight: .infinity, alignment: .top)
 
                 if pearlOpen {
-                    PearlBreathView(namespace: pearlSpace, pattern: breathPattern,
-                                    hapticsOn: profiles.first?.hapticsEnabled ?? true) {
+                    PearlRoomView(namespace: pearlSpace, hapticsOn: profiles.first?.hapticsEnabled ?? true) {
                         setPearl(open: false)
                     }
                     .transition(.opacity)
@@ -202,11 +201,6 @@ struct HomeView: View {
                 env.router.showLibrary()
             },
         ]
-    }
-
-    private var breathPattern: BreathingPattern {
-        let pace = profiles.first?.breathingPace ?? .medium
-        return BreathingPattern(inhale: pace.inhale, exhale: pace.exhale, cycles: 6)
     }
 
     private func setPearl(open: Bool) {
