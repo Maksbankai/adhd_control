@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Start tab, Steady 3 concept B (spec §4.1): one question, the pearl on its orbit, one big action.
+/// Start tab, Steady 3 (spec §4.1, revised 2026-12-21): one question, the pearl, four buttons, one big action.
+/// Tap the pearl for full-screen breathing; drag it onto a button to open that button.
 /// The SOS pill sits top right like on every other screen. No stats, streaks or counters.
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
@@ -12,18 +13,34 @@ struct HomeView: View {
     @State private var nudgeDismissed = false
 
     @State private var phase: OrbitPhase = .idle
+    @State private var pearlOpen = false
+    @Namespace private var pearlSpace
+    @Query private var profiles: [UserProfile]
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         @Bindable var router = env.router
         NavigationStack(path: $router.homePath) {
             // No ScrollView when everything fits: a scroll view's pan steals the pearl drag.
-            ViewThatFits(in: .vertical) {
-                content
-                ScrollView { content }
+            ZStack {
+                ViewThatFits(in: .vertical) {
+                    content
+                    ScrollView { content }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+
+                if pearlOpen {
+                    PearlBreathView(namespace: pearlSpace, pattern: breathPattern,
+                                    hapticsOn: profiles.first?.hapticsEnabled ?? true) {
+                        setPearl(open: false)
+                    }
+                    .transition(.opacity)
+                    .zIndex(2)
+                }
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            .toolbar(pearlOpen ? .hidden : .visible, for: .tabBar)
             .background(Color.steady.backgroundPrimary.ignoresSafeArea())
             .navigationTitle("Steady")
             .navigationBarTitleDisplayMode(.inline)
@@ -51,12 +68,12 @@ struct HomeView: View {
             question
 
             if useFallback {
-                OrbitListFallback(targets: targets)
+                OrbitListFallback(targets: targets) { setPearl(open: true) }
             } else {
-                OrbitView(targets: targets, phase: $phase) {
-                    env.router.navigate(.exercise(suggestedExercise))
+                PearlDock(targets: targets, phase: $phase, pearlNamespace: pearlSpace,
+                          pearlHidden: pearlOpen) {
+                    setPearl(open: true)
                 }
-                .frame(maxWidth: .infinity)
             }
 
             if showNudge && phase == .idle { nudge } else if !useFallback { hint }
@@ -161,32 +178,45 @@ struct HomeView: View {
         return [
             OrbitTarget(id: "breath", icon: "wind", title: L10n.tr("home.target.breath"),
                         preview: L10n.f("home.target.breath.preview", durationText(exercise.typicalSeconds)),
+                        detail: exercise.name,
                         accessibilityIdentifier: "home.suggestion") {
                 env.router.navigate(.exercise(suggestedExercise))
             },
             OrbitTarget(id: "checkin", icon: "smile-circle", title: L10n.tr("home.target.checkin"),
                         preview: L10n.tr("home.target.checkin.preview"),
+                        detail: L10n.tr("home.tile.checkin"),
                         accessibilityIdentifier: "home.checkin") {
                 // S3-4 replaces this with the check-in wheel sheet.
                 env.router.navigate(.tab(.journal))
             },
             OrbitTarget(id: "plan", icon: "shield-check", title: L10n.tr("home.target.plan"),
                         preview: L10n.tr("home.safety.title"),
+                        detail: L10n.tr(planIsFilled ? "home.tile.plan.filled" : "home.tile.plan.empty"),
                         accessibilityIdentifier: "home.safety") {
                 env.router.homePath.append(.safety)
             },
             OrbitTarget(id: "toolkit", icon: "widget-4", title: L10n.tr("home.target.toolkit"),
                         preview: L10n.tr("home.target.toolkit"),
+                        detail: L10n.tr("home.browseExercises"),
                         accessibilityIdentifier: "home.exercises") {
                 env.router.showLibrary()
             },
         ]
     }
 
+    private var breathPattern: BreathingPattern {
+        let pace = profiles.first?.breathingPace ?? .medium
+        return BreathingPattern(inhale: pace.inhale, exhale: pace.exhale, cycles: 6)
+    }
+
+    private func setPearl(open: Bool) {
+        let calm = reduceMotion || (profiles.first?.sensoryMode ?? false)
+        withAnimation(calm ? nil : .spring(response: 0.6, dampingFraction: 0.9)) { pearlOpen = open }
+    }
+
     private var title: String {
         switch phase {
         case .hot(let i) where targets.indices.contains(i): return targets[i].preview
-        case .breathing(let inhale): return L10n.tr(inhale ? "pearl.inhale" : "pearl.exhale")
         default: return L10n.tr("home.question")
         }
     }
@@ -194,7 +224,6 @@ struct HomeView: View {
     private var hintKey: String {
         switch phase {
         case .hot: return "home.orbit.release"
-        case .breathing: return "pearl.release"
         default: return "home.orbit.hint"
         }
     }

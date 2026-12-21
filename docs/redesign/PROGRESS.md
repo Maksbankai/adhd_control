@@ -164,3 +164,6 @@ the design specification.
 - Start rebuilt: wordmark + SOS, greeting, "Co robimy?" (changes to the target's preview while dragging), orbit, hint,
   "Muszę się uspokoić →". Identifiers kept: home.emergency, home.inDanger, home.safety, home.exercises, home.suggestion.
 - Check-in target opens the Journal tab for now; the check-in wheel comes in S3-4.
+- 2026-12-21 Maks: the orbit looked crooked and extra. Start now = pearl on top + 2×2 grid of real buttons
+  (`PearlDock`); dragging the pearl onto a button still opens it. Tapping the pearl opens `PearlBreathView`:
+  full-screen honey stage, pearl breathes with the user's pace, 6 cycles, close any time, SOS kept.

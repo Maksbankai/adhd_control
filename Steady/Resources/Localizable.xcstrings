@@ -7260,13 +7260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag the pearl to a target or tap an icon"
+            "value" : "Tap the pearl to breathe together. You can also drag it onto a button."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij perłę do celu albo dotknij ikony"
+            "value" : "Dotknij perły, żeby razem pooddychać. Możesz ją też przeciągnąć na przycisk."
           }
         }
       }
@@ -7505,6 +7505,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zestaw"
+          }
+        }
+      }
+    },
+    "home.tile.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you feel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak się czujesz"
+          }
+        }
+      }
+    },
+    "home.tile.plan.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty for now"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze pusty"
+          }
+        }
+      }
+    },
+    "home.tile.plan.filled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For hard moments"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na trudne chwile"
           }
         }
       }
@@ -9094,36 +9145,121 @@
         }
       }
     },
-    "pearl.action.breathe" : {
+    "pearl.breath.back" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathe"
+            "value" : "Back"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oddychaj"
+            "value" : "Wróć"
           }
         }
       }
     },
-    "pearl.exhale" : {
+    "pearl.breath.count" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathe out"
+            "value" : "Breath %@ of %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydech"
+            "value" : "Oddech %@ z %@"
+          }
+        }
+      }
+    },
+    "pearl.breath.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        }
+      }
+    },
+    "pearl.breath.doneHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come back whenever you like."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz wrócić, kiedy chcesz."
+          }
+        }
+      }
+    },
+    "pearl.breath.enough" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s enough"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystarczy"
+          }
+        }
+      }
+    },
+    "pearl.breath.ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get comfortable"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usiądź wygodnie"
+          }
+        }
+      }
+    },
+    "pearl.fallback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe with the pearl · 1 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddychaj z perłą · 1 min"
           }
         }
       }
@@ -9134,30 +9270,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold to breathe. Drag to a target to open it."
+            "value" : "Opens full-screen breathing with the pearl. Drag onto a button to open it."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przytrzymaj, żeby oddychać. Przeciągnij do celu, żeby go otworzyć."
-          }
-        }
-      }
-    },
-    "pearl.inhale" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breathe in"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wdech"
+            "value" : "Otwiera oddychanie z perłą na cały ekran. Przeciągnij na przycisk, żeby go otworzyć."
           }
         }
       }
@@ -9175,23 +9294,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perła"
-          }
-        }
-      }
-    },
-    "pearl.release" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let go when you are done"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puść, kiedy wystarczy"
           }
         }
       }

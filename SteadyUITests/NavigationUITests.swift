@@ -39,4 +39,14 @@ final class NavigationUITests: SteadyUITestCase {
         pearl.press(forDuration: 0.1, thenDragTo: plan)
         XCTAssertTrue(app.waitFor("safety.inDanger"), "Dragging the pearl onto Plan did not open the safety plan")
     }
+
+    @MainActor
+    func test19_tapPearlOpensFullScreenBreathing() {
+        let app = launch()
+        app.tapElement("home.pearl")
+        XCTAssertTrue(app.waitFor("pearl.close"), "Tapping the pearl did not open full-screen breathing")
+        XCTAssertTrue(app.waitFor("pearl.inDanger"), "SOS missing on the full-screen pearl")
+        app.tapElement("pearl.close")
+        XCTAssertTrue(app.waitFor("home.emergency"), "Did not return to Start")
+    }
 }
