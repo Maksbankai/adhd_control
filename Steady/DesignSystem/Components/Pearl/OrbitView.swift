@@ -37,6 +37,11 @@ struct OrbitView: View {
     var onPearlTap: () -> Void
     /// The pearl's centre in global coordinates, for the circle reveal.
     var onPearlCenter: (CGPoint) -> Void = { _ in }
+    /// The target being opened right now: the pearl flies into it, it swells and the rest fly away.
+    var launchingIndex: Int? = nil
+    /// A target was chosen (tap or pearl dropped on it), with its centre in global coordinates.
+    /// The screen plays the transition and then calls the target's action.
+    var onLaunch: (Int, CGPoint) -> Void = { _, _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
@@ -48,6 +53,7 @@ struct OrbitView: View {
     @State private var frozenAngle: Double?
     @State private var angleShift: Double = 0
     @State private var opened = 0
+    @State private var center: CGPoint = .zero
 
     private var calm: Bool { reduceMotion || sensoryMode }
     private var side: CGFloat { radius * 2 + 84 }
@@ -56,8 +62,9 @@ struct OrbitView: View {
     private static let leaveHot: CGFloat = 100
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || frozenAngle != nil || scattered)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || frozenAngle != nil || scattered || launchingIndex != nil)) { context in
             let angle = orbitAngle(at: context.date)
+            let away = scattered || launchingIndex != nil
             ZStack {
                 // Honey glow under the pearl (Maks picked variant E), so the cream pearl stands out from
                 // the cream background. Stays put while the pearl is dragged.
@@ -68,9 +75,9 @@ struct OrbitView: View {
                         .init(color: Color.steady.accentSoft.opacity(0), location: 0.7),
                     ], center: .center, startRadius: 0, endRadius: radius * 1.06))
                     .frame(width: radius * 2.12, height: radius * 2.12)
-                    .scaleEffect(scattered ? 1.4 : 1)
-                    .opacity(scattered ? 0 : 1)
-                    .animation(calm ? nil : .easeOut(duration: 0.5), value: scattered)
+                    .scaleEffect(away ? 1.4 : 1)
+                    .opacity(away ? 0 : 1)
+                    .animation(calm ? nil : .easeOut(duration: 0.5), value: away)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
 
@@ -79,18 +86,23 @@ struct OrbitView: View {
                                   style: StrokeStyle(lineWidth: 1.5, dash: [5, 6]))
                     .frame(width: radius * 2, height: radius * 2)
                     .rotationEffect(.degrees(angle))
-                    .scaleEffect(scattered ? 1.5 : 1)
-                    .opacity(scattered ? 0 : 1)
-                    .animation(calm ? nil : .easeOut(duration: 0.5), value: scattered)
+                    .scaleEffect(away ? 1.5 : 1)
+                    .opacity(away ? 0 : 1)
+                    .animation(calm ? nil : .easeOut(duration: 0.5), value: away)
                     .accessibilityHidden(true)
 
                 ForEach(Array(targets.enumerated()), id: \.element.id) { index, target in
-                    OrbitTargetButton(target: target, isHot: phase == .hot(index))
-                        .offset(position(of: index, angle: angle, spread: scattered ? 1.9 : 1))
-                        .scaleEffect(scattered ? 0.6 : 1)
-                        .opacity(scattered ? 0 : 1)
+                    let chosen = launchingIndex == index
+                    let flee = scattered || (launchingIndex != nil && !chosen)
+                    OrbitTargetButton(target: target, isHot: phase == .hot(index)) { launch(index) }
+                        .scaleEffect(chosen ? 1.22 : 1)
+                        .animation(calm ? nil : .spring(response: 0.35, dampingFraction: 0.55), value: chosen)
+                        .offset(position(of: index, angle: angle, spread: flee ? 1.9 : 1))
+                        .scaleEffect(flee ? 0.6 : 1)
+                        .opacity(flee ? 0 : 1)
                         .animation(calm ? nil : .spring(response: 0.55, dampingFraction: 0.8)
-                            .delay(scattered ? Double(index) * 0.04 : 0.15 + Double(index) * 0.04), value: scattered)
+                            .delay(flee ? Double(index) * 0.04 : 0.15 + Double(index) * 0.04), value: flee)
+                        .zIndex(chosen ? 2 : 0)
                 }
 
                 pearl
@@ -99,6 +111,40 @@ struct OrbitView: View {
         }
         .sensoryFeedback(.selection, trigger: hotIndex)
         .sensoryFeedback(.success, trigger: opened)
+        .onChange(of: launchingIndex) { old, new in
+            // Back from the opened screen: put the pearl home and let the orbit turn again, without animation.
+            guard old != nil, new == nil else { return }
+            resumeOrbit()
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) {
+                offset = .zero
+                stretch = 0
+                phase = .idle
+            }
+        }
+    }
+
+    /// Open target `index`: freeze the orbit, send the pearl into the target, tell the screen where it is.
+    private func launch(_ index: Int) {
+        guard launchingIndex == nil, !scattered, targets.indices.contains(index) else { return }
+        let angle = frozenAngle ?? orbitAngle(at: Date())
+        let p = position(of: index, angle: angle)
+        let point = CGPoint(x: center.x + p.width, y: center.y + p.height)
+        opened += 1
+        if calm {
+            returnHome()
+            onLaunch(index, point)
+            return
+        }
+        frozenAngle = angle
+        dragging = false
+        phase = .hot(index)
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+            offset = p
+            stretch = 0
+        }
+        onLaunch(index, point)
     }
 
     private var pearl: some View {
@@ -109,12 +155,16 @@ struct OrbitView: View {
             .rotationEffect(.radians(-stretchAngle))
             .scaleEffect(scattered ? 1.5 : 1)
             .animation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.75), value: scattered)
+            // Opening a target: the pearl dives into it and is absorbed.
+            .scaleEffect(launchingIndex != nil ? 0.3 : 1)
+            .opacity(launchingIndex != nil ? 0 : 1)
+            .animation(calm ? nil : .easeIn(duration: 0.3).delay(0.12), value: launchingIndex)
             .offset(offset)
             .frame(width: pearlSize + 24, height: pearlSize + 24)
             .contentShape(Circle())
             .onGeometryChange(for: CGPoint.self) {
                 let f = $0.frame(in: .global); return CGPoint(x: f.midX, y: f.midY)
-            } action: { onPearlCenter($0) }
+            } action: { center = $0; onPearlCenter($0) }
             .gesture(pearlGesture)
             .accessibilityElement()
             .accessibilityLabel(L10n.tr("pearl.label"))
@@ -183,14 +233,12 @@ struct OrbitView: View {
             }
             .onEnded { value in
                 let moved = dragging
-                let target = hotIndex
-                returnHome()
-                if !moved {
-                    onPearlTap()
-                } else if let target, targets.indices.contains(target) {
-                    opened += 1
-                    targets[target].action()
+                if moved, let target = hotIndex, targets.indices.contains(target) {
+                    launch(target)
+                    return
                 }
+                returnHome()
+                if !moved { onPearlTap() }
             }
     }
 
@@ -207,13 +255,17 @@ struct OrbitView: View {
         return distances.filter { $0.1 < Self.enterHot }.min { $0.1 < $1.1 }?.0
     }
 
-    private func returnHome() {
+    private func resumeOrbit() {
         if let frozenAngle {
             // Resume turning from where the orbit stopped.
             let raw = Date().timeIntervalSinceReferenceDate / Self.secondsPerTurn * 360
             angleShift = frozenAngle - raw
         }
         frozenAngle = nil
+    }
+
+    private func returnHome() {
+        resumeOrbit()
         dragging = false
         withAnimation(calm ? nil : .spring(response: 0.45, dampingFraction: 0.68)) {
             offset = .zero
@@ -226,9 +278,10 @@ struct OrbitView: View {
 private struct OrbitTargetButton: View {
     let target: OrbitTarget
     let isHot: Bool
+    let onTap: () -> Void
 
     var body: some View {
-        Button(action: target.action) {
+        Button(action: onTap) {
             VStack(spacing: 4) {
                 Image.solar("\(target.icon)-bold-duotone")
                     .resizable()
@@ -256,6 +309,100 @@ private struct OrbitTargetButton: View {
     }
 }
 
+
+/// Opening a Start target (Maks 2026-12-21: a transition for each button). The honey stage floods the
+/// screen as a circle from the chosen button, and the button's icon plays its own short gesture in the
+/// middle: breath ripples out in waves, check-in wobbles like a nod, the plan's shield pulses, the toolkit
+/// tiles turn and unfold. Then the next screen opens over it. Not used under Reduce Motion / sensory mode.
+struct OrbitLaunchFlood: View {
+    let target: OrbitTarget
+    let center: CGPoint
+    @State private var progress: CGFloat = 0
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color.steady.stageFrom, Color.steady.stageTo], startPoint: .top, endPoint: .bottom)
+            VStack(spacing: Spacing.m) {
+                LaunchGlyph(kind: target.id, icon: target.icon, play: shown)
+                Text(target.title)
+                    .font(TextRole.pally(.bold, 30, .title))
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .opacity(shown ? 1 : 0)
+                    .offset(y: shown ? 0 : 14)
+            }
+        }
+        .ignoresSafeArea()
+        .modifier(CircleReveal(progress: progress, center: center, startDiameter: 66))
+        .contentShape(Rectangle())
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(.easeIn(duration: 0.45).delay(0.1)) { progress = 1 }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.22)) { shown = true }
+        }
+    }
+}
+
+private struct LaunchGlyph: View {
+    let kind: String
+    let icon: String
+    let play: Bool
+
+    var body: some View {
+        ZStack {
+            if kind == "breath" {
+                // Three slow waves, like an exhale.
+                ForEach(0..<3, id: \.self) { i in
+                    Circle()
+                        .stroke(Color.steady.accentStrong.opacity(0.35), lineWidth: 2)
+                        .frame(width: 120, height: 120)
+                        .scaleEffect(play ? 2.3 : 0.9)
+                        .opacity(play ? 0 : 0.9)
+                        .animation(.easeOut(duration: 1.2).delay(Double(i) * 0.2), value: play)
+                }
+            }
+            if kind == "plan" {
+                // One firm pulse behind the shield.
+                Circle()
+                    .fill(Color.steady.accentFill.opacity(0.55))
+                    .frame(width: 120, height: 120)
+                    .scaleEffect(play ? 1.9 : 1)
+                    .opacity(play ? 0 : 1)
+                    .animation(.easeOut(duration: 0.7).delay(0.1), value: play)
+            }
+            Image.solar("\(icon)-bold-duotone")
+                .resizable()
+                .frame(width: 54, height: 54)
+                .foregroundStyle(Color.steady.accentStrong)
+                .keyframeAnimator(initialValue: 0.0, trigger: play) { content, angle in
+                    content.rotationEffect(.degrees(angle))
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        CubicKeyframe(turns[0], duration: 0.14)
+                        CubicKeyframe(turns[1], duration: 0.16)
+                        CubicKeyframe(turns[2], duration: 0.14)
+                        SpringKeyframe(turns[3], duration: 0.3)
+                    }
+                }
+                .frame(width: 120, height: 120)
+                .background(Color.steady.surfacePrimary, in: Circle())
+                .shadow(color: .black.opacity(0.14), radius: 14, y: 8)
+                .scaleEffect(play ? 1 : 0.55)
+                .animation(.spring(response: kind == "plan" ? 0.35 : 0.5,
+                                   dampingFraction: kind == "plan" ? 0.45 : 0.7), value: play)
+        }
+        .frame(width: 160, height: 160)
+    }
+
+    /// Icon rotation keyframes: check-in nods (wobble and settle), the toolkit tiles turn a quarter and click in.
+    private var turns: [Double] {
+        switch kind {
+        case "checkin": return [-16, 13, -6, 0]
+        case "toolkit": return [40, 82, 96, 90]
+        default: return [0, 0, 0, 0]
+        }
+    }
+}
 
 /// The next screen grows out of the pearl as a circle and shrinks back into it on close.
 struct CircleReveal: ViewModifier, Animatable {

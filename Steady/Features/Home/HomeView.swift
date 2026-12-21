@@ -16,6 +16,8 @@ struct HomeView: View {
     @State private var pearlOpen = false
     @State private var pearlCenter: CGPoint = .zero
     @State private var screenWidth: CGFloat = 393
+    /// A target being opened: which one and where it sits on screen (the flood grows from there).
+    @State private var launch: Launch?
     @Query private var profiles: [UserProfile]
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -42,6 +44,11 @@ struct HomeView: View {
                     }
                     .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: orbitRadius))
                     .zIndex(2)
+                }
+
+                if let launch, targets.indices.contains(launch.index) {
+                    OrbitLaunchFlood(target: targets[launch.index], center: launch.center)
+                        .zIndex(3)
                 }
             }
             .toolbar(pearlOpen ? .hidden : .visible, for: .tabBar)
@@ -80,7 +87,9 @@ struct HomeView: View {
                 OrbitView(targets: targets, phase: $phase, radius: orbitRadius, pearlSize: orbitRadius,
                           scattered: pearlOpen,
                           onPearlTap: { setPearl(open: true) },
-                          onPearlCenter: { pearlCenter = $0 })
+                          onPearlCenter: { pearlCenter = $0 },
+                          launchingIndex: launch?.index,
+                          onLaunch: { activate($0, at: $1) })
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: Spacing.s)
                 Group {
@@ -217,6 +226,32 @@ struct HomeView: View {
                 env.router.showLibrary()
             },
         ]
+    }
+
+    private struct Launch: Equatable {
+        let index: Int
+        let center: CGPoint
+    }
+
+    /// Plays the target's transition (pearl dives in, the honey flood grows from the button, the icon does its
+    /// gesture), then opens it. The flood is cleared without animation once the next screen covers Home.
+    /// Reduce Motion / sensory mode: opens at once.
+    private func activate(_ index: Int, at point: CGPoint) {
+        let list = targets
+        guard list.indices.contains(index), launch == nil else { return }
+        if calmMotion {
+            list[index].action()
+            return
+        }
+        launch = Launch(index: index, center: point)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(650))
+            list[index].action()
+            try? await Task.sleep(for: .milliseconds(800))
+            var quiet = Transaction()
+            quiet.disablesAnimations = true
+            withTransaction(quiet) { launch = nil }
+        }
     }
 
     private var calmMotion: Bool { reduceMotion || (profiles.first?.sensoryMode ?? false) }

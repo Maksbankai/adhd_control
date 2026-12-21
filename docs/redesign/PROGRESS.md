@@ -185,3 +185,5 @@ the design specification.
   targets (62); heavy pearl on a soft spring with bubble squash + wobble; hot targets use hysteresis (70/100 pt)
   so the pearl no longer jitters on the edge; privacy cover only in background (not for Control Center);
   new app icon (Scripts/make-app-icon.py).
+
+- 2026-12-21 · Start: transition for each orbit button. Tap or drop → pearl dives into the button, it swells, the others fly off, the honey stage floods the screen from the button and the icon plays its own gesture (Oddech: waves, Check-in: nod, Plan: shield pulse, Zestaw: tiles turn), then the screen opens (~0.65 s). Reduce Motion / sensory mode: opens at once.
