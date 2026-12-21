@@ -5,6 +5,7 @@ struct JournalListView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \JournalEntry.createdAt, order: .reverse) private var entries: [JournalEntry]
     @Query private var profiles: [UserProfile]
+    @Query private var sessions: [EmergencySession]
     @State private var editing: JournalEntry?
     @State private var showNew = false
 
@@ -48,7 +49,8 @@ struct JournalListView: View {
                     Button {
                         editing = entry
                     } label: {
-                        JournalRow(entry: entry, showsDate: isFirstOfDay(index))
+                        JournalRow(entry: entry, showsDate: isFirstOfDay(index),
+                                   session: entry.sessionID.flatMap { id in sessions.first { $0.id == id } })
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("journal.entry")
@@ -111,6 +113,11 @@ private extension View {
 struct JournalRow: View {
     let entry: JournalEntry
     var showsDate = true
+    /// The Emergency session this entry was written after, if any: supplies "before → after".
+    var session: EmergencySession?
+
+    private var before: Int? { entry.intensity ?? session?.initialIntensity }
+    private var after: Int? { entry.intensityAfter ?? session?.finalIntensity }
 
     private var locale: Locale { AppLanguage.current.locale }
 
@@ -133,7 +140,13 @@ struct JournalRow: View {
             subtitle: summary,
             meta: hasEmotion ? timeText : nil
         ) {
-            if let intensity = entry.intensity {
+            if let before, let after {
+                Text("\(before) → \(after)")
+                    .font(TextRole.pally(.bold, 16, .callout))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.steady.accentStrong)
+                    .accessibilityLabel(L10n.f("journal.intensityChange", "\(before)", "\(after)"))
+            } else if let intensity = before ?? after {
                 Text("\(intensity)")
                     .font(TextRole.pally(.bold, 16, .callout))
                     .monospacedDigit()
@@ -177,6 +190,7 @@ struct JournalEntryEditor: View {
     @Query(sort: \TriggerItem.name) private var triggers: [TriggerItem]
 
     @State private var intensity: Int?
+    @State private var intensityAfter: Int?
     @State private var emotion: String?
     @State private var selectedTriggers: Set<String> = []
     @State private var newTrigger = ""
@@ -203,7 +217,7 @@ struct JournalEntryEditor: View {
     }
 
     private var canSave: Bool {
-        intensity != nil || emotion != nil || !selectedTriggers.isEmpty
+        intensity != nil || intensityAfter != nil || emotion != nil || !selectedTriggers.isEmpty
             || !newTrigger.trimmingCharacters(in: .whitespaces).isEmpty
             || ![urge, response, helped, didNotHelp, note].allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty }
     }
@@ -284,6 +298,17 @@ struct JournalEntryEditor: View {
                 .textRole(.body)
                 .frame(minHeight: HitTarget.minimum)
                 EditorialDivider()
+                Picker(L10n.tr("journal.intensityAfter"), selection: $intensityAfter) {
+                    Text(L10n.tr("journal.notSet")).tag(Int?.none)
+                    ForEach(0...10, id: \.self) { value in
+                        Text("\(value)").tag(Optional(value))
+                    }
+                }
+                .pickerStyle(.menu)
+                .textRole(.body)
+                .frame(minHeight: HitTarget.minimum)
+                .accessibilityIdentifier("journal.intensityAfter")
+                EditorialDivider()
 
                 EditorialSectionTitle(title: L10n.tr("journal.urgeSection"))
                 TextField(L10n.tr("journal.urge"), text: $urge, axis: .vertical)
@@ -337,6 +362,7 @@ struct JournalEntryEditor: View {
         loaded = true
         if let entry {
             intensity = entry.intensity
+            intensityAfter = entry.intensityAfter
             emotion = entry.emotion
             selectedTriggers = Set(entry.triggerNames)
             urge = entry.urge
@@ -366,6 +392,7 @@ struct JournalEntryEditor: View {
             context.insert(target)
         }
         target.intensity = intensity
+        target.intensityAfter = intensityAfter
         target.emotion = emotion
         target.triggerNames = names.sorted()
         target.urge = String(urge.prefix(500))

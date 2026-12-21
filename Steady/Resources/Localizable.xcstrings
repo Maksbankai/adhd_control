@@ -8138,6 +8138,40 @@
         }
       }
     },
+    "journal.intensityAfter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And afterwards?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A potem?"
+          }
+        }
+      }
+    },
+    "journal.intensityChange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensity from %@ to %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natężenie z %@ na %@"
+          }
+        }
+      }
+    },
     "journal.intro" : {
       "extractionState" : "manual",
       "localizations" : {

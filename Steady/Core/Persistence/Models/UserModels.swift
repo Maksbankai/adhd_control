@@ -121,6 +121,8 @@ final class JournalEntry {
     var id: UUID = UUID()
     var createdAt: Date = Date()
     var intensity: Int?
+    /// How strong it was afterwards (optional second rating). Linked Emergency sessions supply it otherwise.
+    var intensityAfter: Int?
     var emotion: String?
     var triggerNames: [String] = []
     var urge: String = ""
@@ -138,7 +140,7 @@ final class JournalEntry {
     }
 
     var isEmpty: Bool {
-        intensity == nil && (emotion ?? "").isEmpty && triggerNames.isEmpty
+        intensity == nil && intensityAfter == nil && (emotion ?? "").isEmpty && triggerNames.isEmpty
             && urge.isEmpty && response.isEmpty && helped.isEmpty && didNotHelp.isEmpty && note.isEmpty
     }
 }
