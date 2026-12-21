@@ -12,52 +12,52 @@ struct SafetyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
-                Card {
+                ScreenHeader(title: L10n.tr("home.dest.safety"))
+                    .padding(.bottom, 0)
+
+                VStack(alignment: .leading, spacing: Spacing.s) {
                     Text(L10n.tr("safety.about"))
-                        .textRole(.cardTitle)
+                        .textRole(.listItem)
                         .foregroundStyle(Color.steady.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(Disclaimer.text)
                         .textRole(.body)
-                        .foregroundStyle(Color.steady.textPrimary)
+                        .foregroundStyle(Color.steady.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("safety.disclaimer")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 InDangerButton(identifier: "safety.inDanger") {
                     env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
                 }
 
-                VStack(spacing: Spacing.s) {
-                    Card {
-                        NavigationLink {
-                            SafetyPlanEditor()
-                        } label: {
-                            NavigationRow(title: L10n.tr("safety.myPlan"), systemImage: "list.clipboard", showsChevron: true)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("safety.plan")
+                VStack(alignment: .leading, spacing: 0) {
+                    EditorialDivider()
+                    NavigationLink {
+                        SafetyPlanEditor()
+                    } label: {
+                        EditorialRow(title: L10n.tr("safety.myPlan"), showsChevron: true)
                     }
-
-                    Card {
-                        NavigationLink {
-                            TrustedContactsView()
-                        } label: {
-                            NavigationRow(title: L10n.tr("safety.trustedPeople"), systemImage: "person.2", showsChevron: true)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("safety.contacts")
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("safety.plan")
+                    EditorialDivider()
+                    NavigationLink {
+                        TrustedContactsView()
+                    } label: {
+                        EditorialRow(title: L10n.tr("safety.trustedPeople"), showsChevron: true)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("safety.contacts")
+                    EditorialDivider()
                 }
 
                 CrisisContentView(showPersonal: true)
             }
-            .padding(Spacing.margin)
+            .padding(.horizontal, Spacing.margin)
         }
-        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
-        .navigationTitle(L10n.tr("home.dest.safety"))
+        .editorialScreen(title: L10n.tr("home.dest.safety"))
         .persistentDangerAccess()
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -75,10 +75,8 @@ struct SafetyPlanEditor: View {
                     .onAppear { _ = ProfileStore.crisisPlan(context) }
             }
         }
-        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
-        .navigationTitle(L10n.tr("safety.myPlan"))
+        .editorialScreen(title: L10n.tr("safety.myPlan"))
         .persistentDangerAccess()
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -86,25 +84,59 @@ private struct SafetyPlanForm: View {
     @Bindable var plan: CrisisPlan
     @Environment(\.modelContext) private var context
 
+    private struct Field: Identifiable {
+        let id: String
+        let title: String
+        let prompt: String
+        let text: Binding<String>
+    }
+
+    private var fields: [Field] {
+        [
+            Field(id: "plan.warningSigns", title: L10n.tr("plan.q.warningSigns"),
+                  prompt: L10n.tr("plan.p.warningSigns"), text: $plan.warningSigns),
+            Field(id: "plan.coping", title: L10n.tr("plan.q.coping"),
+                  prompt: L10n.tr("plan.p.coping"), text: $plan.copingSteps),
+            Field(id: "plan.distractions", title: L10n.tr("plan.q.distractions"),
+                  prompt: L10n.tr("plan.p.distractions"), text: $plan.distractions),
+            Field(id: "plan.people", title: L10n.tr("plan.q.people"),
+                  prompt: L10n.tr("plan.p.namesNumbers"), text: $plan.peopleToAsk),
+            Field(id: "plan.professionals", title: L10n.tr("plan.q.professionals"),
+                  prompt: L10n.tr("plan.p.namesNumbers"), text: $plan.professionals),
+            Field(id: "plan.saferSpace", title: L10n.tr("plan.q.saferSpace"),
+                  prompt: L10n.tr("plan.p.saferSpace"), text: $plan.saferSpace),
+            Field(id: "plan.reasons", title: L10n.tr("plan.q.reasons"),
+                  prompt: L10n.tr("plan.p.optional"), text: $plan.reasonsToKeepGoing)
+        ]
+    }
+
     var body: some View {
-        Form {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenHeader(title: L10n.tr("safety.myPlan"), kicker: L10n.tr("plan.kicker"))
                 Text(L10n.tr("plan.intro"))
                     .textRole(.body)
-                    .foregroundStyle(Color.steady.textPrimary)
+                    .foregroundStyle(Color.steady.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .listRowBackground(Color.steady.surfacePrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, Spacing.m)
+
+                EditorialDivider()
+                ForEach(Array(fields.enumerated()), id: \.element.id) { index, field in
+                    NavigationLink {
+                        SafetyPlanFieldEditor(title: field.title, prompt: field.prompt,
+                                              text: field.text, identifier: field.id)
+                    } label: {
+                        EditorialRow(leading: .number(index + 1), title: field.title,
+                                     subtitle: preview(field.text.wrappedValue), showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("\(field.id).row")
+                    EditorialDivider()
+                }
             }
-            field(L10n.tr("plan.q.warningSigns"), L10n.tr("plan.p.warningSigns"), text: $plan.warningSigns, id: "plan.warningSigns")
-            field(L10n.tr("plan.q.coping"), L10n.tr("plan.p.coping"), text: $plan.copingSteps, id: "plan.coping")
-            field(L10n.tr("plan.q.distractions"), L10n.tr("plan.p.distractions"), text: $plan.distractions, id: "plan.distractions")
-            field(L10n.tr("plan.q.people"), L10n.tr("plan.p.namesNumbers"), text: $plan.peopleToAsk, id: "plan.people")
-            field(L10n.tr("plan.q.professionals"), L10n.tr("plan.p.namesNumbers"), text: $plan.professionals, id: "plan.professionals")
-            field(L10n.tr("plan.q.saferSpace"), L10n.tr("plan.p.saferSpace"), text: $plan.saferSpace, id: "plan.saferSpace")
-            field(L10n.tr("plan.q.reasons"), L10n.tr("plan.p.optional"), text: $plan.reasonsToKeepGoing, id: "plan.reasons")
+            .padding(.horizontal, Spacing.margin)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.steady.backgroundPrimary)
         .tint(Color.steady.accentStrong)
         .onDisappear {
             plan.updatedAt = Date()
@@ -112,17 +144,39 @@ private struct SafetyPlanForm: View {
         }
     }
 
-    private func field(_ title: String, _ prompt: String, text: Binding<String>, id: String) -> some View {
-        Section {
-            TextField(prompt, text: text, axis: .vertical)
-                .lineLimit(2...6)
-                .textRole(.body)
-                .steadyField()
-                .accessibilityIdentifier(id)
-                .listRowBackground(Color.clear)
-        } header: {
-            SectionHeader(title: title)
+    /// One line of what is filled in, or a quiet hint when the field is still empty.
+    private func preview(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return L10n.tr("plan.row.empty") }
+        return trimmed.components(separatedBy: .newlines).first ?? trimmed
+    }
+}
+
+/// Editing screen for one safety-plan field.
+private struct SafetyPlanFieldEditor: View {
+    let title: String
+    let prompt: String
+    @Binding var text: String
+    let identifier: String
+    @Environment(\.modelContext) private var context
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                ScreenHeader(title: title)
+                TextField(prompt, text: $text, axis: .vertical)
+                    .lineLimit(4...12)
+                    .textRole(.body)
+                    .steadyField()
+                    .accessibilityIdentifier(identifier)
+            }
+            .padding(.horizontal, Spacing.margin)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .tint(Color.steady.accentStrong)
+        .editorialScreen(title: title)
+        .persistentDangerAccess()
+        .onDisappear { try? context.save() }
     }
 }
 

@@ -111,136 +111,230 @@ struct StatsView: View {
         StatsSummary.make(sessions: sessions, feedback: feedback, journal: journal, range: range, now: Date())
     }
 
+    private var calendar: Calendar {
+        var calendar = Calendar.current
+        calendar.locale = AppLanguage.current.locale
+        return calendar
+    }
+
+    /// Emergency sessions per weekday in the selected range, in the calendar's weekday order.
+    private var weekdayBars: [(label: String, full: String, count: Int)] {
+        let now = Date()
+        let inRange = sessions.filter { range.includes($0.startedAt, now: now) }
+        var counts = [Int](repeating: 0, count: 7)
+        for session in inRange { counts[calendar.component(.weekday, from: session.startedAt) - 1] += 1 }
+        let short = calendar.shortStandaloneWeekdaySymbols
+        let full = calendar.standaloneWeekdaySymbols
+        return (0..<7).map { offset in
+            let index = (calendar.firstWeekday - 1 + offset) % 7
+            return (label: short[index], full: full[index], count: counts[index])
+        }
+    }
+
+    private var kicker: String { L10n.tr("stats.kicker.\(range.rawValue)") }
+
     var body: some View {
         let s = summary
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.sectionGap) {
-                Picker(L10n.tr("stats.range"), selection: $range) {
-                    ForEach(StatsRange.allCases) { r in
-                        Text(r.title).tag(r)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .tint(Color.steady.accentStrong)
-                .accessibilityIdentifier("stats.range")
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenHeader(title: L10n.tr("tab.insights"), kicker: kicker)
 
-                Card {
-                    SectionHeader(title: L10n.tr("stats.emergencyMode"))
-                    statRow(L10n.tr("stats.timesUsed"), "\(s.sessions)", id: "stats.sessions")
-                    statRow(L10n.tr("stats.finished"), "\(s.completed)", id: "stats.completed")
-                    statRow(L10n.tr("stats.stoppedEarly"), "\(s.stoppedEarly)", id: "stats.stoppedEarly")
-                    statRow(L10n.tr("stats.supportOpened"), "\(s.supportOpened)", id: "stats.support")
-                    Text(L10n.tr("stats.stoppingEarlyFine"))
-                        .textRole(.metadata)
-                        .foregroundStyle(Color.steady.textSecondary)
-                }
+                SegmentedPill(options: StatsRange.allCases.map { (value: $0, title: $0.title) },
+                              selection: $range, identifier: "stats.range")
+                    .padding(.bottom, Spacing.l)
 
-                Card {
-                    SectionHeader(title: L10n.tr("stats.beforeAfter"))
-                    if let before = s.averageBefore, let after = s.averageAfter {
-                        Chart {
-                            BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.before")),
-                                    y: .value(L10n.tr("stats.chart.average"), before))
-                                .foregroundStyle(Color.steady.accentPrimary)
-                            BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.after")),
-                                    y: .value(L10n.tr("stats.chart.average"), after))
-                                .foregroundStyle(Color.steady.accentWarm)
-                        }
-                        .chartYScale(domain: 0.0...10.0)
-                        .chartXAxis {
-                            AxisMarks { _ in
-                                AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
-                            }
-                        }
-                        .chartYAxis {
-                            AxisMarks { _ in
-                                AxisGridLine().foregroundStyle(Color.steady.border)
-                                AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
-                            }
-                        }
-                        .frame(height: 180)
-                        .accessibilityLabel(L10n.f("stats.chart.label", oneDecimal(before), oneDecimal(after)))
-                        Text(L10n.f("stats.averageChange", oneDecimal(before), oneDecimal(after)))
-                            .textRole(.body)
-                            .foregroundStyle(Color.steady.textPrimary)
-                    } else {
-                        Text(L10n.tr("stats.beforeAfter.empty"))
-                            .textRole(.secondary)
-                            .foregroundStyle(Color.steady.textSecondary)
-                    }
+                statement(s)
+                weekdaySection
+
+                EditorialSectionTitle(title: L10n.tr("stats.emergencyMode"))
+                EditorialDivider()
+                statRow(L10n.tr("stats.timesUsed"), "\(s.sessions)", id: "stats.sessions")
+                statRow(L10n.tr("stats.finished"), "\(s.completed)", id: "stats.completed")
+                statRow(L10n.tr("stats.stoppedEarly"), "\(s.stoppedEarly)", id: "stats.stoppedEarly")
+                statRow(L10n.tr("stats.supportOpened"), "\(s.supportOpened)", id: "stats.support")
+                note(L10n.tr("stats.stoppingEarlyFine"))
+
+                EditorialSectionTitle(title: L10n.tr("stats.beforeAfter"))
+                if let before = s.averageBefore, let after = s.averageAfter {
+                    beforeAfterChart(before: before, after: after)
+                } else {
+                    note(L10n.tr("stats.beforeAfter.empty"))
                 }
 
-                Card {
-                    SectionHeader(title: L10n.tr("stats.urge.title"))
-                    if s.urgeAnswered == 0 {
-                        Text(L10n.tr("stats.urge.empty"))
-                            .textRole(.secondary)
-                            .foregroundStyle(Color.steady.textSecondary)
-                    } else {
-                        statRow(UrgeOutcome.yes.title, "\(s.urgeAvoided)", id: "stats.urge.yes")
-                        statRow(UrgeOutcome.partly.title, "\(s.urgePartly)", id: "stats.urge.partly")
-                        statRow(UrgeOutcome.no.title, "\(s.urgeActedOn)", id: "stats.urge.no")
-                    }
-                    Text(L10n.tr("stats.urge.note"))
-                        .textRole(.metadata)
-                        .foregroundStyle(Color.steady.textSecondary)
+                EditorialSectionTitle(title: L10n.tr("stats.urge.title"))
+                if s.urgeAnswered == 0 {
+                    note(L10n.tr("stats.urge.empty"))
+                } else {
+                    EditorialDivider()
+                    statRow(UrgeOutcome.yes.title, "\(s.urgeAvoided)", id: "stats.urge.yes")
+                    statRow(UrgeOutcome.partly.title, "\(s.urgePartly)", id: "stats.urge.partly")
+                    statRow(UrgeOutcome.no.title, "\(s.urgeActedOn)", id: "stats.urge.no")
+                }
+                note(L10n.tr("stats.urge.note"))
+
+                EditorialSectionTitle(title: L10n.tr("stats.whatHelped"))
+                if s.tools.isEmpty {
+                    note(L10n.tr("stats.whatHelped.empty"))
+                } else {
+                    EditorialDivider()
+                }
+                ForEach(s.tools) { tool in
+                    EditorialRow(title: ExerciseCatalog.exercise(tool.id).name, subtitle: toolText(tool))
+                        .accessibilityElement(children: .combine)
+                    EditorialDivider()
                 }
 
-                Card {
-                    SectionHeader(title: L10n.tr("stats.whatHelped"))
-                    if s.tools.isEmpty {
-                        Text(L10n.tr("stats.whatHelped.empty"))
-                            .textRole(.secondary)
-                            .foregroundStyle(Color.steady.textSecondary)
-                    }
-                    ForEach(s.tools) { tool in
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(ExerciseCatalog.exercise(tool.id).name)
-                                .textRole(.bodyEmphasis)
-                                .foregroundStyle(Color.steady.textPrimary)
-                            Text(toolText(tool))
-                                .textRole(.metadata)
-                                .foregroundStyle(Color.steady.textSecondary)
-                        }
-                    }
+                EditorialSectionTitle(title: L10n.tr("stats.triggers"))
+                if s.triggers.isEmpty {
+                    note(L10n.tr("stats.triggers.empty"))
+                } else {
+                    EditorialDivider()
                 }
-
-                Card {
-                    SectionHeader(title: L10n.tr("stats.triggers"))
-                    if s.triggers.isEmpty {
-                        Text(L10n.tr("stats.triggers.empty"))
-                            .textRole(.secondary)
-                            .foregroundStyle(Color.steady.textSecondary)
-                    }
-                    ForEach(Array(s.triggers.prefix(8).enumerated()), id: \.offset) { _, item in
-                        statRow(item.name, "\(item.count)", id: "stats.trigger")
-                    }
+                ForEach(Array(s.triggers.prefix(8).enumerated()), id: \.offset) { _, item in
+                    statRow(item.name, "\(item.count)", id: "stats.trigger")
                 }
 
                 Text(L10n.tr("stats.footer"))
                     .textRole(.metadata)
                     .foregroundStyle(Color.steady.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.l)
             }
-            .padding(Spacing.margin)
+            .padding(.horizontal, Spacing.margin)
         }
-        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
-        .navigationTitle(L10n.tr("tab.insights"))
-        .navigationBarTitleDisplayMode(.inline)
+        .editorialScreen(title: L10n.tr("tab.insights"))
+    }
+
+    // MARK: - Pieces
+
+    /// One sentence; the key number carries an accent underline.
+    @ViewBuilder
+    private func statement(_ s: StatsSummary) -> some View {
+        let parts = statementParts(s)
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if let key = parts.key, let range = parts.text.range(of: key, options: .backwards) {
+                let before = String(parts.text[..<range.lowerBound])
+                let after = String(parts.text[range.upperBound...])
+                Text("\(before)\(Text(key).underline(true, color: Color.steady.accentFill))\(after)")
+                    .textRole(.statement)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(parts.text)
+                    .textRole(.statement)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, Spacing.m)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func statementParts(_ s: StatsSummary) -> (text: String, key: String?) {
+        if let before = s.averageBefore, let after = s.averageAfter {
+            let b = oneDecimal(before), a = oneDecimal(after)
+            return (L10n.f("stats.statement.change", b, a), a)
+        }
+        if s.sessions > 0 {
+            let n = "\(s.sessions)"
+            return (L10n.f("stats.statement.sessions", n), n)
+        }
+        return (L10n.tr("stats.statement.none"), nil)
+    }
+
+    @ViewBuilder
+    private var weekdaySection: some View {
+        let bars = weekdayBars
+        if let top = bars.max(by: { $0.count < $1.count }), top.count > 0 {
+            let pattern = L10n.f("stats.pattern", top.full)
+            Chart {
+                ForEach(Array(bars.enumerated()), id: \.offset) { _, bar in
+                    BarMark(x: .value(L10n.tr("stats.chart.when"), bar.label),
+                            y: .value(L10n.tr("stats.chart.average"), bar.count))
+                        .foregroundStyle(Color.steady.accentFill)
+                        .cornerRadius(4)
+                }
+            }
+            .chartYAxis(.hidden)
+            .chartXAxis {
+                AxisMarks { _ in
+                    AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
+                }
+            }
+            .frame(height: 120)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(bars.map { "\($0.full): \($0.count)" }.joined(separator: ", "))
+            Text(pattern)
+                .textRole(.secondary)
+                .foregroundStyle(Color.steady.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Spacing.s)
+        }
+    }
+
+    private func beforeAfterChart(before: Double, after: Double) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Chart {
+                BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.before")),
+                        y: .value(L10n.tr("stats.chart.average"), before))
+                    .foregroundStyle(Color.steady.accentPrimary)
+                    .cornerRadius(4)
+                BarMark(x: .value(L10n.tr("stats.chart.when"), L10n.tr("stats.chart.after")),
+                        y: .value(L10n.tr("stats.chart.average"), after))
+                    .foregroundStyle(Color.steady.accentFill)
+                    .cornerRadius(4)
+            }
+            .chartYScale(domain: 0.0...10.0)
+            .chartXAxis {
+                AxisMarks { _ in
+                    AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(values: [0, 5, 10]) { _ in
+                    AxisGridLine().foregroundStyle(Color.steady.textPrimary.opacity(0.12))
+                    AxisValueLabel().foregroundStyle(Color.steady.textSecondary)
+                }
+            }
+            .frame(height: 160)
+            .accessibilityLabel(L10n.f("stats.chart.label", oneDecimal(before), oneDecimal(after)))
+            Text(L10n.f("stats.averageChange", oneDecimal(before), oneDecimal(after)))
+                .textRole(.body)
+                .foregroundStyle(Color.steady.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, Spacing.xs)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .textRole(.metadata)
+            .foregroundStyle(Color.steady.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Spacing.sm)
     }
 
     private func statRow(_ title: String, _ value: String, id: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Text(title)
-                .textRole(.body)
-                .foregroundStyle(Color.steady.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(value)
-                .textRole(.bodyEmphasis)
-                .monospacedDigit()
-                .foregroundStyle(Color.steady.textPrimary)
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                Text(title)
+                    .textRole(.body)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(value)
+                    .font(TextRole.pally(.bold, 20, .title3))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.steady.accentStrong)
+            }
+            .padding(.vertical, Spacing.sm)
+            .frame(minHeight: HitTarget.minimum)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(id)
+            EditorialDivider()
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(id)
     }
 
     private func toolText(_ tool: StatsSummary.Tool) -> String {

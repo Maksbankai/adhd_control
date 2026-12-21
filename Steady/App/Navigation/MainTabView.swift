@@ -55,29 +55,32 @@ struct MainTabView: View {
     }
 }
 
-/// Toolkit tab: "Mine" (favourites, plans) and "All exercises" (the library).
+/// Toolkit tab ("Zestaw"): editorial header, a Moje | Wszystkie pill, then the chosen list.
 struct ToolkitTabView: View {
     @Environment(AppEnvironment.self) private var env
 
     var body: some View {
         @Bindable var router = env.router
-        Group {
-            switch router.toolkitSegment {
-            case .mine: ToolkitView()
-            case .library: ExerciseLibraryView()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenHeader(title: L10n.tr(AppTab.toolkit.titleKey))
+                SegmentedPill(
+                    options: [
+                        (value: ToolkitSegment.mine, title: L10n.tr("toolkit.segment.mine")),
+                        (value: ToolkitSegment.library, title: L10n.tr("toolkit.segment.library"))
+                    ],
+                    selection: $router.toolkitSegment,
+                    identifier: "toolkit.segment"
+                )
+                .padding(.bottom, Spacing.s)
+                switch router.toolkitSegment {
+                case .mine: ToolkitView()
+                case .library: ExerciseLibraryView()
+                }
             }
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            Picker(L10n.tr(AppTab.toolkit.titleKey), selection: $router.toolkitSegment) {
-                Text(L10n.tr("toolkit.segment.mine")).tag(ToolkitSegment.mine)
-                Text(L10n.tr("toolkit.segment.library")).tag(ToolkitSegment.library)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("toolkit.segment")
             .padding(.horizontal, Spacing.margin)
-            .padding(.vertical, Spacing.s)
-            .background(Color.steady.backgroundPrimary)
         }
+        .editorialScreen(title: L10n.tr(AppTab.toolkit.titleKey))
         .persistentDangerAccess()
     }
 }

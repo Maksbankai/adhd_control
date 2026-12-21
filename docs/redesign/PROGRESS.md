@@ -171,3 +171,13 @@ the design specification.
   "Let go of a thought". Motion (Maks picked "Раскрытие-капля"): targets fly outward, the pearl swells, the next
   screen grows out of the pearl as a circle (`CircleReveal`); a released thought spirals into the pearl letter
   by letter (`SpiralFly`). Reduce Motion / sensory mode: plain fades.
+
+## Steady 3 · S3-3 Editorial screens (2026-12-21)
+
+- Shared: `Editorial.swift` (ScreenHeader, EditorialSectionTitle, EditorialDivider, EditorialRow, SegmentedPill,
+  `.editorialScreen`), Solar tab icons.
+- Zestaw: header + SegmentedPill, numbered rows, library grouped by kind; delete via context menu.
+- Dziennik: month kicker, date column rows, ghost "+ Nowa notatka"; editor restyled.
+- Przegląd: range pill, one statement with the key number underlined, weekday bars, editorial sections.
+- Ustawienia: editorial sections, credits (Solar CC BY 4.0, Pally, Nunito) in About.
+- Mój plan: 7 numbered rows, each opens its own field editor.

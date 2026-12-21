@@ -21,138 +21,120 @@ struct ToolkitView: View {
             .textRole(.metadata)
             .foregroundStyle(Color.steady.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
-            .listRowBackground(Color.steady.surfacePrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Spacing.xs)
+    }
+
+    private func emptyText(_ text: String) -> some View {
+        Text(text)
+            .textRole(.body)
+            .foregroundStyle(Color.steady.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Spacing.s)
+    }
+
+    private func paragraph(_ text: String) -> some View {
+        Text(text)
+            .textRole(.body)
+            .foregroundStyle(Color.steady.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Spacing.xs)
     }
 
     var body: some View {
-        List {
-            Section {
-                note(L10n.tr("toolkit.favourites.note"))
-                if favourites.isEmpty {
-                    Text(L10n.tr("toolkit.favourites.empty"))
-                        .textRole(.body)
-                        .foregroundStyle(Color.steady.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .listRowBackground(Color.steady.surfacePrimary)
-                }
-                ForEach(favourites) { item in
-                    if let id = item.exerciseID {
-                        NavigationLink {
-                            ExerciseDetailView(exerciseID: id)
-                        } label: {
-                            ExerciseRow(exercise: ExerciseCatalog.exercise(id), isFavourite: true)
-                        }
-                        .accessibilityIdentifier("toolkit.favourite.\(id.rawValue)")
-                        .listRowBackground(Color.steady.surfacePrimary)
-                    }
-                }
-                .onDelete { offsets in
-                    let current = favourites
-                    for index in offsets { context.delete(current[index]) }
-                    try? context.save()
-                }
-            } header: {
-                SectionHeader(title: L10n.tr("toolkit.favourites"))
+        VStack(alignment: .leading, spacing: 0) {
+            EditorialSectionTitle(title: L10n.tr("toolkit.favourites"))
+            note(L10n.tr("toolkit.favourites.note"))
+            if favourites.isEmpty {
+                emptyText(L10n.tr("toolkit.favourites.empty"))
             }
-
-            Section {
-                if plans.isEmpty {
-                    Text(L10n.tr("toolkit.plans.empty"))
-                        .textRole(.body)
-                        .foregroundStyle(Color.steady.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .listRowBackground(Color.steady.surfacePrimary)
-                }
-                ForEach(plans) { plan in
-                    Button {
-                        editingPlan = plan
+            let favs = favourites.filter { $0.exerciseID != nil }
+            ForEach(Array(favs.enumerated()), id: \.element.persistentModelID) { index, item in
+                if let id = item.exerciseID {
+                    EditorialDivider()
+                    NavigationLink {
+                        ExerciseDetailView(exerciseID: id)
                     } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                            if plan.isPinned {
-                                Image(systemName: "pin.fill")
-                                    .foregroundStyle(Color.steady.accentWarmText)
-                                    .accessibilityLabel(L10n.tr("toolkit.pinned"))
-                            }
-                            Text(plan.planText)
-                                .textRole(.body)
-                                .foregroundStyle(Color.steady.textPrimary)
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(nil)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .frame(minHeight: HitTarget.minimum)
-                        .contentShape(Rectangle())
+                        ExerciseRow(exercise: ExerciseCatalog.exercise(id), isFavourite: true, number: index + 1)
                     }
-                    .listRowBackground(Color.steady.surfacePrimary)
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("toolkit.favourite.\(id.rawValue)")
+                    .contextMenu {
+                        Button(L10n.tr("common.delete"), role: .destructive) { remove(item) }
+                    }
+                    .accessibilityAction(named: Text(L10n.tr("common.delete"))) { remove(item) }
                 }
-                .onDelete { offsets in
-                    let current = plans
-                    for index in offsets { context.delete(current[index]) }
-                    try? context.save()
-                }
+            }
+            if !favs.isEmpty { EditorialDivider() }
+
+            EditorialSectionTitle(title: L10n.tr("toolkit.plans"))
+            if plans.isEmpty {
+                emptyText(L10n.tr("toolkit.plans.empty"))
+            }
+            ForEach(plans) { plan in
+                EditorialDivider()
                 Button {
-                    showNewPlan = true
+                    editingPlan = plan
                 } label: {
-                    Label(L10n.tr("toolkit.addPlan"), systemImage: "plus")
-                        .textRole(.bodyEmphasis)
-                        .foregroundStyle(Color.steady.accentStrong)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: HitTarget.minimum)
+                    EditorialRow(title: plan.planText, meta: L10n.tr("toolkit.plan.meta")) {
+                        if plan.isPinned {
+                            Image(systemName: "pin.fill")
+                                .foregroundStyle(Color.steady.accentWarmText)
+                                .accessibilityLabel(L10n.tr("toolkit.pinned"))
+                        }
+                    }
                 }
-                .accessibilityIdentifier("toolkit.addPlan")
-                .listRowBackground(Color.steady.surfacePrimary)
-            } header: {
-                SectionHeader(title: L10n.tr("toolkit.plans"))
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button(L10n.tr("common.delete"), role: .destructive) { remove(plan) }
+                }
+                .accessibilityAction(named: Text(L10n.tr("common.delete"))) { remove(plan) }
             }
-
-            Section {
-                Text(L10n.f("common.quoted", ChooseCopy.breakScript))
-                    .textRole(.body)
-                    .foregroundStyle(Color.steady.textPrimary)
+            if !plans.isEmpty { EditorialDivider() }
+            Button {
+                showNewPlan = true
+            } label: {
+                Label(L10n.tr("toolkit.addPlan"), systemImage: "plus")
+                    .textRole(.bodyEmphasis)
+                    .foregroundStyle(Color.steady.accentStrong)
+                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .listRowBackground(Color.steady.surfacePrimary)
-                note(ChooseCopy.breakCaveat)
-            } header: {
-                SectionHeader(title: L10n.tr("toolkit.breakScript"))
+                    .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("toolkit.addPlan")
 
-            Section {
-                ForEach(ChooseCopy.calmMessages, id: \.self) { message in
-                    Text(L10n.f("common.quoted", message))
-                        .textRole(.body)
-                        .foregroundStyle(Color.steady.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                        .listRowBackground(Color.steady.surfacePrimary)
-                }
-                note(L10n.tr("toolkit.messages.note"))
-            } header: {
-                SectionHeader(title: L10n.tr("choose.calmExamples"))
-            }
+            EditorialSectionTitle(title: L10n.tr("toolkit.breakScript"))
+            paragraph(L10n.f("common.quoted", ChooseCopy.breakScript))
+            note(ChooseCopy.breakCaveat)
 
-            Section {
-                NavigationLink {
-                    TrustedContactsView()
-                } label: {
-                    supportLabel(L10n.tr("safety.trustedPeople"))
-                }
-                .listRowBackground(Color.steady.surfacePrimary)
-                NavigationLink {
-                    SafetyPlanEditor()
-                } label: {
-                    supportLabel(L10n.tr("safety.myPlan"))
-                }
-                .listRowBackground(Color.steady.surfacePrimary)
-            } header: {
-                SectionHeader(title: L10n.tr("toolkit.support"))
+            EditorialSectionTitle(title: L10n.tr("choose.calmExamples"))
+            ForEach(ChooseCopy.calmMessages, id: \.self) { message in
+                paragraph(L10n.f("common.quoted", message))
+                    .textSelection(.enabled)
             }
+            note(L10n.tr("toolkit.messages.note"))
+
+            EditorialSectionTitle(title: L10n.tr("toolkit.support"))
+            EditorialDivider()
+            NavigationLink {
+                TrustedContactsView()
+            } label: {
+                EditorialRow(title: L10n.tr("safety.trustedPeople"), showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            EditorialDivider()
+            NavigationLink {
+                SafetyPlanEditor()
+            } label: {
+                EditorialRow(title: L10n.tr("safety.myPlan"), showsChevron: true)
+            }
+            .buttonStyle(.plain)
+            EditorialDivider()
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
-        .navigationTitle(L10n.tr("home.dest.toolkit"))
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editingPlan) { plan in
             NavigationStack { PlanEditor(existing: plan) }
         }
@@ -161,13 +143,9 @@ struct ToolkitView: View {
         }
     }
 
-    private func supportLabel(_ title: String) -> some View {
-        Text(title)
-            .textRole(.body)
-            .foregroundStyle(Color.steady.textPrimary)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: HitTarget.minimum, alignment: .leading)
+    private func remove(_ item: ToolkitItem) {
+        context.delete(item)
+        try? context.save()
     }
 }
 

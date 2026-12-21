@@ -9521,6 +9521,23 @@
         }
       }
     },
+    "plan.kicker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the really hard moments"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na naprawdę trudne chwile"
+          }
+        }
+      }
+    },
     "plan.p.coping" : {
       "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
@@ -9786,6 +9803,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Miejsca i osoby, które odwracają moją uwagę"
+          }
+        }
+      }
+    },
+    "plan.row.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still empty. Add it whenever you feel ready."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze puste. Dopiszesz, kiedy zechcesz."
           }
         }
       }
@@ -11393,6 +11427,74 @@
         }
       }
     },
+    "stats.kicker.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All time"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały czas"
+          }
+        }
+      }
+    },
+    "stats.kicker.month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 30 days"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie 30 dni"
+          }
+        }
+      }
+    },
+    "stats.kicker.week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 days"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie 7 dni"
+          }
+        }
+      }
+    },
+    "stats.pattern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most often: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najczęściej: %@."
+          }
+        }
+      }
+    },
     "stats.range" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11457,6 +11559,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 dni"
+          }
+        }
+      }
+    },
+    "stats.statement.change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On average, your tension went from %@ to %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnio napięcie zmieniło się z %@ na %@."
+          }
+        }
+      }
+    },
+    "stats.statement.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing here yet. It will appear once you use the calming steps."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na razie nic tu nie ma. Pojawi się, gdy skorzystasz z kroków wyciszenia."
+          }
+        }
+      }
+    },
+    "stats.statement.sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calming steps in this period: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb wyciszenia w tym czasie: %@."
           }
         }
       }
@@ -11917,6 +12070,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przypięte"
+          }
+        }
+      }
+    },
+    "toolkit.plan.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plan"
           }
         }
       }

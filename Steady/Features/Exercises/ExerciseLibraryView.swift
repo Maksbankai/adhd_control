@@ -38,57 +38,59 @@ struct ExerciseLibraryView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                filterRow(L10n.tr("library.filter.intensity"), values: IntensityBand.allCases, selected: filter.band, title: { $0.title },
-                          id: { "library.filter.band.\($0.rawValue)" }) { filter.band = $0 }
-                filterRow(L10n.tr("library.filter.duration"), values: DurationVariant.allCases, selected: filter.duration, title: { $0.title },
-                          id: { "library.filter.duration.\($0.rawValue)" }) { filter.duration = $0 }
-                filterRow(L10n.tr("library.filter.type"), values: ExerciseKind.allCases, selected: filter.kind, title: { $0.title },
-                          id: { "library.filter.kind.\($0.rawValue)" }) { filter.kind = $0 }
-                filterRow(L10n.tr("library.filter.suits"), values: FitTag.allCases, selected: filter.suits,
-                          title: { L10n.tr("fit.\($0.rawValue)") },
-                          id: { "library.filter.suits.\($0.rawValue)" }) { filter.suits = $0 }
-                if filter.isActive {
-                    Button(L10n.tr("library.clearFilters")) {
-                        filter = LibraryFilter(search: filter.search)
-                    }
-                    .buttonStyle(TertiaryButtonStyle())
-                    .accessibilityIdentifier("library.filter.clear")
-                    .listRowBackground(Color.steady.surfacePrimary)
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            filterRow(L10n.tr("library.filter.intensity"), values: IntensityBand.allCases, selected: filter.band, title: { $0.title },
+                      id: { "library.filter.band.\($0.rawValue)" }) { filter.band = $0 }
+            filterRow(L10n.tr("library.filter.duration"), values: DurationVariant.allCases, selected: filter.duration, title: { $0.title },
+                      id: { "library.filter.duration.\($0.rawValue)" }) { filter.duration = $0 }
+            filterRow(L10n.tr("library.filter.type"), values: ExerciseKind.allCases, selected: filter.kind, title: { $0.title },
+                      id: { "library.filter.kind.\($0.rawValue)" }) { filter.kind = $0 }
+            filterRow(L10n.tr("library.filter.suits"), values: FitTag.allCases, selected: filter.suits,
+                      title: { L10n.tr("fit.\($0.rawValue)") },
+                      id: { "library.filter.suits.\($0.rawValue)" }) { filter.suits = $0 }
+            if filter.isActive {
+                Button(L10n.tr("library.clearFilters")) {
+                    filter = LibraryFilter(search: filter.search)
                 }
+                .buttonStyle(TertiaryButtonStyle())
+                .accessibilityIdentifier("library.filter.clear")
             }
 
-            Section {
-                if results.isEmpty {
-                    Text(L10n.tr("library.noResults"))
-                        .textRole(.body)
-                        .foregroundStyle(Color.steady.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .listRowBackground(Color.steady.surfacePrimary)
-                }
-                ForEach(results) { ex in
-                    NavigationLink {
-                        ExerciseDetailView(exerciseID: ex.id)
-                    } label: {
-                        ExerciseRow(exercise: ex, isFavourite: favourites.contains(ex.id))
-                    }
-                    .accessibilityIdentifier("library.row.\(ex.id.rawValue)")
-                    .listRowBackground(Color.steady.surfacePrimary)
-                }
-            } header: {
-                Text(L10n.plural("library.count", results.count))
-                    .textRole(.secondary)
+            Text(L10n.plural("library.count", results.count))
+                .textRole(.caption)
+                .foregroundStyle(Color.steady.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Spacing.s)
+
+            if results.isEmpty {
+                Text(L10n.tr("library.noResults"))
+                    .textRole(.body)
                     .foregroundStyle(Color.steady.textSecondary)
-                    .textCase(nil)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            let all = results
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(ExerciseKind.allCases, id: \.self) { kind in
+                    let group = all.enumerated().filter { $0.element.kind == kind }
+                    if !group.isEmpty {
+                        EditorialSectionTitle(title: kind.title)
+                        EditorialDivider()
+                        ForEach(group, id: \.element.id) { index, ex in
+                            NavigationLink {
+                                ExerciseDetailView(exerciseID: ex.id)
+                            } label: {
+                                ExerciseRow(exercise: ex, isFavourite: favourites.contains(ex.id), number: index + 1)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("library.row.\(ex.id.rawValue)")
+                            EditorialDivider()
+                        }
+                    }
+                }
+            }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.steady.backgroundPrimary.ignoresSafeArea())
         .searchable(text: $filter.search, prompt: L10n.tr("library.search"))
-        .navigationTitle(L10n.tr("home.dest.exercises"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func filterRow<T: Hashable>(_ label: String, values: [T], selected: T?,
@@ -114,7 +116,6 @@ struct ExerciseLibraryView: View {
                 }
             }
         }
-        .listRowBackground(Color.steady.surfacePrimary)
     }
 
     @ViewBuilder
@@ -133,43 +134,22 @@ struct ExerciseLibraryView: View {
 struct ExerciseRow: View {
     let exercise: Exercise
     let isFavourite: Bool
+    var number: Int?
 
     var body: some View {
-        HStack(alignment: .top, spacing: Spacing.sm) {
-            IconTile(systemImage: HomeView.symbol(for: exercise.kind))
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    Text(exercise.name)
-                        .textRole(.cardTitle)
-                        .foregroundStyle(Color.steady.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if isFavourite {
-                        Image(systemName: "star.fill")
-                            .foregroundStyle(Color.steady.accentWarmText)
-                            .accessibilityLabel(L10n.tr("library.favourite"))
-                    }
-                }
-                Text(exercise.purpose)
-                    .textRole(.secondary)
-                    .foregroundStyle(Color.steady.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Spacing.s) { metadata }
-                    VStack(alignment: .leading, spacing: Spacing.xxs) { metadata }
-                }
-                .textRole(.metadata)
-                .foregroundStyle(Color.steady.textSecondary)
+        EditorialRow(
+            leading: number.map { EditorialLeading.number($0) } ?? EditorialLeading.none,
+            title: exercise.name,
+            subtitle: exercise.purpose,
+            meta: durationText(exercise.typicalSeconds)
+        ) {
+            if isFavourite {
+                Image(systemName: "star.fill")
+                    .foregroundStyle(Color.steady.accentWarmText)
+                    .accessibilityLabel(L10n.tr("library.favourite"))
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, Spacing.xs)
-    }
-
-    @ViewBuilder
-    private var metadata: some View {
-        Text(L10n.f("library.about", durationText(exercise.typicalSeconds)))
-        Text(L10n.f("library.evidence", exercise.evidence.letter, exercise.evidence.title))
+        .accessibilityElement(children: .combine)
     }
 }
 
