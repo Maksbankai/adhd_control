@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Start tab, Steady 3 (spec §4.1, revised 2026-12-21): one question, the pearl, four buttons, one big action.
+/// Start tab, Steady 3 (spec §4.1): one question, the pearl on its orbit, one big action.
 /// Tap the pearl to let go of a thought; drag it onto a button to open that button.
 /// The SOS pill sits top right like on every other screen. No stats, streaks or counters.
 struct HomeView: View {
@@ -14,7 +14,7 @@ struct HomeView: View {
 
     @State private var phase: OrbitPhase = .idle
     @State private var pearlOpen = false
-    @Namespace private var pearlSpace
+    @State private var pearlCenter: CGPoint = .zero
     @Query private var profiles: [UserProfile]
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -32,10 +32,10 @@ struct HomeView: View {
                 .frame(maxHeight: .infinity, alignment: .top)
 
                 if pearlOpen {
-                    PearlReleaseView(namespace: pearlSpace, hapticsOn: profiles.first?.hapticsEnabled ?? true) {
+                    PearlReleaseView(hapticsOn: profiles.first?.hapticsEnabled ?? true) {
                         setPearl(open: false)
                     }
-                    .transition(.opacity)
+                    .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: 104))
                     .zIndex(2)
                 }
             }
@@ -69,10 +69,10 @@ struct HomeView: View {
             if useFallback {
                 OrbitListFallback(targets: targets) { setPearl(open: true) }
             } else {
-                PearlDock(targets: targets, phase: $phase, pearlNamespace: pearlSpace,
-                          pearlHidden: pearlOpen) {
-                    setPearl(open: true)
-                }
+                OrbitView(targets: targets, phase: $phase, scattered: pearlOpen,
+                          onPearlTap: { setPearl(open: true) },
+                          onPearlCenter: { pearlCenter = $0 })
+                    .frame(maxWidth: .infinity)
             }
 
             if showNudge && phase == .idle { nudge } else if !useFallback { hint }
@@ -203,9 +203,10 @@ struct HomeView: View {
         ]
     }
 
+    private var calmMotion: Bool { reduceMotion || (profiles.first?.sensoryMode ?? false) }
+
     private func setPearl(open: Bool) {
-        let calm = reduceMotion || (profiles.first?.sensoryMode ?? false)
-        withAnimation(calm ? nil : .spring(response: 0.6, dampingFraction: 0.9)) { pearlOpen = open }
+        withAnimation(calmMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: open ? 0.75 : 0.6)) { pearlOpen = open }
     }
 
     private var title: String {

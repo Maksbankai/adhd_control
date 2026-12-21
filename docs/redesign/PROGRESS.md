@@ -167,3 +167,7 @@ the design specification.
 - 2026-12-21 Maks: the orbit looked crooked and extra. Start now = pearl on top + 2×2 grid of real buttons
   (`PearlDock`); dragging the pearl onto a button still opens it. Tapping the pearl opens `PearlBreathView`:
   full-screen honey stage, pearl breathes with the user's pace, 6 cycles, close any time, SOS kept.
+- 2026-12-21 Maks: back to the orbit (pearl in the centre, targets on the circle); the pearl only opens
+  "Let go of a thought". Motion (Maks picked "Раскрытие-капля"): targets fly outward, the pearl swells, the next
+  screen grows out of the pearl as a circle (`CircleReveal`); a released thought spirals into the pearl letter
+  by letter (`SpiralFly`). Reduce Motion / sensory mode: plain fades.

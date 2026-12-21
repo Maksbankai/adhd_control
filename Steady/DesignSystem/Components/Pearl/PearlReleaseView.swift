@@ -5,7 +5,6 @@ import SwiftUI
 /// the text lives only in this view's state and is cleared on send and on close.
 /// Reduce Motion / sensory mode: the text simply fades, the pearl does not pulse.
 struct PearlReleaseView: View {
-    let namespace: Namespace.ID
     var hapticsOn: Bool
     let onClose: () -> Void
 
@@ -14,12 +13,15 @@ struct PearlReleaseView: View {
     @Environment(\.sensoryMode) private var sensoryMode
     @State private var thought = ""
     @State private var flying: String?
+    @State private var letters: [FlyingLetter] = []
+    @State private var spiral: CGFloat = 0
     @State private var flyingArrived = false
     @State private var pearlPulse = false
     @State private var released = false
     @State private var releases = 0
     @State private var pearlCenter: CGPoint = .zero
     @State private var fieldFrame: CGRect = .zero
+    @State private var appeared = false
     @FocusState private var focused: Bool
 
     private var calm: Bool { reduceMotion || sensoryMode }
@@ -60,7 +62,6 @@ struct PearlReleaseView: View {
 
                 PearlView(size: focused ? 120 : 170)
                     .scaleEffect(pearlPulse ? 1.14 : 1)
-                    .matchedGeometryEffect(id: "pearl", in: namespace, properties: .position, isSource: true)
                     .onGeometryChange(for: CGPoint.self) {
                         let f = $0.frame(in: .named(Self.space)); return CGPoint(x: f.midX, y: f.midY)
                     } action: { pearlCenter = $0 }
@@ -99,8 +100,19 @@ struct PearlReleaseView: View {
                 .accessibilityIdentifier("pearl.release")
             }
             .padding(.horizontal, Spacing.margin)
+            .offset(y: appeared || calm ? 0 : 28)
+            .opacity(appeared || calm ? 1 : 0)
 
-            if let flying {
+            ForEach(letters) { letter in
+                Text(String(letter.character))
+                    .font(TextRole.nunito(.bold, 17, .body))
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .modifier(SpiralFly(progress: spiral, start: letter.start, center: pearlCenter, delay: letter.delay))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+
+            if let flying, calm {
                 Text(flying)
                     .font(TextRole.nunito(.regular, 17, .body))
                     .foregroundStyle(Color.steady.textPrimary)
@@ -117,33 +129,99 @@ struct PearlReleaseView: View {
             }
         }
         .coordinateSpace(.named(Self.space))
+        .onAppear {
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.85).delay(0.3)) { appeared = true }
+        }
         .sensoryFeedback(trigger: releases) { _, _ in hapticsOn ? .success : nil }
     }
 
     private func release() {
         guard canRelease else { return }
         focused = false
-        flying = thought
+        let text = thought
         thought = ""
-        flyingArrived = false
+        flying = text
+        if calm {
+            flyingArrived = false
+        } else {
+            letters = Self.layout(text, in: fieldFrame)
+            spiral = 0
+        }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(30))
-            withAnimation(calm ? .easeOut(duration: 0.6) : .easeIn(duration: 1.1)) { flyingArrived = true }
-            try? await Task.sleep(for: .milliseconds(calm ? 600 : 1000))
+            if calm {
+                withAnimation(.easeOut(duration: 0.6)) { flyingArrived = true }
+                try? await Task.sleep(for: .milliseconds(600))
+            } else {
+                withAnimation(.linear(duration: 1.7)) { spiral = 1 }
+                try? await Task.sleep(for: .milliseconds(1550))
+            }
             releases += 1
             if !calm {
-                withAnimation(.easeOut(duration: 0.35)) { pearlPulse = true }
-                try? await Task.sleep(for: .milliseconds(350))
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { pearlPulse = true }
+                try? await Task.sleep(for: .milliseconds(300))
                 withAnimation(.easeInOut(duration: 0.9)) { pearlPulse = false }
             }
+            letters = []
             flying = nil
             released = true
         }
+    }
+
+    /// Rough per-letter start points that follow how the text sat in the field (Nunito 17 ≈ 9 pt a letter).
+    private static func layout(_ text: String, in field: CGRect) -> [FlyingLetter] {
+        let chars = Array(text.prefix(160))
+        let left = field.minX + 16, right = field.maxX - 16
+        var x = left, y = field.minY + 27
+        var out: [FlyingLetter] = []
+        for (i, ch) in chars.enumerated() {
+            if ch == "\n" || x > right { x = left; y += 23 }
+            if ch == "\n" { continue }
+            if !ch.isWhitespace {
+                out.append(FlyingLetter(id: i, character: ch, start: CGPoint(x: x + 4.5, y: y),
+                                        delay: Double(i) / Double(max(chars.count, 1)) * 0.35))
+            }
+            x += ch.isWhitespace ? 5 : 9
+        }
+        return out
     }
 
     private func close() {
         thought = ""
         flying = nil
         onClose()
+    }
+}
+
+struct FlyingLetter: Identifiable {
+    let id: Int
+    let character: Character
+    let start: CGPoint
+    let delay: Double
+}
+
+/// One letter spiralling into the pearl: radius shrinks, angle winds about 300°, letter spins, shrinks, fades.
+struct SpiralFly: ViewModifier, Animatable {
+    var progress: CGFloat
+    let start: CGPoint
+    let center: CGPoint
+    let delay: Double
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let local = min(max((Double(progress) - delay) / 0.65, 0), 1)
+        let t = local * local
+        let dx = start.x - center.x, dy = start.y - center.y
+        let r = hypot(dx, dy) * (1 - t)
+        let a = atan2(dy, dx) + t * .pi * 1.65
+        return content
+            .rotationEffect(.degrees(t * 300))
+            .scaleEffect(1 - 0.75 * t)
+            .opacity(1 - pow(t, 3))
+            .position(x: center.x + r * cos(a), y: center.y + r * sin(a))
     }
 }
