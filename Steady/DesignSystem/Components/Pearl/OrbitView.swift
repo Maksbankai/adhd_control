@@ -59,6 +59,21 @@ struct OrbitView: View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || frozenAngle != nil || scattered)) { context in
             let angle = orbitAngle(at: context.date)
             ZStack {
+                // Honey glow under the pearl (Maks picked variant E), so the cream pearl stands out from
+                // the cream background. Stays put while the pearl is dragged.
+                Circle()
+                    .fill(RadialGradient(stops: [
+                        .init(color: Color.steady.stageFrom, location: 0),
+                        .init(color: Color.steady.accentSoft, location: 0.45),
+                        .init(color: Color.steady.accentSoft.opacity(0), location: 0.7),
+                    ], center: .center, startRadius: 0, endRadius: radius * 1.06))
+                    .frame(width: radius * 2.12, height: radius * 2.12)
+                    .scaleEffect(scattered ? 1.4 : 1)
+                    .opacity(scattered ? 0 : 1)
+                    .animation(calm ? nil : .easeOut(duration: 0.5), value: scattered)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+
                 Circle()
                     .strokeBorder(Color.steady.textPrimary.opacity(0.16),
                                   style: StrokeStyle(lineWidth: 1.5, dash: [5, 6]))
