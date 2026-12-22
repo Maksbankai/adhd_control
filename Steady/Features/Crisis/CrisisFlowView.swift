@@ -127,16 +127,16 @@ private struct PauseOverlay: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Color.feeling(vm.level).ignoresSafeArea()
-            ThreadView(tangle: vm.level * 0.5, ground: .feeling(vm.level), sways: true)
-                .frame(height: 220)
-                .frame(maxHeight: .infinity)
-                .offset(y: -60)
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
                     Text(L10n.tr("stage.paused.title"))
                         .type(.giant)
                         .accessibilityAddTraits(.isHeader)
                     Text(L10n.tr("stage.paused.text")).type(.body)
+                    ThreadView(tangle: vm.level * 0.5, ground: .feeling(vm.level), sways: true)
+                        .frame(height: 260)
+                        .padding(.horizontal, -Space.margin)
+                        .padding(.top, Space.xl)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Space.margin)
@@ -180,10 +180,7 @@ struct StepLayout<Middle: View, Actions: View>: View {
                 VStack(alignment: .leading, spacing: Space.l) {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         if let kicker { Text(kicker).type(.small) }
-                        Text(title)
-                            .type(titleRole)
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier(identifier)
+                        TitleText(title, role: titleRole).accessibilityIdentifier(identifier)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     middle

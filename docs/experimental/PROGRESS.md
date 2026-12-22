@@ -24,3 +24,10 @@ Rebuild of Steady on `claude/experimental-opus-redesign`. Brief: [PROMPT.md](PRO
 ## Kept from the old code
 
 Crisis flow state machine, recommendation engine, exercise catalogue, crisis directory, SwiftData models, recorder, app lock, localisation. Clinical text and thresholds did not change; items marked [CR] still need a clinician.
+
+## Просмотр скриншотов (22 декабря)
+Просмотрены 61 экран в светлой теме и с крупным шрифтом, тёмная тема выборочно. Исправлено:
+- нитка на шкале обрывалась и закрывала цифры; маленькие узлы слипались в кляксу;
+- длинные слова рвались посередине при крупном шрифте; на паузе нитка перечёркивала текст;
+- прокрутка просвечивала под часами и вокруг нижней панели; текст просвечивал сквозь неактивную кнопку;
+- дни недели, «1,2 min», переключатели, красный в тёмной теме (контраст был 2,98 вместо 3).

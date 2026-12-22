@@ -144,7 +144,7 @@ struct LevelPage<Extra: View>: View {
     var body: some View {
         if typeSize.isAccessibilitySize {
             StepLayout(title: title) {
-                VStack(spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     extra
                     ForEach((0...10).reversed(), id: \.self) { value in
                         AnswerRow(title: "\(value)", subtitle: caption(value), selected: selection == value,
@@ -155,11 +155,7 @@ struct LevelPage<Extra: View>: View {
             } actions: { next }
         } else {
             VStack(alignment: .leading, spacing: Space.m) {
-                Text(title)
-                    .type(.title)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("stage.title")
+                TitleText(title).accessibilityIdentifier("stage.title")
                 extra
                 LevelSurface(level: level, selection: $selection, idPrefix: idPrefix, previous: previous, onTick: onTick)
                     .padding(.horizontal, -Space.margin)
@@ -199,9 +195,18 @@ private struct LevelSurface: View {
         GeometryReader { geometry in
             let row = geometry.size.height / 11
             ZStack(alignment: .topLeading) {
-                ThreadView(tangle: level * 0.92, ground: .feeling(level), length: 1150)
+                ThreadView(tangle: level * 0.92, ground: .feeling(level), length: 960)
                     .frame(width: geometry.size.width, height: geometry.size.height)
-                    .offset(x: -22)
+                    .offset(x: -36)
+                    .mask(alignment: .leading) {
+                        // The thread ends before the numbers, so they stay readable.
+                        HStack(spacing: 0) {
+                            Color.black
+                            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                                .frame(width: 36)
+                            Color.clear.frame(width: 60)
+                        }
+                    }
                     .calmAnimation(.spring(response: 0.5, dampingFraction: 0.85), value: level)
 
                 VStack(spacing: 0) {

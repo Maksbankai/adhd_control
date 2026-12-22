@@ -69,7 +69,7 @@ struct ToolsView: View {
         NavigationLink(value: ToolsRoute.safetyPlan) {
             HStack(spacing: Space.l) {
                 SolarIcon("shield-check-bold", size: 34)
-                Text(L10n.tr("safety.myPlan"))
+                Text(L10n.tr("safety.myPlan").softHyphenated).accessibilityLabel(L10n.tr("safety.myPlan"))
                     .type(.heading, .lab.onInk)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)

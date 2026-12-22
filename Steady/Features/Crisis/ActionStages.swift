@@ -82,11 +82,7 @@ struct SheetPage<Content: View, Actions: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
                 HStack(alignment: .top, spacing: Space.m) {
-                    Text(title)
-                        .type(.title)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
+                    TitleText(title).frame(maxWidth: .infinity, alignment: .leading)
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
                             .font(.headline)

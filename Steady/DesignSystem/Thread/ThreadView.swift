@@ -66,7 +66,9 @@ private struct ThreadCanvas: View, Animatable {
             let curve = ThreadCurve(tangle: tangle, length: length * scale, phase: phase,
                                     pull: CGSize(width: pullX, height: pullY))
             let points = curve.points().map { CGPoint(x: $0.x + size.width / 2, y: $0.y + size.height / 2) }
-            context.drawThread(points, width: width, ink: ink, ground: ground, gap: max(2, width * 0.4))
+            // A small knot needs a thinner thread, or its crossings merge into a blot.
+            let line = min(width, max(3.5, length * scale / 95))
+            context.drawThread(points, width: line, ink: ink, ground: ground, gap: max(2, line * 0.4))
         }
     }
 }

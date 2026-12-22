@@ -9,14 +9,14 @@ struct MainButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .type(.button, text)
+            .type(.button, isEnabled ? text : Color.lab.ink.opacity(0.65))
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Space.xl)
             .padding(.vertical, Space.m)
             .frame(maxWidth: .infinity, minHeight: Hit.large)
-            .background(fill, in: RoundedRectangle(cornerRadius: Hit.large / 2, style: .continuous))
-            .opacity(isEnabled ? 1 : 0.35)
+            .background(isEnabled ? fill : Color.lab.ink.opacity(0.14),
+                        in: RoundedRectangle(cornerRadius: Hit.large / 2, style: .continuous))
             .scaleEffect(configuration.isPressed && !isStill ? 0.97 : 1)
             .animation(isStill ? nil : Motion.press, value: configuration.isPressed)
             .contentShape(Rectangle())

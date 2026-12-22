@@ -107,11 +107,7 @@ struct EditorSheet<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 HStack(alignment: .top, spacing: Space.m) {
-                    Text(title)
-                        .type(.title)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
+                    TitleText(title).frame(maxWidth: .infinity, alignment: .leading)
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
                             .font(.headline)
@@ -136,7 +132,7 @@ struct EditorSheet<Content: View>: View {
                 .accessibilityIdentifier(saveIdentifier)
                 .padding(.horizontal, Space.margin)
                 .padding(.vertical, Space.s)
-                .background(Color.lab.paper.opacity(0.94))
+                .background(Color.lab.paper)
         }
         .background(Color.lab.paper.ignoresSafeArea())
         .presentationDragIndicator(.visible)
@@ -225,7 +221,7 @@ struct SwitchRow: View {
         Toggle(isOn: $isOn) {
             Text(title).type(.row).fixedSize(horizontal: false, vertical: true)
         }
-        .tint(Color.lab.outline)
+        .tint(Color.lab.switchOn)
         .padding(.horizontal, Space.l)
         .padding(.vertical, Space.m)
         .frame(minHeight: 60)

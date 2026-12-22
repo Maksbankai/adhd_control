@@ -11,11 +11,7 @@ struct Screen<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                Text(title)
-                    .type(.title)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("screen.title")
+                TitleText(title).accessibilityIdentifier("screen.title")
                 content
             }
             .frame(maxWidth: 620, alignment: .leading)
@@ -25,7 +21,20 @@ struct Screen<Content: View>: View {
             .padding(.bottom, Space.xl)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Space.bottomBar) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Content fades out behind the floating bar instead of showing around it.
+            Color.clear
+                .frame(height: Space.bottomBar)
+                .background {
+                    LinearGradient(stops: [.init(color: ground.opacity(0), location: 0),
+                                           .init(color: ground.opacity(0.96), location: 0.4),
+                                           .init(color: ground, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom)
+                }
+                .allowsHitTesting(false)
+        }
+        .statusBarShade(isRoot ? ground : nil)
         .background(ground.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -34,6 +43,49 @@ struct Screen<Content: View>: View {
             ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
         }
         .toolbar(isRoot ? .hidden : .visible, for: .navigationBar)
+    }
+}
+
+/// Large heading. Long Polish words may break at a hyphen when the text is very large;
+/// VoiceOver and tests get the plain words.
+struct TitleText: View {
+    let title: String
+    var role: TextRole = .title
+    var color: Color = .lab.ink
+
+    init(_ title: String, role: TextRole = .title, color: Color = .lab.ink) {
+        self.title = title
+        self.role = role
+        self.color = color
+    }
+
+    var body: some View {
+        Text(title.softHyphenated)
+            .type(role, color)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension String {
+    /// The long words our titles use, with invisible break points.
+    var softHyphenated: String {
+        [("bezpieczeń", "bezpie\u{AD}czeń"), ("bezpieczniejsz", "bezpiecz\u{AD}niejsz"), ("ostrzegawcz", "ostrze\u{AD}gawcz")]
+            .reduce(self) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+    }
+}
+
+extension View {
+    /// Keeps scrolled content from showing behind the clock on screens without a navigation bar.
+    @ViewBuilder func statusBarShade(_ ground: Color?) -> some View {
+        if let ground {
+            safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0).background(ground.opacity(0.96), ignoresSafeAreaEdges: .top)
+            }
+        } else {
+            self
+        }
     }
 }
 

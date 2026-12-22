@@ -136,7 +136,9 @@ private struct WeekThreads: View {
                         }
                     }
                     .aspectRatio(1, contentMode: .fit)
-                    if !typeSize.isAccessibilitySize { Text(weekday(day.id, wide: false)).type(.small) }
+                    if !typeSize.isAccessibilitySize {
+                        Text(weekday(day.id, wide: false)).type(.small).lineLimit(1).minimumScaleFactor(0.7)
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
@@ -147,7 +149,8 @@ private struct WeekThreads: View {
     }
 
     private func weekday(_ date: Date, wide: Bool) -> String {
-        date.formatted(Date.FormatStyle().weekday(wide ? .wide : .short).locale(AppLanguage.current.locale))
+        date.formatted(Date.FormatStyle().weekday(wide ? .wide : .abbreviated).locale(AppLanguage.current.locale))
+            .replacingOccurrences(of: ".", with: "")
     }
 }
 

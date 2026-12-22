@@ -210,6 +210,7 @@ struct CrisisScreen: View {
             .padding(Space.margin)
         }
         .background(Color.lab.paper.ignoresSafeArea())
+        .statusBarShade(.lab.paper)
         .accessibilityAction(.escape) { dismiss() }
     }
 }

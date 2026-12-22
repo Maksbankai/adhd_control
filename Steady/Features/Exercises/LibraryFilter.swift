@@ -40,7 +40,8 @@ extension ExerciseStage {
 
 func durationText(_ seconds: Int) -> String {
     if seconds < 60 { return L10n.f("unit.seconds", "\(seconds)") }
-    let minutes = Double(seconds) / 60
+    // Half minutes are precise enough.
+    let minutes = (Double(seconds) / 30).rounded() / 2
     if minutes == minutes.rounded() { return L10n.f("unit.minutes", "\(Int(minutes))") }
     let formatted = minutes.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.current.locale))
     return L10n.f("unit.minutes", formatted)

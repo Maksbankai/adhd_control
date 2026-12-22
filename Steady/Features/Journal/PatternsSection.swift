@@ -12,7 +12,7 @@ struct PatternsSection: View {
     var body: some View {
         let summary = StatsSummary.make(sessions: sessions, feedback: feedback, journal: journal, range: range, now: Date())
         VStack(alignment: .leading, spacing: Space.xl) {
-            HStack(spacing: Space.s) {
+            Flow {
                 ForEach(StatsRange.allCases) { item in
                     Chip(title: item.title, isSelected: range == item, identifier: "stats.range.\(item.rawValue)") {
                         range = item

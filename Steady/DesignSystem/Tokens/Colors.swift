@@ -33,6 +33,9 @@ enum Palette {
     /// Control outlines, at least 3:1 on cards and paper.
     static let outline = ThemeHex(light: 0x7C7690, dark: 0x8F88A6)
 
+    /// A switch that is on. The knob is always white, so dark mode needs a mid tone.
+    static let switchOn = ThemeHex(light: 0x24182F, dark: 0x8F88A6)
+
     /// Danger only: SOS, emergency calls, "yes, there is danger".
     static let danger = ThemeHex(light: 0xC4161C, dark: 0xD62D33)
     static let onDanger = ThemeHex(light: 0xFFFFFF, dark: 0xFFFFFF)
@@ -81,6 +84,7 @@ extension Color {
         let onInk = Color(Palette.onInk)
         let line = Color(Palette.line)
         let outline = Color(Palette.outline)
+        let switchOn = Color(Palette.switchOn)
         let danger = Color(Palette.danger)
         let onDanger = Color(Palette.onDanger)
         let dangerText = Color(Palette.dangerText)
