@@ -34,7 +34,7 @@ enum Palette {
     static let outline = ThemeHex(light: 0x7C7690, dark: 0x8F88A6)
 
     /// Danger only: SOS, emergency calls, "yes, there is danger".
-    static let danger = ThemeHex(light: 0xC4161C, dark: 0xD0262C)
+    static let danger = ThemeHex(light: 0xC4161C, dark: 0xD62D33)
     static let onDanger = ThemeHex(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let dangerText = ThemeHex(light: 0xB01218, dark: 0xFF9A94)
 
