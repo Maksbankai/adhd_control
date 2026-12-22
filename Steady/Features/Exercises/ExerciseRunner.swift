@@ -64,8 +64,7 @@ final class ExerciseRunner {
 
     /// 0 = lungs empty, 1 = full, eased so the dot slows down at the turning points.
     func breath(at elapsed: Double) -> Double {
-        guard elapsed > 0, elapsed < pattern.totalDuration else { return 0 }
-        return (1 - cos(.pi * pattern.fill(at: elapsed))) / 2
+        pattern.easedFill(at: elapsed)
     }
 
     /// Supportive line under the breathing pacer.

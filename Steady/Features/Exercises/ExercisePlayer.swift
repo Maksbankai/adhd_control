@@ -82,13 +82,14 @@ private struct BreathPlayer: View {
 
     /// With reduced motion the wave stands still and the dot steps along one breath.
     private func wave(_ time: Double) -> some View {
-        Canvas { context, size in
-            let cycle = runner.pattern.cycleLength
+        let pattern = runner.pattern
+        return Canvas { context, size in
+            let cycle = pattern.cycleLength
             let speed: CGFloat = isStill ? size.width / cycle : size.width / 9.4
             let dotX = isStill ? size.width * time.truncatingRemainder(dividingBy: cycle) / cycle : size.width * 0.33
             let origin = isStill ? (time / cycle).rounded(.down) * cycle : time - dotX / speed
             let top: CGFloat = 46, bottom = size.height - 46
-            func y(_ t: Double) -> CGFloat { bottom - (bottom - top) * runner.breath(at: t) }
+            func y(_ t: Double) -> CGFloat { bottom - (bottom - top) * pattern.easedFill(at: t) }
 
             var past = Path(), ahead = Path()
             for x in stride(from: -12, through: size.width + 12, by: 2) {
@@ -100,7 +101,7 @@ private struct BreathPlayer: View {
             context.stroke(ahead, with: .color(.lab.ink.opacity(0.22)), style: style)
             context.stroke(past, with: .color(.lab.ink), style: style)
 
-            let radius = 24 + 14 * runner.breath(at: time)
+            let radius = 24 + 14 * pattern.easedFill(at: time)
             let center = CGPoint(x: dotX, y: y(time))
             func circle(_ r: CGFloat) -> Path {
                 Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))

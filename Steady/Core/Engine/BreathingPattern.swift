@@ -76,6 +76,12 @@ struct BreathingPattern: Sendable, Equatable {
         }
     }
 
+    /// `fill` eased so movement slows down at the turning points; 0 before the start and after the end.
+    func easedFill(at elapsed: Double) -> Double {
+        guard elapsed > 0, elapsed < totalDuration else { return 0 }
+        return (1 - cos(.pi * fill(at: elapsed))) / 2
+    }
+
     func isFinished(at elapsed: Double) -> Bool { elapsed >= totalDuration }
 }
 

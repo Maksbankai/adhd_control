@@ -135,7 +135,7 @@ private struct SettingsForm: View {
     }
 
     private var countryName: String {
-        profile.regionOverride.map(L10n.regionName) ?? L10n.tr("settings.country.automatic")
+        profile.regionOverride.map { L10n.regionName($0) } ?? L10n.tr("settings.country.automatic")
     }
 
     private func deleteAll() {
