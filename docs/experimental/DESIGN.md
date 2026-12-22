@@ -36,3 +36,10 @@ D–M добавлены по просьбе Макса, выбор за ним.
 
 ## Шрифты
 Chillax (заголовки, ITF FFL, качает CI) и Nunito (текст, OFL).
+
+## 35 концепций
+
+Все живьём: `docs/experimental/prototypes/ideas.html` (касание, шкала, дыхание). 1–13 описаны выше, новые:
+14 Futro, 15 Płomień, 16 Szyba, 17 Balon, 18 Butelka, 19 Czajnik, 20 Staw, 21 Klepsydra, 22 Lód, 23 Koc, 24 Radio,
+25 Płyta, 26 Winda, 27 Pstryczki, 28 Śruba, 29 Sprężyna, 30 Lampion, 31 Dłoń, 32 Spirala, 33 Kintsugi, 34 Oddal, 35 Metronom.
+Это идеи взаимодействия; клиническая польза каждой не проверена.
