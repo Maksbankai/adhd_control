@@ -22,13 +22,14 @@ final class ExerciseRunner {
 
     private let haptics: any HapticsPlaying
     private let voice: any VoiceGuiding
+    private let sound: any SoundPlaying
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var lastPhaseKey = ""
     @ObservationIgnored private var lastPulse = -1
     @ObservationIgnored var onComplete: (() -> Void)?
 
     init(exercise: Exercise, variant: DurationVariant, pace: BreathingPace, timeScale: Double,
-         autoAdvance: Bool, haptics: any HapticsPlaying, voice: any VoiceGuiding) {
+         autoAdvance: Bool, haptics: any HapticsPlaying, voice: any VoiceGuiding, sound: any SoundPlaying) {
         self.exercise = exercise
         self.variant = variant
         self.pattern = BreathingPattern(pace: pace, variant: variant)
@@ -36,6 +37,7 @@ final class ExerciseRunner {
         self.autoAdvance = autoAdvance
         self.haptics = haptics
         self.voice = voice
+        self.sound = sound
         self.clock = PacerClock(startedAt: Date(), timeScale: max(0.01, timeScale))
     }
 
@@ -59,6 +61,12 @@ final class ExerciseRunner {
     }
 
     func elapsed(at date: Date) -> Double { clock.elapsed(at: date) }
+
+    /// 0 = lungs empty, 1 = full, eased so the dot slows down at the turning points.
+    func breath(at elapsed: Double) -> Double {
+        guard elapsed > 0, elapsed < pattern.totalDuration else { return 0 }
+        return (1 - cos(.pi * pattern.fill(at: elapsed))) / 2
+    }
 
     /// Supportive line under the breathing pacer.
     func supportLine(at date: Date) -> String {
@@ -92,6 +100,7 @@ final class ExerciseRunner {
         task = nil
         haptics.stop()
         voice.stop()
+        sound.stop()
     }
 
     func resume() {
@@ -108,6 +117,7 @@ final class ExerciseRunner {
         isRunning = false
         haptics.stop()
         voice.stop()
+        sound.stop()
     }
 
     /// Steps player: go to the next instruction, or complete after the last one.
@@ -140,6 +150,7 @@ final class ExerciseRunner {
         task = nil
         haptics.stop()
         voice.stop()
+        sound.stop()
         onComplete?()
     }
 
@@ -191,6 +202,7 @@ final class ExerciseRunner {
             let length = pattern.phases.first(where: { $0.phase == pos.phase })?.length ?? 4
             let remaining = max(0.1, length * (1 - pos.progress)) / timeScale
             haptics.play(.breath(pos.phase, duration: remaining))
+            sound.breath(pos.phase, duration: remaining)
             if pos.cycle < 3 { voice.say(pos.phase.instruction) }
         }
         return false

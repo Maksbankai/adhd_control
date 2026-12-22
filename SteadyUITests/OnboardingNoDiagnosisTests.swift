@@ -40,6 +40,7 @@ final class OnboardingNoDiagnosisTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("choose.okForNow"))
         assertNoDiagnosticLabels(app)
         app.tapElement("choose.okForNow")
+        app.tapElement("feedback.urge.skip")
         XCTAssertTrue(app.waitFor("feedback.helped"))
         assertNoDiagnosticLabels(app)
         app.tapElement("stage.skip")

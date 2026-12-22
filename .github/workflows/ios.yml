@@ -20,49 +20,33 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
+  # The suites run side by side: one after another they take 40 minutes.
   test:
-    name: Unit + UI tests
+    name: ${{ matrix.name }}
     runs-on: macos-26              # pinned; macos-latest will move to macOS 27
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Unit tests + places
+            slug: unit
+            only: >-
+              -only-testing:SteadyTests
+              -only-testing:SteadyUITests/NavigationUITests
+              -only-testing:SteadyUITests/LocalizationUITests
+              -only-testing:SteadyUITests/OnboardingNoDiagnosisTests
+          - name: Crisis path
+            slug: crisis
+            only: -only-testing:SteadyUITests/EmergencyScenarioTests
     steps:
       - uses: actions/checkout@v7
 
-      - name: Select Xcode
-        run: |
-          if [ -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
-            sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
-          else
-            NEWEST="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
-            if [ -n "$NEWEST" ]; then
-              echo "::warning::Xcode ${XCODE_VERSION} not installed; using newest installed: $NEWEST"
-              sudo xcode-select -s "$NEWEST/Contents/Developer"
-            else
-              echo "::warning::No Xcode_*.app found; using the image default"
-            fi
-          fi
-          xcodebuild -version
-          echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
-
-      - name: Check generated tokens are fresh
-        run: python3 Scripts/gen-tokens.py --check
-
-      - name: Fetch fonts (Pally, Nunito from Fontshare)
-        run: bash Scripts/fetch-fonts.sh
-
-      - name: Install XcodeGen
-        run: |
-          brew install xcodegen
-          xcodegen --version
-
-      - name: Generate Xcode project
-        run: |
-          xcodegen generate --spec project.yml 2>&1 | tee xcodegen.log
-          if grep -qi "warning" xcodegen.log; then
-            echo "::warning::XcodeGen printed warnings, see the log above"
-          fi
-
       - name: Offline guard
         run: bash Scripts/check-no-network.sh
+
+      - name: Prepare Xcode project
+        run: bash Scripts/ci-prepare.sh
 
       - name: Pick simulator
         run: bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
@@ -89,7 +73,7 @@ jobs:
           xcrun simctl bootstatus "$SIM_UDID" -b
           cat "$RUNNER_TEMP/sim-boot.log" || true
 
-      - name: Unit tests
+      - name: Tests
         run: |
           set -o pipefail
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
@@ -97,23 +81,10 @@ jobs:
             -project "$PROJECT" -scheme "$SCHEME" \
             -destination "id=$SIM_UDID" \
             -derivedDataPath build/DerivedData \
-            -only-testing:SteadyTests \
-            -resultBundlePath build/results/UnitTests.xcresult \
-            | $FMT
-
-      - name: UI tests
-        if: success() || failure()
-        run: |
-          set -o pipefail
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          xcodebuild test-without-building \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/DerivedData \
-            -only-testing:SteadyUITests \
+            ${{ matrix.only }} \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure -test-iterations 2 \
-            -resultBundlePath build/results/UITests.xcresult \
+            -resultBundlePath build/results/${{ matrix.slug }}.xcresult \
             | $FMT
 
       - name: Test summary
@@ -121,71 +92,83 @@ jobs:
         run: |
           for r in build/results/*.xcresult; do
             [ -d "$r" ] || continue
-            echo "== $r"
             xcrun xcresulttool get test-results summary --path "$r" 2>/dev/null || true
           done
 
       - name: Upload test results
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: xcresults-${{ github.run_number }}
+          name: xcresults-${{ matrix.slug }}-${{ github.run_number }}
           path: build/results/
           if-no-files-found: warn
           retention-days: 14
 
-  simulator-app:
-    name: Simulator .app (unsigned)
+  # Pictures of every screen in Polish: light, dark and very large text. They go to the
+  # "experimental" release so that a design review does not need a Mac.
+  screenshots:
+    name: Screenshots
+    if: startsWith(github.ref_name, 'claude/experimental-')
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 75
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
-      - name: Select Xcode
+      - name: Prepare Xcode project
+        run: bash Scripts/ci-prepare.sh
+
+      - name: Pick and boot simulator
         run: |
-          if [ -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
-            sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
-          else
-            NEWEST="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
-            if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
-          fi
-          xcodebuild -version
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > /dev/null 2>&1 &
 
-      - name: Fetch fonts (Pally, Nunito from Fontshare)
-        run: bash Scripts/fetch-fonts.sh
-
-      - name: Install XcodeGen and generate
-        run: |
-          brew install xcodegen
-          xcodegen generate --spec project.yml
-
-      - name: Build (Debug, iphonesimulator, unsigned)
+      - name: Build for testing
         run: |
           set -o pipefail
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project "$PROJECT" -scheme "$SCHEME" \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination "generic/platform=iOS Simulator" \
+            -destination "id=$SIM_UDID" \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             | $FMT
 
-      - name: Zip .app
+      - name: Take screenshots
         run: |
-          APP="build/DerivedData/Build/Products/Debug-iphonesimulator/Steady.app"
-          test -d "$APP"
-          test -f "$APP/PrivacyInfo.xcprivacy" || echo "::warning::PrivacyInfo.xcprivacy missing from the bundle"
-          mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/Steady-simulator-${GITHUB_SHA:0:7}.app.zip"
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          FAILED=0
+          for MODE in light dark large; do
+            xcrun simctl ui "$SIM_UDID" appearance "$([ $MODE = dark ] && echo dark || echo light)"
+            xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
+            set -o pipefail
+            TEST_RUNNER_SHOT_MODE=$MODE xcodebuild test-without-building \
+              -project "$PROJECT" -scheme "$SCHEME" \
+              -destination "id=$SIM_UDID" \
+              -derivedDataPath build/DerivedData \
+              -only-testing:SteadyUITests/ScreenshotTests \
+              -parallel-testing-enabled NO \
+              | $FMT || FAILED=1
+          done
+          exit $FAILED
 
-      - name: Upload simulator app
-        uses: actions/upload-artifact@v7
-        with:
-          name: Steady-simulator-app
-          path: dist/*.zip
-          retention-days: 30
+      - name: Publish screenshots.zip
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/steady-shots
+          find . -name '*.png' -exec sh -c 'sips -Z 1300 -s format jpeg -s formatOptions 80 "$1" --out "${1%.png}.jpg" >/dev/null && rm "$1"' _ {} \;
+          echo "$GITHUB_SHA" > commit.txt
+          zip -qry "$RUNNER_TEMP/screenshots.zip" .
+          gh release view experimental --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create experimental --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "Steady experimental build" --notes "First build is on its way."
+          gh release upload experimental "$RUNNER_TEMP/screenshots.zip" --repo "$GITHUB_REPOSITORY" --clobber
 
   device-ipa:
     name: Device .ipa (unsigned, for sideloading)
@@ -194,23 +177,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Select Xcode
-        run: |
-          if [ -d "/Applications/Xcode_${XCODE_VERSION}.app" ]; then
-            sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
-          else
-            NEWEST="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -n 1 || true)"
-            if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
-          fi
-          xcodebuild -version
-
-      - name: Fetch fonts (Pally, Nunito from Fontshare)
-        run: bash Scripts/fetch-fonts.sh
-
-      - name: Install XcodeGen and generate
-        run: |
-          brew install xcodegen
-          xcodegen generate --spec project.yml
+      - name: Prepare Xcode project
+        run: bash Scripts/ci-prepare.sh
 
       - name: Build (Release, iphoneos, unsigned)
         run: |
@@ -229,13 +197,9 @@ jobs:
         run: |
           APP="build/DerivedData/Build/Products/Release-iphoneos/Steady.app"
           test -d "$APP"
-          # Ad-hoc sign with the entitlements so SideStore sees the App Group when it re-signs.
-          EXT="$APP/PlugIns/SteadyWidgets.appex"
-          test -d "$EXT"
-          codesign --force --sign - --entitlements SteadyWidgets/SteadyWidgets.entitlements "$EXT"
-          codesign --force --sign - --entitlements Steady/Steady.entitlements "$APP"
-          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.com.maksbankai.steady"
-          codesign -d --entitlements - "$EXT" 2>/dev/null | grep -q "group.com.maksbankai.steady"
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          ls "$APP" | grep -c '\.otf$' | grep -qx 6
+          codesign --force --sign - "$APP"
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           (cd dist && zip -qry "Steady-unsigned-${GITHUB_SHA:0:7}.ipa" Payload)
@@ -248,11 +212,11 @@ jobs:
           path: dist/*.ipa
           retention-days: 30
 
-  # Every push that passes the tests replaces the .ipa on the rolling "latest" pre-release,
-  # so README always links to the newest build:
-  # https://github.com/Maksbankai/adhd_control/releases/download/latest/Steady.ipa
-  publish-latest-ipa:
-    name: Publish .ipa to the "latest" release
+  # Every push that passes the tests replaces the .ipa on a rolling pre-release. Experimental
+  # branches have their own release, so "latest" keeps the stable app:
+  # https://github.com/Maksbankai/adhd_control/releases/download/experimental/Steady.ipa
+  publish-ipa:
+    name: Publish .ipa
     needs: [test, device-ipa]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -271,14 +235,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n Steady-unsigned-ipa -D dist
 
-      - name: Move the "latest" tag and upload Steady.ipa
+      - name: Move the tag and upload Steady.ipa
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           cp dist/*.ipa dist/Steady.ipa
           SHORT="${GITHUB_SHA:0:7}"
-          # Experimental branches publish to their own release, so "latest" keeps the stable app.
           TAG=latest
           case "$GITHUB_REF_NAME" in claude/experimental-*) TAG=experimental ;; esac
           NOTES="Unsigned build of \`${GITHUB_REF_NAME}\` at ${SHORT}, built $(date -u '+%Y-%m-%d %H:%M') UTC. Unit and UI tests passed. Install with SideStore (it re-signs the app with your Apple ID)."

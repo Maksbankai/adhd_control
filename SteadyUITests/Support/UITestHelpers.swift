@@ -47,14 +47,15 @@ extension XCUIApplication {
 
     // MARK: - Tabs
 
-    /// Tab order: 0 Home, 1 Toolkit, 2 Journal, 3 Insights, 4 Settings.
-    /// Tapped by position because the labels depend on the app language.
-    func openTab(_ index: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let bar = tabBars.firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 15), "Tab bar missing", file: file, line: line)
-        let button = bar.buttons.element(boundBy: index)
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "Tab \(index) missing", file: file, line: line)
-        button.tap()
+    enum Tab: String, CaseIterable { case now, tools, journal }
+
+    func openTab(_ tab: Tab, file: StaticString = #filePath, line: UInt = #line) {
+        tapElement("tab.\(tab.rawValue)", file: file, line: line)
+    }
+
+    func openPatterns() {
+        openTab(.journal)
+        tapElement("journal.segment.patterns")
     }
 
     // MARK: - Emergency helpers
@@ -70,21 +71,36 @@ extension XCUIApplication {
         XCTAssertTrue(waitFor("danger.no"), "Danger check did not appear", file: file, line: line)
     }
 
-    /// From the danger check: answers No, rates, optionally tags, continues.
-    func answerNoAndRate(_ value: Int, tag: String? = nil) {
+    /// From the danger check: answers No and goes through the first rating's pages.
+    /// `isQuick` has no feeling page; the "is it about a person" page only comes at 7 and above.
+    func answerNoAndRate(_ value: Int, tag: String? = nil, isQuick: Bool = false, provoked: String = "skip") {
         tapElement("danger.no")
-        rate(value, tag: tag)
+        rate(value)
+        if !isQuick { tapElement(tag.map { "tag.\($0)" } ?? "tag.skip") }
+        if value >= 7 { tapElement("provoked.\(provoked)") }
     }
 
-    func rate(_ value: Int, tag: String? = nil) {
+    func rate(_ value: Int) {
         tapElement("intensity.\(value)")
-        if let tag { tapElement("tag.\(tag)") }
         tapElement("intensity.continue")
     }
 
-    /// Finishes the current regulate/refocus exercise with the always-visible button.
-    func finishExercise() {
-        tapElement("exercise.done")
+    /// Ends the current exercise: timed ones have a Done button, step by step ones are skipped.
+    func finishExercise(_ prefix: String = "regulate") {
+        XCTAssertTrue(waitFor("\(prefix).exercise"))
+        if node("exercise.done").exists {
+            tapElement("exercise.done")
+        } else {
+            tapElement("\(prefix).change")
+            tapElement("stage.skip")
+        }
+    }
+
+    /// Picks the "It helped" style answer after passing the optional questions before it.
+    func answerFeedback(_ rating: String, urge: String = "skip") {
+        if waitFor("feedback.intensity.continue", timeout: 2) { tapElement("feedback.intensity.continue") }
+        tapElement("feedback.urge.\(urge)")
+        tapElement("feedback.\(rating)")
     }
 
     func skipInterrupt() {

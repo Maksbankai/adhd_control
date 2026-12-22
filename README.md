@@ -1,18 +1,20 @@
-# Steady
+# Steady Lab
 
-Steady is an offline iOS app for moments of strong emotion, built for adults with ADHD and/or BPD traits. One large button on Home ("I need to calm down") starts a short guided sequence:
+> Experimental rebuild of Steady with a new design ("Nitka", the thread). It installs next to the stable app: its own name, bundle id `com.maksbankai.steady.lab`, `steadylab://` links and its own data. Design rules: [docs/experimental/DESIGN.md](docs/experimental/DESIGN.md), progress: [docs/experimental/PROGRESS.md](docs/experimental/PROGRESS.md).
+
+Steady is an offline iOS app for moments of strong emotion, built for adults with ADHD and/or BPD traits. One large button on the first screen ("I need to calm down") starts a short guided sequence:
 
 danger check → intensity → STOP → Regulate → Refocus → Understand → Choose → feedback
 
 If an exercise makes things worse, Steady offers a different one straight away. The app also has an exercise library, a personal toolkit, a journal, triggers, stats, a safety plan and crisis lines for each country.
 
-> **Disclaimer.** Steady is a self-help tool. It is not a medical device and it does not diagnose or treat any condition. It is not a replacement for professional care. If you are in danger, call your local emergency number. The "I'm in danger" button in the app shows the emergency number and crisis lines for your country.
+> **Disclaimer.** Steady is a self-help tool. It is not a medical device and it does not diagnose or treat any condition. It is not a replacement for professional care. If you are in danger, call your local emergency number. The red SOS button in the app shows the emergency number and crisis lines for your country.
 
 ## Download the latest build
 
-**[⬇ Steady.ipa (latest)](https://github.com/Maksbankai/adhd_control/releases/download/latest/Steady.ipa)** · [release notes](https://github.com/Maksbankai/adhd_control/releases/tag/latest)
+**[⬇ Steady.ipa (experimental)](https://github.com/Maksbankai/adhd_control/releases/download/experimental/Steady.ipa)** · [screenshots](https://github.com/Maksbankai/adhd_control/releases/download/experimental/screenshots.zip) · [release notes](https://github.com/Maksbankai/adhd_control/releases/tag/experimental)
 
-CI replaces this file after every push whose unit and UI tests pass, so the link always points at the newest tested build (the release notes say which branch and commit). The `.ipa` is unsigned: install it with SideStore (or iloader + SideStore), which re-signs it with your Apple ID.
+CI replaces this file after every push to the experimental branch whose unit and UI tests pass, so the link always points at the newest tested build (the release notes say which branch and commit). The `.ipa` is unsigned: install it with SideStore (or iloader + SideStore), which re-signs it with your Apple ID.
 
 ## Privacy
 
@@ -23,7 +25,7 @@ CI replaces this file after every push whose unit and UI tests pass, so the link
 
 ## Requirements
 
-- Xcode 26 (CI uses Xcode 26.6 on `macos-26`). The minimum deployment target is iOS 26.0. Fonts (Pally, Nunito) are not in the repo: run `bash Scripts/fetch-fonts.sh` before `xcodegen generate` (CI does it).
+- Xcode 26 (CI uses Xcode 26.6 on `macos-26`). The minimum deployment target is iOS 26.0. Fonts (Chillax, Nunito) are not in the repo: run `bash Scripts/fetch-fonts.sh` before `xcodegen generate` (CI does it).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`.
 
 ## Build and test locally
@@ -44,7 +46,7 @@ xcodebuild test -project Steady.xcodeproj -scheme Steady \
 
 1. Run `xcodegen generate` and open the project.
 2. Select the **Steady** target, then **Signing & Capabilities**. Choose your Team. Automatic signing is already set. You can also set `DEVELOPMENT_TEAM` in `project.yml` before you generate the project.
-3. If the bundle id `com.maksbankai.steady` is taken under your team, change it.
+3. If the bundle id `com.maksbankai.steady.lab` is taken under your team, change it.
 4. Plug in the device, choose it as the run destination and press Run.
 
 ## CI
@@ -53,9 +55,9 @@ xcodebuild test -project Steady.xcodeproj -scheme Steady \
 
 - generates the project;
 - checks that the code has no network APIs;
-- runs the unit tests (Swift Testing) and the UI tests (XCTest) on a simulator;
-- uploads the `.xcresult` bundles;
-- uploads a zipped simulator build of `Steady.app`.
+- runs the unit tests (Swift Testing) and the UI tests (XCTest) on a simulator, in two parallel jobs;
+- photographs every screen in Polish (light, dark, very large text) into `screenshots.zip` on the release;
+- builds the unsigned `.ipa` and publishes it when the tests pass.
 
 ## Launch arguments (testing)
 
@@ -78,9 +80,9 @@ Steady/
   Core/Engine/    pure logic: emergency state machine, recommendation engine, exercise catalog
   Core/Safety/    crisis directory model and country resolver
   Core/Persistence/ SwiftData models, store setup, session recorder
-  Core/Feedback/  haptics and voice guidance
-  DesignSystem/   colour tokens and shared components
-  Features/       Home, Emergency, Exercises, Toolkit, Journal, Stats, Safety, Settings, Onboarding
+  Core/Feedback/  haptics, voice guidance and the synthesized breath sound
+  DesignSystem/   tokens, the thread drawing and shared components
+  Features/       Shell, Now, Crisis, Exercises, Tools, Journal, Safety, Settings, Onboarding
   Resources/      crisis_resources.json, assets, PrivacyInfo.xcprivacy
 SteadyTests/      unit tests (Swift Testing)
 SteadyUITests/    UI scenarios (XCTest)
@@ -93,4 +95,4 @@ The crisis numbers in `Steady/Resources/crisis_resources.json` were last checked
 ## Credits
 
 - Icons: Solar Icon Set by 480 Design, CC BY 4.0 (via `@iconify-json/solar`).
-- Fonts: Pally (Indian Type Foundry, ITF Free Font License, fetched from Fontshare at build time) and Nunito (SIL OFL 1.1).
+- Fonts: Chillax (Indian Type Foundry, ITF Free Font License, fetched from Fontshare at build time) and Nunito (SIL OFL 1.1).

@@ -1,159 +1,133 @@
 import SwiftData
 import SwiftUI
 
-/// Short, skippable onboarding: what this is, consent, optional profile, safety.
-/// Emergency Mode is reachable from every page.
+/// Four short pages: what this is, consent, optional profile, safety. The thread loosens page by page.
+/// Calming down and emergency numbers work from every page.
 struct OnboardingView: View {
     @Bindable var profile: UserProfile
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @State private var page = 0
 
-    private let pageCount = 4
-
     var body: some View {
-        ZStack {
-            Color.steady.backgroundPrimary.ignoresSafeArea()
-            VStack(spacing: Spacing.l) {
-                HStack {
-                    ProgressDots(count: pageCount, index: page)
-                    Spacer()
-                    if page >= 2 {
-                        Button(L10n.tr("common.skip")) { finish() }
-                            .buttonStyle(ChromeButtonStyle())
-                            .accessibilityIdentifier("onboarding.skip")
-                    }
+        VStack(spacing: 0) {
+            HStack(spacing: Space.m) {
+                Button(L10n.tr("onboarding.calmDownNow")) {
+                    env.router.present(.emergency(EmergencyViewModel.make(context: context, env: env, includePersonal: false)))
                 }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.l) {
-                        switch page {
-                        case 0: welcome
-                        case 1: consent
-                        case 2: aboutYou
-                        default: safety
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .calmAnimation(value: page)
-                }
-                VStack(spacing: Spacing.s) {
-                    Button(L10n.tr("onboarding.calmDownNow")) {
-                        env.router.present(.emergency(
-                            EmergencyViewModel.make(context: context, env: env, includePersonal: false)))
-                    }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityIdentifier("onboarding.emergency")
-                    InDangerButton(identifier: "onboarding.inDanger", compact: false) {
-                        env.router.present(.crisis(showPersonal: false))
-                    }
+                .buttonStyle(QuietButtonStyle())
+                .accessibilityIdentifier("onboarding.emergency")
+                Spacer(minLength: 0)
+                SOSButton(identifier: "onboarding.inDanger", size: 52) { env.router.present(.crisis(showPersonal: false)) }
+            }
+            .padding(.horizontal, Space.margin)
+            .padding(.vertical, Space.s)
+            Group {
+                switch page {
+                case 0: welcome
+                case 1: consent
+                case 2: aboutYou
+                default: safety
                 }
             }
-            .padding(Spacing.margin)
+            .id(page)
+            .transition(.push(from: .trailing))
         }
+        .calmAnimation(value: page)
+        .background(Color.lab.sky.ignoresSafeArea())
     }
 
-    // MARK: - Pages
+    private func thread(minHeight: CGFloat = 130) -> some View {
+        ThreadView(tangle: 0.9 - Double(page) * 0.28, ground: .lab.sky)
+            .frame(minHeight: minHeight, maxHeight: .infinity)
+            .padding(.horizontal, -Space.margin)
+    }
 
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(L10n.tr("onboarding.welcome.title"))
-                .textRole(.display)
-                .foregroundStyle(Color.steady.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Text(L10n.tr("onboarding.welcome.text"))
-                .textRole(.sectionTitle)
-                .foregroundStyle(Color.steady.textPrimary)
-            Card {
-                Text(Disclaimer.text)
-                    .textRole(.secondary)
-                    .foregroundStyle(Color.steady.textPrimary)
-                    .accessibilityIdentifier("onboarding.disclaimer")
-            }
+        StepLayout(title: L10n.tr("onboarding.welcome.title")) {
+            thread(minHeight: 180)
+            Text(L10n.tr("onboarding.welcome.text")).type(.body).fixedSize(horizontal: false, vertical: true)
+            Text(Disclaimer.text)
+                .type(.small)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("onboarding.disclaimer")
+        } actions: {
             Button(L10n.tr("common.understandContinue")) { page = 1 }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(MainButtonStyle())
                 .accessibilityIdentifier("onboarding.continue")
         }
     }
 
     private var consent: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(L10n.tr("onboarding.data.title"))
-                .textRole(.display)
-                .foregroundStyle(Color.steady.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Text(L10n.tr("onboarding.data.text"))
-                .textRole(.sectionTitle)
-                .foregroundStyle(Color.steady.textPrimary)
-            Text(L10n.tr("onboarding.data.detail"))
-                .textRole(.body)
-                .foregroundStyle(Color.steady.textSecondary)
-            Button(L10n.tr("settings.storeHistory")) {
-                profile.storeHistory = true
-                try? context.save()
-                page = 2
+        StepLayout(title: L10n.tr("onboarding.data.title")) {
+            thread()
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text(L10n.tr("onboarding.data.text")).type(.body)
+                Text(L10n.tr("onboarding.data.detail")).type(.small)
             }
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityIdentifier("onboarding.consent.save")
-            Button(L10n.tr("onboarding.data.none")) {
-                profile.storeHistory = false
-                try? context.save()
-                page = 2
-            }
-            .buttonStyle(SecondaryButtonStyle())
-            .accessibilityIdentifier("onboarding.consent.none")
+            .fixedSize(horizontal: false, vertical: true)
+        } actions: {
+            Button(L10n.tr("settings.storeHistory")) { answerConsent(true) }
+                .buttonStyle(MainButtonStyle())
+                .accessibilityIdentifier("onboarding.consent.save")
+            Button(L10n.tr("onboarding.data.none")) { answerConsent(false) }
+                .buttonStyle(QuietButtonStyle(wide: true))
+                .accessibilityIdentifier("onboarding.consent.none")
         }
     }
 
     private var aboutYou: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(L10n.tr("onboarding.about.title"))
-                .textRole(.display)
-                .foregroundStyle(Color.steady.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Text(L10n.tr("onboarding.about.text"))
-                .textRole(.body)
-                .foregroundStyle(Color.steady.textSecondary)
-            ForEach(ProfileKind.allCases, id: \.self) { kind in
-                ChipButton(title: kind.title, isSelected: profile.profileKind == kind,
-                           identifier: "onboarding.profile.\(kind.rawValue)") {
-                    profile.profileKind = kind
+        StepLayout(title: L10n.tr("onboarding.about.title")) {
+            Text(L10n.tr("onboarding.about.text")).type(.body).fixedSize(horizontal: false, vertical: true)
+            Flow {
+                ForEach(ProfileKind.allCases, id: \.self) { kind in
+                    Chip(title: kind.title, isSelected: profile.profileKind == kind,
+                         identifier: "onboarding.profile.\(kind.rawValue)") { profile.profileKind = kind }
                 }
             }
-            Card {
-                Toggle(L10n.tr("settings.breathingComfortable"), isOn: Binding(
+            Panel {
+                SwitchRow(L10n.tr("settings.breathingComfortable"), isOn: Binding(
                     get: { profile.breathingComfort != .avoid },
                     set: { profile.breathingComfort = $0 ? .neutral : .avoid }))
-                    .textRole(.body)
-                    .foregroundStyle(Color.steady.textPrimary)
-                    .tint(Color.steady.accentStrong)
                     .accessibilityIdentifier("onboarding.breathing")
             }
+            thread(minHeight: 90)
+        } actions: {
             Button(L10n.tr("common.continue")) {
                 try? context.save()
                 page = 3
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(MainButtonStyle())
             .accessibilityIdentifier("onboarding.next")
+            skip
         }
     }
 
     private var safety: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(L10n.tr("onboarding.safety.title"))
-                .textRole(.display)
-                .foregroundStyle(Color.steady.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            let info = env.crisisInfo(regionOverride: profile.regionOverride)
-            Text(L10n.f("onboarding.safety.text", info.primaryEmergencyNumber))
-                .textRole(.body)
-                .foregroundStyle(Color.steady.textPrimary)
-            Text(L10n.tr("onboarding.safety.later"))
-                .textRole(.body)
-                .foregroundStyle(Color.steady.textSecondary)
-            Button(L10n.tr("common.done")) { finish() }
-                .buttonStyle(PrimaryButtonStyle())
+        StepLayout(title: L10n.tr("onboarding.safety.title")) {
+            Text(L10n.f("onboarding.safety.text",
+                        env.crisisInfo(regionOverride: profile.regionOverride).primaryEmergencyNumber))
+                .type(.body)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(L10n.tr("onboarding.safety.later")).type(.small).fixedSize(horizontal: false, vertical: true)
+            thread(minHeight: 180)
+        } actions: {
+            Button(L10n.tr("common.done"), action: finish)
+                .buttonStyle(MainButtonStyle())
                 .accessibilityIdentifier("onboarding.done")
         }
+    }
+
+    private var skip: some View {
+        Button(L10n.tr("common.skip"), action: finish)
+            .buttonStyle(TextButtonStyle())
+            .accessibilityIdentifier("onboarding.skip")
+    }
+
+    private func answerConsent(_ store: Bool) {
+        profile.storeHistory = store
+        try? context.save()
+        page = 2
     }
 
     private func finish() {

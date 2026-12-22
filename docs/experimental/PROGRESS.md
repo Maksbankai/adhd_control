@@ -1,0 +1,26 @@
+# Progress
+
+Rebuild of Steady on `claude/experimental-opus-redesign`. Brief: [PROMPT.md](PROMPT.md). Design: [DESIGN.md](DESIGN.md).
+
+| Stage | State |
+|---|---|
+| Concepts and prototypes | done, "Nitka" (thread) chosen |
+| Foundation: tokens, thread, components, own bundle id | code written |
+| Now + crisis path | code written |
+| Tools, Journal, Settings, Onboarding, crisis numbers | code written |
+| Motion, haptics, sound | first pass in code, needs review on screenshots and a phone |
+| CI, screenshots, large text, dark mode | first build pending |
+
+## Removed or merged, and why
+
+- **Widget and App Group**: SideStore with a free Apple ID allows few App IDs, and the widget would use a second one.
+- **Five tabs → three** (Now, Tools, Journal). Stats became "Patterns" inside Journal, the library and safety plan live in Tools, Settings opens from Now.
+- **Separate exit question**: pausing already asks "resume or leave".
+- **Second rating at the end** when the person rated a moment ago.
+- **"Thanks" page** after a library exercise: the answer closes it.
+- **Swipe to delete** in lists: deleting is a visible button in the editor or menu.
+- **The pearl**: "Let go of a thought" stayed, now with the thread, in Tools.
+
+## Kept from the old code
+
+Crisis flow state machine, recommendation engine, exercise catalogue, crisis directory, SwiftData models, recorder, app lock, localisation. Clinical text and thresholds did not change; items marked [CR] still need a clinician.

@@ -14,6 +14,8 @@ final class UserProfile {
     var hapticsEnabled: Bool = true
     var hapticStrength: Double = 0.7
     var voiceGuidance: Bool = false
+    /// Soft synthesized tone that follows the breathing pacer.
+    var breathSound: Bool = false
     var autoAdvance: Bool = true
     var regionOverride: String?
     var coldCautionAccepted: Bool = false
@@ -34,6 +36,7 @@ final class UserProfile {
         hapticsEnabled = true
         hapticStrength = 0.7
         voiceGuidance = false
+        breathSound = false
         autoAdvance = true
         regionOverride = nil
         coldCautionAccepted = false

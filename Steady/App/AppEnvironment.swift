@@ -12,6 +12,7 @@ final class AppEnvironment {
     let crisisDirectory: CrisisDirectory
     let haptics: any HapticsPlaying
     let voice: any VoiceGuiding
+    let sound: any SoundPlaying
     let appLock: AppLock
     var storeWarning: String?
     /// Tabs, stacks, root covers and deep links.
@@ -23,9 +24,11 @@ final class AppEnvironment {
         if launch.isUITesting || launch.isUnitTesting {
             haptics = NoopHaptics()
             voice = NoopVoice()
+            sound = NoopSound()
         } else {
             haptics = CoreHapticsPlayer()
             voice = SpeechGuide()
+            sound = BreathSound()
         }
         appLock = AppLock(disabled: launch.isUITesting || launch.isUnitTesting)
 
@@ -55,13 +58,6 @@ final class AppEnvironment {
             try? context.save()
         }
         applyFeedbackSettings(profile)
-        refreshWidgets()
-    }
-
-    /// Hands the small, non-sensitive widget snapshot to the widget extension.
-    func refreshWidgets() {
-        guard !launch.isUITesting && !launch.isUnitTesting else { return }
-        WidgetSnapshotWriter.write(context: container.mainContext)
     }
 
     func crisisInfo(regionOverride: String?) -> ResolvedCrisisInfo {
@@ -74,11 +70,13 @@ final class AppEnvironment {
         haptics.enabled = profile.hapticsEnabled && !profile.sensoryMode
         haptics.strength = Float(min(max(profile.hapticStrength, 0.2), 1.0))
         voice.enabled = profile.voiceGuidance && !profile.sensoryMode
+        sound.enabled = profile.breathSound && !profile.sensoryMode
     }
 
     func deleteAllData() throws {
         haptics.stop()
         voice.stop()
+        sound.stop()
         try DataEraser.deleteAll(in: container.mainContext)
         let language = LanguageStore.shared.language
         if let id = Bundle.main.bundleIdentifier {
@@ -87,7 +85,6 @@ final class AppEnvironment {
         // The language is a display preference, not personal data: keep the current choice.
         LanguageStore.shared.set(language)
         appLock.setEnabled(false)
-        refreshWidgets()
         if launch.isUITesting {
             // Keep UI tests on the Home screen after deleting.
             let profile = ProfileStore.current(container.mainContext)
@@ -105,8 +102,8 @@ final class AppEnvironment {
     func sceneWentToBackground() {
         haptics.stop()
         voice.stop()
+        sound.stop()
         try? container.mainContext.save()
-        refreshWidgets()
         appLock.sceneDidEnterBackground()
     }
 }

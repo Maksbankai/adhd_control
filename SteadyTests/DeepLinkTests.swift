@@ -6,19 +6,22 @@ struct DeepLinkTests {
     private func link(_ s: String) -> DeepLink? { DeepLink(url: URL(string: s)!) }
 
     @Test func parsesKnownLinks() {
-        #expect(link("steady://emergency") == .emergency)
-        #expect(link("steady://crisis") == .crisis)
-        #expect(link("steady://safety") == .safety)
-        #expect(link("steady://journal") == .tab(.journal))
-        #expect(link("steady://insights") == .tab(.insights))
-        #expect(link("steady://exercise/breathSlowExhale") == .exercise(.breathSlowExhale))
+        #expect(link("steadylab://emergency") == .emergency)
+        #expect(link("steadylab://crisis") == .crisis)
+        #expect(link("steadylab://safety") == .safety)
+        #expect(link("steadylab://journal") == .tab(.journal))
+        #expect(link("steadylab://now") == .tab(.now))
+        #expect(link("steadylab://patterns") == .patterns)
+        #expect(link("steadylab://settings") == .settings)
+        #expect(link("steadylab://exercise/breathSlowExhale") == .exercise(.breathSlowExhale))
     }
 
     @Test func rejectsUnknownLinks() {
-        #expect(link("steady://nothing") == nil)
-        #expect(link("steady://exercise/notAnExercise") == nil)
-        #expect(link("steady://exercise") == nil)
+        #expect(link("steadylab://nothing") == nil)
+        #expect(link("steadylab://exercise/notAnExercise") == nil)
+        #expect(link("steadylab://exercise") == nil)
         #expect(link("https://emergency") == nil)
+        #expect(link("steady://emergency") == nil, "That scheme belongs to the stable app")
     }
 
     @Test func emergencyAndCrisisOpenWhenLockedButWithoutPersonalData() {
@@ -39,11 +42,17 @@ struct DeepLinkTests {
     @Test func routerNavigatesToTheRightPlace() {
         let router = AppRouter()
         router.navigate(.exercise(.breathSlowExhale))
-        #expect(router.selectedTab == .toolkit)
-        #expect(router.toolkitSegment == .library)
-        #expect(router.toolkitPath == [.exercise(.breathSlowExhale)])
+        #expect(router.tab == .tools)
+        #expect(router.toolsPath == [.exercise(.breathSlowExhale)])
         router.navigate(.safety)
-        #expect(router.selectedTab == .home)
-        #expect(router.homePath == [.safety])
+        #expect(router.toolsPath == [.safetyPlan])
+        router.navigate(.patterns)
+        #expect(router.tab == .journal)
+        #expect(router.journalSegment == .patterns)
+        router.navigate(.settings)
+        #expect(router.tab == .now)
+        #expect(router.nowPath == [.settings])
+        router.select(.now)
+        #expect(router.nowPath.isEmpty, "The current tab goes back to its first screen")
     }
 }
