@@ -81,9 +81,10 @@ struct HomeView: View {
             question
 
             if useFallback {
+                // First in the list: at the largest text sizes the end of it is under the tab bar.
+                emergencyButton
                 OrbitListFallback(targets: targets) { env.openMini(.draw) }
                 if showNudge { nudge } else if somethingWaits { waitingLink }
-                emergencyButton
             } else {
                 Spacer(minLength: Spacing.s)
                 OrbitView(targets: targets, phase: $phase, radius: orbitRadius, pearlSize: orbitRadius,
@@ -93,6 +94,8 @@ struct HomeView: View {
                           launchingIndex: launch?.index,
                           onLaunch: { activate($0, at: $1) })
                     .frame(maxWidth: .infinity)
+                    // The orbit is wider than the text column; without this it pushes every margin out.
+                    .padding(.horizontal, -Spacing.margin)
                 Spacer(minLength: Spacing.s)
                 Group {
                     if showNudge && phase == .idle {

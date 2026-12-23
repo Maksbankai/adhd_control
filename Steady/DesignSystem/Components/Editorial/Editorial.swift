@@ -74,6 +74,11 @@ struct EditorialRow<Trailing: View>: View {
     var showsChevron = false
     @ViewBuilder var trailing: () -> Trailing
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// At the largest sizes a second column would break words in the first one.
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             leadingView
@@ -85,13 +90,18 @@ struct EditorialRow<Trailing: View>: View {
                     Text(subtitle)
                         .font(TextRole.nunito(.regular, 15, .subheadline))
                         .foregroundStyle(Color.steady.textSecondary)
-                        .lineLimit(3)
+                        .lineLimit(stacked ? nil : 3)
+                }
+                if stacked, let meta {
+                    Text(meta)
+                        .textRole(.caption)
+                        .foregroundStyle(Color.steady.textSecondary)
                 }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: Spacing.s)
-            if let meta {
+            if !stacked, let meta {
                 Text(meta)
                     .textRole(.caption)
                     .foregroundStyle(Color.steady.textSecondary)

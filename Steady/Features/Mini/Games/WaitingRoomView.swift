@@ -21,6 +21,7 @@ struct WaitingRoomView: View {
     @State private var dueAt: Date
     @State private var itemID: UUID?
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// With `item`: a letter that waits, or has waited long enough.
     init(item: ReturnItem?) {
@@ -70,7 +71,9 @@ struct WaitingRoomView: View {
 
     private var write: some View {
         MiniScreen(title: L10n.tr("mini.wait.title"), subtitle: L10n.tr("mini.wait.sub")) {
-            MiniPaper(placeholder: L10n.tr("mini.wait.placeholder"), text: $text, lines: 6...12,
+            MiniPaper(placeholder: L10n.tr("mini.wait.placeholder"), text: $text,
+                      // Large letters: a lower sheet, so the button stays above the keyboard for longer.
+                      lines: typeSize.isAccessibilitySize ? 3...8 : 6...12,
                       identifier: "mini.wait.text", focused: $focused)
         } footer: {
             Button(L10n.tr("mini.wait.next")) {

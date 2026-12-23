@@ -106,7 +106,8 @@ struct MiniHost: View {
             .buttonStyle(PressableStyle())
             .accessibilityLabel(L10n.tr("common.close"))
             .accessibilityIdentifier("mini.close")
-            Spacer()
+            Spacer(minLength: 0)
+            if savedHint > 0 { savedNote }
             if let game = flow.current {
                 FavouriteHeart(game: game) { added in savedHint = added ? savedHint + 1 : 0 }
             }
@@ -116,26 +117,26 @@ struct MiniHost: View {
         }
         .padding(.horizontal, Spacing.margin)
         .padding(.top, Spacing.s)
-        .overlay(alignment: .bottomTrailing) {
-            if savedHint > 0 {
-                Text(L10n.tr("mini.favourite.saved"))
-                    .font(TextRole.nunito(.bold, 14, .footnote))
-                    .foregroundStyle(Color.steady.textPrimary)
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, Spacing.s)
-                    .background(Color.steady.surfacePrimary, in: Capsule())
-                    .padding(.trailing, Spacing.margin)
-                    .offset(y: 40)
-                    .transition(.scale(scale: 0.4, anchor: .topTrailing).combined(with: .opacity))
-                    .allowsHitTesting(false)
-                    .task(id: savedHint) {
-                        AccessibilityNotification.Announcement(L10n.tr("mini.favourite.saved")).post()
-                        try? await Task.sleep(for: .seconds(2.2))
-                        if !Task.isCancelled { savedHint = 0 }
-                    }
-            }
-        }
         .calmAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: savedHint)
+    }
+
+    /// Next to the heart, inside the bar, so it never covers the title below.
+    private var savedNote: some View {
+        Text(L10n.tr("mini.favourite.saved"))
+            .font(TextRole.nunito(.bold, 14, .footnote))
+            .foregroundStyle(Color.steady.textPrimary)
+            .multilineTextAlignment(.trailing)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(maxHeight: HitTarget.minimum)
+            .transition(.scale(scale: 0.4, anchor: .trailing).combined(with: .opacity))
+            .allowsHitTesting(false)
+            .task(id: savedHint) {
+                AccessibilityNotification.Announcement(L10n.tr("mini.favourite.saved")).post()
+                try? await Task.sleep(for: .seconds(2.2))
+                if !Task.isCancelled { savedHint = 0 }
+            }
     }
 
     private func close() {

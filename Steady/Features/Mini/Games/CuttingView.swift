@@ -254,6 +254,9 @@ struct CuttingView: View {
                     Text(Duration.seconds(left.rounded(.up)).formatted(.time(pattern: .minuteSecond)))
                         .textRole(.numeral)
                         .foregroundStyle(Color.steady.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                        .frame(maxWidth: 160)
                 }
                 .frame(width: 250, height: 250)
                 .accessibilityElement(children: .combine)
@@ -366,10 +369,13 @@ struct LoafView: View, Animatable {
             mark.addLine(to: CGPoint(x: at - 20, y: top + 56))
             part.stroke(mark, with: .color(MiniPaint.crustMark), style: StrokeStyle(lineWidth: 11, lineCap: .round))
         }
-        // The soft inside where it was cut.
-        for (cut, edge) in [(from > 0.01, left - 1), (to < 0.99, right - 9)] where cut {
-            context.fill(Path(roundedRect: CGRect(x: edge, y: top + 2, width: 10, height: height - 10), cornerRadius: 5),
-                         with: .color(MiniPaint.crumb))
+        // The soft inside where it was cut. It follows the outline, so a small end piece stays round.
+        let face = min(9, (right - left) * 0.35)
+        for (cut, edge) in [(from > 0.01, left), (to < 0.99, right - face)] where cut {
+            var inside = context
+            inside.clip(to: Path(CGRect(x: edge, y: top - 10, width: face, height: height + 20)))
+            inside.fill(Path(roundedRect: whole.offsetBy(dx: 0, dy: -7).insetBy(dx: 0, dy: 5), cornerRadius: 50),
+                        with: .color(MiniPaint.crumb))
         }
     }
 }
