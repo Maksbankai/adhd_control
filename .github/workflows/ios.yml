@@ -20,13 +20,16 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
-  # The suites run side by side: one after another they take 40 minutes.
+  # A job that finds no free Mac within 15 minutes is cancelled, so at most two ask for one at a time:
+  # the short .ipa build first, then the suites in pairs, then the screenshots.
   test:
     name: ${{ matrix.name }}
+    needs: device-ipa
     runs-on: macos-26              # pinned; macos-latest will move to macOS 27
     timeout-minutes: 75
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - name: Unit tests + places
@@ -114,7 +117,8 @@ jobs:
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
     name: Screenshots
-    if: startsWith(github.ref_name, 'claude/experimental-')
+    needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && startsWith(github.ref_name, 'claude/experimental-') }}
     runs-on: macos-26
     timeout-minutes: 75
     permissions:
