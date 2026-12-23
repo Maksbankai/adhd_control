@@ -47,3 +47,11 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
 - Прототип: игра 4 реагирует на касания (комната лежала под фоном), в игре 5 подручные вещи, «To nie ocena» выделено,
   новый мягкий финал.
 - В ветку возвращено приложение с перлой из `claude/steady-3-discovery` под именем Steady Lab. «Нитка» остаётся в истории (`ae7689e`).
+
+## 2026-12-23: этап 1, код
+- `Steady/Core/Mini`: каталог, выбор перлы (`MiniPicker`), ритм (`RhythmEngine`), сроки (`WaitChoice`). Чистая логика с тестами.
+- `Steady/Core/Reminders`: план уведомлений (склейка, тихие часы, потолок 20) и системная часть. В уведомлении только «Coś na ciebie czeka» или название игры.
+- `MiniState`, `ReturnItem` в базе; «Удалить всё» и тест на каждую модель.
+- `Steady/Features/Mini`: `MiniFlow` (ход: ситуация, игра, «как сейчас?», финал), `MiniHost` (общая рамка), игры 1, 7, 22, раздел Mini в Zestaw.
+- Оценка «lżej / tak samo / gorzej» нигде не хранится.
+- Здесь нет компилятора Swift: синтаксис проверяется tree-sitter, сборка и тесты идут в CI.

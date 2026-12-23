@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tap the pearl on Start: "Let go of a thought" (Maks 2026-12-21). Write or dictate (keyboard mic) what is
+/// "Write and let go" on Start (Maks 2026-12-21, own button since 2026-12-23). Write or dictate (keyboard mic) what is
 /// spinning in your head, give it to the pearl, and it is drawn in and dissolves. Nothing is saved anywhere:
 /// the text lives only in this view's state and is cleared on send and on close.
 /// Reduce Motion / sensory mode: the text simply fades, the pearl does not pulse.

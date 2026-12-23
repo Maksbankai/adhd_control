@@ -39,9 +39,9 @@ enum ToolkitRoute: Hashable {
     case exercise(ExerciseID)
 }
 
-/// The two halves of the Toolkit tab.
+/// The parts of the Toolkit tab.
 enum ToolkitSegment: String, CaseIterable, Hashable {
-    case mine, library
+    case mine, mini, library
 }
 
 /// Full-screen flows. Only RootView presents these, so covers never stack.
@@ -64,6 +64,12 @@ enum DeepLink: Equatable {
     case tab(AppTab)
     case safety
     case exercise(ExerciseID)
+    case mini(MiniGameID)
+    case miniRandom
+    /// The list of things that wait for the person.
+    case waiting
+    /// One of them. Only from a notification, never from a URL.
+    case waitingItem(UUID)
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == AppLink.scheme, let host = url.host?.lowercased() else { return nil }
@@ -75,6 +81,15 @@ enum DeepLink: Equatable {
             let raw = url.pathComponents.filter { $0 != "/" }.first ?? ""
             guard let id = ExerciseID(rawValue: raw) else { return nil }
             self = .exercise(id)
+        case "mini":
+            let raw = url.pathComponents.filter { $0 != "/" }.first ?? ""
+            if raw == "random" {
+                self = .miniRandom
+            } else {
+                guard let id = MiniGameID(rawValue: raw) else { return nil }
+                self = .mini(id)
+            }
+        case "waiting": self = .waiting
         default:
             guard let tab = AppTab(rawValue: host) else { return nil }
             self = .tab(tab)
@@ -94,7 +109,7 @@ enum DeepLink: Equatable {
         switch self {
         case .emergency: return .presentEmergency(includePersonal: !restricted)
         case .crisis: return .presentCrisis(showPersonal: !restricted)
-        case .tab, .safety, .exercise: return restricted ? .waitUntilOpen : .navigate
+        case .tab, .safety, .exercise, .mini, .miniRandom, .waiting, .waitingItem: return restricted ? .waitUntilOpen : .navigate
         }
     }
 }
@@ -109,6 +124,10 @@ final class AppRouter {
     var cover: RootCover?
     /// A navigation link that arrived while the app was locked or in onboarding.
     var pendingLink: DeepLink?
+    /// The open mini activity, drawn over the tabs. The crisis cover can still open on top of it.
+    var mini: MiniFlow?
+    /// Where a tapped notification leads; RootView picks it up.
+    var incoming: DeepLink?
 
     func present(_ newCover: RootCover) {
         cover = newCover
@@ -126,9 +145,18 @@ final class AppRouter {
             selectedTab = .toolkit
             toolkitSegment = .library
             toolkitPath = [.exercise(id)]
-        case .emergency, .crisis:
+        case .waiting, .waitingItem:
+            showMini()
+        case .emergency, .crisis, .mini, .miniRandom:
             break
         }
+    }
+
+    /// Zestaw, Mini: what waits, favourites and all activities.
+    func showMini() {
+        toolkitSegment = .mini
+        toolkitPath = []
+        selectedTab = .toolkit
     }
 
     func showLibrary() {

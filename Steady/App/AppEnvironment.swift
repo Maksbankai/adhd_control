@@ -12,6 +12,8 @@ final class AppEnvironment {
     let crisisDirectory: CrisisDirectory
     let haptics: any HapticsPlaying
     let voice: any VoiceGuiding
+    let sound: any MiniSounding
+    let reminders: Reminders
     let appLock: AppLock
     var storeWarning: String?
     /// Tabs, stacks, root covers and deep links.
@@ -20,12 +22,20 @@ final class AppEnvironment {
     init(launch: LaunchConfig) {
         self.launch = launch
         self.crisisDirectory = (try? CrisisDirectory.loadBundled()) ?? .builtInFallback
+        // Set here, not later: a notification that launched the app is delivered right after launch.
+        var system: SystemReminderCenter?
         if launch.isUITesting || launch.isUnitTesting {
             haptics = NoopHaptics()
             voice = NoopVoice()
+            sound = NoopMiniSound()
+            reminders = Reminders(center: FakeReminderCenter())
         } else {
             haptics = CoreHapticsPlayer()
             voice = SpeechGuide()
+            sound = MiniSound()
+            let center = SystemReminderCenter()
+            reminders = Reminders(center: center)
+            system = center
         }
         appLock = AppLock(disabled: launch.isUITesting || launch.isUnitTesting)
 
@@ -56,6 +66,56 @@ final class AppEnvironment {
         }
         applyFeedbackSettings(profile)
         refreshWidgets()
+
+        system?.onOpen = { [weak self] ids in
+            self?.router.incoming = ids.count == 1 ? .waitingItem(ids[0]) : .waiting
+        }
+        system?.onSnooze = { [weak self] ids in
+            guard let self else { return }
+            self.reminders.snooze(ids, context: self.container.mainContext)
+        }
+        system?.isShowing = { [weak self] ids in
+            guard let shown = self?.router.mini?.itemID else { return false }
+            return ids == [shown]
+        }
+    }
+
+    // MARK: - Mini activities
+
+    /// Opens an activity over the tabs. `origin` is the centre of what was tapped, in global coordinates.
+    func openMini(_ start: MiniFlow.Start, origin: CGPoint = .zero, size: CGFloat = 60) {
+        // Something half-written is never thrown away by a link or a notification.
+        guard router.mini?.draftAtRisk != true else { return }
+        closeMini()
+        router.mini = MiniFlow(start, context: container.mainContext, origin: origin, originSize: size)
+    }
+
+    func closeMini() {
+        guard let flow = router.mini else { return }
+        if flow.dropsItemOnClose, let id = flow.itemID, let item = MiniStore.item(id, container.mainContext) {
+            MiniStore.remove(item, container.mainContext)
+            reminders.sync(container.mainContext)
+        }
+        router.mini = nil
+    }
+
+    /// Navigation for a link that is allowed now.
+    func open(_ link: DeepLink) {
+        guard router.mini?.draftAtRisk != true else { return }
+        switch link {
+        case .mini(let id):
+            openMini(.game(id))
+        case .miniRandom:
+            openMini(.draw)
+        case .waitingItem(let id) where MiniStore.item(id, container.mainContext)?.gameID != nil:
+            openMini(.item(id))
+        case .waiting, .waitingItem:
+            closeMini()
+            router.showMini()
+        default:
+            closeMini()
+            router.navigate(link)
+        }
     }
 
     /// Hands the small, non-sensitive widget snapshot to the widget extension.
@@ -79,6 +139,7 @@ final class AppEnvironment {
     func deleteAllData() throws {
         haptics.stop()
         voice.stop()
+        router.mini = nil
         try DataEraser.deleteAll(in: container.mainContext)
         let language = LanguageStore.shared.language
         if let id = Bundle.main.bundleIdentifier {
@@ -86,6 +147,7 @@ final class AppEnvironment {
         }
         // The language is a display preference, not personal data: keep the current choice.
         LanguageStore.shared.set(language)
+        reminders.removeAll()
         appLock.setEnabled(false)
         refreshWidgets()
         if launch.isUITesting {
@@ -100,11 +162,15 @@ final class AppEnvironment {
         if !launch.useInMemoryStore { PersistenceController.protectStoreFiles() }
         try? container.mainContext.save()
         appLock.sceneDidBecomeActive()
+        // The clock, the time zone or the permission may have changed meanwhile.
+        reminders.sync(container.mainContext)
+        Task { await reminders.refreshPermission() }
     }
 
     func sceneWentToBackground() {
         haptics.stop()
         voice.stop()
+        sound.stop()
         try? container.mainContext.save()
         refreshWidgets()
         appLock.sceneDidEnterBackground()

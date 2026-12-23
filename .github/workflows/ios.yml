@@ -39,6 +39,9 @@ jobs:
           - name: Crisis path
             slug: crisis
             only: -only-testing:SteadyUITests/EmergencyScenarioTests
+          - name: Mini activities
+            slug: mini
+            only: -only-testing:SteadyUITests/MiniUITests
     steps:
       - uses: actions/checkout@v7
 

@@ -20,6 +20,8 @@ final class UserProfile {
     /// Consent: keep check-ins, ratings and notes on this device.
     var storeHistory: Bool = true
     var journalPromptEnabled: Bool = true
+    /// Notifications may name the activity. Off: they only say that something waits.
+    var reminderShowsName: Bool = false
     var onboardingCompleted: Bool = false
     var createdAt: Date = Date()
 
@@ -39,6 +41,7 @@ final class UserProfile {
         coldCautionAccepted = false
         storeHistory = true
         journalPromptEnabled = true
+        reminderShowsName = false
         onboardingCompleted = false
         createdAt = Date()
     }

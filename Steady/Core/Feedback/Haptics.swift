@@ -6,6 +6,8 @@ enum HapticCue: Equatable {
     case breath(BreathingPattern.Phase, duration: Double)
     /// Haptic counting, interrupt pulse, stage change.
     case tap
+    /// A low drum beat to follow.
+    case beat
     /// Danger / crisis open: one firm tap.
     case firm
 }
@@ -74,9 +76,9 @@ final class CoreHapticsPlayer: HapticsPlaying {
     /// The direction of the change tells the user the phase with eyes closed.
     static func pattern(for cue: HapticCue, strength: Float) throws -> CHHapticPattern {
         switch cue {
-        case .tap, .firm:
-            let sharp: Float = cue == .firm ? 0.6 : 0.3
-            let level: Float = cue == .firm ? max(strength, 0.8) : strength
+        case .tap, .firm, .beat:
+            let sharp: Float = cue == .firm ? 0.6 : cue == .beat ? 0.1 : 0.3
+            let level: Float = cue == .firm ? max(strength, 0.8) : cue == .beat ? min(1, strength * 1.3) : strength
             let event = CHHapticEvent(eventType: .hapticTransient, parameters: [
                 CHHapticEventParameter(parameterID: .hapticIntensity, value: level),
                 CHHapticEventParameter(parameterID: .hapticSharpness, value: sharp)
@@ -103,7 +105,7 @@ final class CoreHapticsPlayer: HapticsPlaying {
         fallbackTask?.cancel()
         let level = CGFloat(strength)
         switch cue {
-        case .tap:
+        case .tap, .beat:
             soft.prepare()
             soft.impactOccurred(intensity: level)
         case .firm:

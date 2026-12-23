@@ -36,6 +36,16 @@ enum TestSeeder {
             entry.note = "Seeded entry"
             context.insert(entry)
         }
+        if launch.seed.contains("letterReady") {
+            context.insert(ReturnItem(gameID: .waitingRoom, text: "Seeded letter", dueAt: Date().addingTimeInterval(-60),
+                                      now: Date().addingTimeInterval(-660)))
+        }
+        if launch.seed.contains("letterWaiting") {
+            context.insert(ReturnItem(gameID: .waitingRoom, text: "Seeded letter", dueAt: Date().addingTimeInterval(3600)))
+        }
+        if launch.seed.contains("miniFavourites") {
+            for game in [MiniGameID.waitingRoom, .cutting] { MiniStore.toggleFavourite(game, context) }
+        }
         try? context.save()
     }
 }

@@ -12,12 +12,17 @@ struct DeepLinkTests {
         #expect(link("steadylab://journal") == .tab(.journal))
         #expect(link("steadylab://insights") == .tab(.insights))
         #expect(link("steadylab://exercise/breathSlowExhale") == .exercise(.breathSlowExhale))
+        #expect(link("steadylab://mini/random") == .miniRandom)
+        #expect(link("steadylab://mini/waitingRoom") == .mini(.waitingRoom))
+        #expect(link("steadylab://waiting") == .waiting)
     }
 
     @Test func rejectsUnknownLinks() {
         #expect(link("steadylab://nothing") == nil)
         #expect(link("steadylab://exercise/notAnExercise") == nil)
         #expect(link("steadylab://exercise") == nil)
+        #expect(link("steadylab://mini") == nil)
+        #expect(link("steadylab://mini/notAGame") == nil)
         #expect(link("https://emergency") == nil)
     }
 
@@ -32,6 +37,8 @@ struct DeepLinkTests {
         #expect(DeepLink.tab(.journal).action(restricted: true) == .waitUntilOpen)
         #expect(DeepLink.safety.action(restricted: true) == .waitUntilOpen)
         #expect(DeepLink.exercise(.breathSlowExhale).action(restricted: true) == .waitUntilOpen)
+        #expect(DeepLink.mini(.waitingRoom).action(restricted: true) == .waitUntilOpen)
+        #expect(DeepLink.waitingItem(UUID()).action(restricted: true) == .waitUntilOpen)
         #expect(DeepLink.tab(.journal).action(restricted: false) == .navigate)
     }
 

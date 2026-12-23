@@ -5,7 +5,8 @@ import SwiftData
 enum PersistenceController {
     static let modelTypes: [any PersistentModel.Type] = [
         EmergencySession.self, StageResult.self, ExerciseFeedback.self, JournalEntry.self,
-        TriggerItem.self, ToolkitItem.self, UserProfile.self, CrisisPlan.self, TrustedContact.self
+        TriggerItem.self, ToolkitItem.self, UserProfile.self, CrisisPlan.self, TrustedContact.self,
+        MiniState.self, ReturnItem.self
     ]
 
     static var schema: Schema { Schema(modelTypes) }
@@ -131,6 +132,8 @@ enum DataEraser {
         try deleteAll(ToolkitItem.self, in: context)
         try deleteAll(CrisisPlan.self, in: context)
         try deleteAll(TrustedContact.self, in: context)
+        try deleteAll(MiniState.self, in: context)
+        try deleteAll(ReturnItem.self, in: context)
         // The profile object stays alive (views may still hold it); its values are reset.
         let profiles = try context.fetch(FetchDescriptor<UserProfile>())
         if let first = profiles.first {

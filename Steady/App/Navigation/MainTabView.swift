@@ -5,10 +5,30 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(AppEnvironment.self) private var env
     @SceneStorage("steady.selectedTab") private var storedTab = AppTab.home.rawValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sensoryMode) private var sensoryMode
+
+    private var calm: Bool { reduceMotion || sensoryMode }
 
     var body: some View {
+        ZStack {
+            tabs
+                .accessibilityHidden(env.router.mini != nil)
+            // An overlay, not a cover: it grows out of the pearl, and the crisis cover opens above it
+            // and gives the same activity back when it closes.
+            if let flow = env.router.mini {
+                MiniHost(flow: flow)
+                    .id(flow.id)
+                    .transition(calm ? .opacity : .pearlReveal(center: flow.origin, startDiameter: flow.originSize))
+                    .zIndex(1)
+            }
+        }
+        .animation(calm ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.65), value: env.router.mini?.id)
+    }
+
+    private var tabs: some View {
         @Bindable var router = env.router
-        TabView(selection: $router.selectedTab) {
+        return TabView(selection: $router.selectedTab) {
             HomeView()
                 .tabItem { Label { Text(L10n.tr(AppTab.home.titleKey)) } icon: { Image.solar(AppTab.home.solarIcon) } }
                 .tag(AppTab.home)
@@ -67,6 +87,7 @@ struct ToolkitTabView: View {
                 SegmentedPill(
                     options: [
                         (value: ToolkitSegment.mine, title: L10n.tr("toolkit.segment.mine")),
+                        (value: ToolkitSegment.mini, title: L10n.tr("toolkit.segment.mini")),
                         (value: ToolkitSegment.library, title: L10n.tr("toolkit.segment.library"))
                     ],
                     selection: $router.toolkitSegment,
@@ -75,6 +96,7 @@ struct ToolkitTabView: View {
                 .padding(.bottom, Spacing.s)
                 switch router.toolkitSegment {
                 case .mine: ToolkitView()
+                case .mini: MiniLibraryView()
                 case .library: ExerciseLibraryView()
                 }
             }

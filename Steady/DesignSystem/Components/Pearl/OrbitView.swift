@@ -22,9 +22,9 @@ enum OrbitPhase: Equatable {
 }
 
 /// Start (spec §4.1; Maks 2026-12-21: keep the orbit, the pearl must not duplicate the buttons).
-/// Pearl in the centre, 4 targets on a dashed circle that turns very slowly (one turn in 3 minutes).
-/// Tap a target to open it, or drag the pearl onto a target and let go. Tap the pearl itself to open
-/// "Let go of a thought". The pearl is heavy: it trails the finger on a soft spring and squashes along the
+/// Pearl in the centre, targets on a dashed circle that turns very slowly (one turn in 3 minutes).
+/// Tap a target to open it, or drag the pearl onto a target and let go. Tap the pearl itself to get
+/// a random mini activity. The pearl is heavy: it trails the finger on a soft spring and squashes along the
 /// direction of movement like a bubble, wobbling back when released. Hot targets use hysteresis so the
 /// pearl does not flicker on the edge. When it opens (`scattered`), the targets fly outward and the pearl swells.
 /// Reduce Motion / sensory mode: no turning, no wobble, the pearl follows the finger directly.
@@ -184,9 +184,9 @@ struct OrbitView: View {
         return (raw + angleShift).truncatingRemainder(dividingBy: 360)
     }
 
-    /// Target i sits at i × 90° from the top, clockwise, plus the slow orbit angle.
+    /// Targets are spread evenly from the top, clockwise, plus the slow orbit angle.
     private func position(of index: Int, angle: Double, spread: CGFloat = 1) -> CGSize {
-        let a = (Double(index) * 90 - 90 + angle) * .pi / 180
+        let a = (Double(index) * 360 / Double(max(targets.count, 1)) - 90 + angle) * .pi / 180
         return CGSize(width: cos(a) * radius * spread, height: sin(a) * radius * spread)
     }
 
@@ -279,10 +279,13 @@ private struct OrbitTargetButton: View {
     let target: OrbitTarget
     let isHot: Bool
     let onTap: () -> Void
+    private static let labelHeight: CGFloat = 40
 
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: 4) {
+                // As tall as the label, so the circle itself sits exactly on the orbit.
+                Color.clear.frame(width: 1, height: Self.labelHeight)
                 Image.solar("\(target.icon)-bold-duotone")
                     .resizable()
                     .frame(width: 30, height: 30)
@@ -294,14 +297,16 @@ private struct OrbitTargetButton: View {
                                               lineWidth: isHot ? 2 : 1)
                     }
                     .shadow(color: .black.opacity(0.14), radius: 9, y: 6)
+                    .contentShape(Circle())
                 Text(target.title)
                     .font(TextRole.nunito(.bold, 15, .footnote))
                     .foregroundStyle(Color.steady.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(width: 92)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(height: Self.labelHeight, alignment: .top)
             }
-            .frame(minWidth: 72, minHeight: 72)
-            .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
         .accessibilityLabel(target.title)
@@ -394,11 +399,13 @@ private struct LaunchGlyph: View {
         .frame(width: 160, height: 160)
     }
 
-    /// Icon rotation keyframes: check-in nods (wobble and settle), the toolkit tiles turn a quarter and click in.
+    /// Icon rotation keyframes: check-in nods (wobble and settle), the feather sways, the toolkit tiles turn a quarter and click in.
     private var turns: [Double] {
         switch kind {
         case "checkin": return [-16, 13, -6, 0]
         case "toolkit": return [40, 82, 96, 90]
+        // A feather swaying on its way down.
+        case "release": return [-22, 16, -8, 0]
         default: return [0, 0, 0, 0]
         }
     }

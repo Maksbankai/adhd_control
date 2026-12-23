@@ -89,6 +89,11 @@ struct RootView: View {
             guard let link = DeepLink(url: url) else { return }
             handle(link)
         }
+        .onChange(of: env.router.incoming, initial: true) { _, link in
+            guard let link else { return }
+            env.router.incoming = nil
+            handle(link)
+        }
     }
 
     private var restricted: Bool { env.appLock.isLocked || inOnboarding }
@@ -101,7 +106,7 @@ struct RootView: View {
         case .presentCrisis(let showPersonal):
             env.router.present(.crisis(showPersonal: showPersonal))
         case .navigate:
-            env.router.navigate(link)
+            env.open(link)
         case .waitUntilOpen:
             env.router.pendingLink = link
         }
@@ -110,7 +115,7 @@ struct RootView: View {
     private func applyPendingLink() {
         guard !restricted, let link = env.router.pendingLink else { return }
         env.router.pendingLink = nil
-        env.router.navigate(link)
+        env.open(link)
     }
 }
 

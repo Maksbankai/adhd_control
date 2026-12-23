@@ -26,6 +26,7 @@ private struct SettingsForm: View {
     @State private var deleteError: String?
     @State private var lockAvailable = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) private var openURL
     private let languages = LanguageStore.shared
 
     @ViewBuilder
@@ -105,6 +106,7 @@ private struct SettingsForm: View {
                 calmingSection
                 feedbackSection
                 safetySection
+                reminderSection
                 privacySection
                 aboutSection
             }
@@ -112,6 +114,7 @@ private struct SettingsForm: View {
         }
         .tint(Color.steady.accentStrong)
         .onAppear { lockAvailable = env.appLock.isAvailable }
+        .task { await env.reminders.refreshPermission() }
         .onDisappear {
             try? context.save()
             env.applyFeedbackSettings(profile)
@@ -255,6 +258,26 @@ private struct SettingsForm: View {
                 .buttonStyle(.plain)
                 EditorialDivider()
             }
+        }
+    }
+
+    /// Only things the person asked to come back to. The switch adds the activity's name, never their words.
+    private var reminderSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            EditorialSectionTitle(title: L10n.tr("settings.reminders"))
+            toggleRow(L10n.tr("settings.reminders.name"), isOn: $profile.reminderShowsName)
+                .accessibilityIdentifier("settings.reminders.name")
+                .onChange(of: profile.reminderShowsName) { _, _ in env.reminders.sync(context) }
+            note(L10n.tr("settings.reminders.note"))
+            if env.reminders.permission == .denied {
+                note(L10n.tr("settings.reminders.off"))
+                Button(L10n.tr("settings.reminders.open")) {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+                .buttonStyle(TertiaryButtonStyle())
+                .accessibilityIdentifier("settings.reminders.open")
+            }
+            EditorialDivider()
         }
     }
 

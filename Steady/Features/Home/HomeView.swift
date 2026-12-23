@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Start tab, Steady 3 (spec §4.1): one question, the pearl on its orbit, one big action.
-/// Tap the pearl to let go of a thought; drag it onto a button to open that button.
+/// Tap the pearl for a random mini activity; drag it onto a button to open that button.
 /// The SOS pill sits top right like on every other screen. No stats, streaks or counters.
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
@@ -13,12 +13,14 @@ struct HomeView: View {
     @State private var nudgeDismissed = false
 
     @State private var phase: OrbitPhase = .idle
-    @State private var pearlOpen = false
+    /// "Write and let go" is open.
+    @State private var releaseOpen = false
     @State private var pearlCenter: CGPoint = .zero
     @State private var screenWidth: CGFloat = 393
     /// A target being opened: which one and where it sits on screen (the flood grows from there).
     @State private var launch: Launch?
     @Query private var profiles: [UserProfile]
+    @Query(sort: \ReturnItem.dueAt) private var waiting: [ReturnItem]
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -38,9 +40,9 @@ struct HomeView: View {
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
 
-                if pearlOpen {
+                if releaseOpen {
                     PearlReleaseView(hapticsOn: profiles.first?.hapticsEnabled ?? true) {
-                        setPearl(open: false)
+                        setRelease(open: false)
                     }
                     .transition(calmMotion ? .opacity : .pearlReveal(center: pearlCenter, startDiameter: orbitRadius))
                     .zIndex(2)
@@ -51,7 +53,7 @@ struct HomeView: View {
                         .zIndex(3)
                 }
             }
-            .toolbar(pearlOpen ? .hidden : .visible, for: .tabBar)
+            .toolbar(releaseOpen ? .hidden : .visible, for: .tabBar)
             .background(Color.steady.backgroundPrimary.ignoresSafeArea())
             .navigationTitle("Steady")
             .navigationBarTitleDisplayMode(.inline)
@@ -79,21 +81,27 @@ struct HomeView: View {
             question
 
             if useFallback {
-                OrbitListFallback(targets: targets) { setPearl(open: true) }
-                if showNudge { nudge }
+                OrbitListFallback(targets: targets) { env.openMini(.draw) }
+                if showNudge { nudge } else if somethingWaits { waitingLink }
                 emergencyButton
             } else {
                 Spacer(minLength: Spacing.s)
                 OrbitView(targets: targets, phase: $phase, radius: orbitRadius, pearlSize: orbitRadius,
-                          scattered: pearlOpen,
-                          onPearlTap: { setPearl(open: true) },
+                          scattered: releaseOpen || env.router.mini != nil,
+                          onPearlTap: { env.openMini(.draw, origin: pearlCenter, size: orbitRadius) },
                           onPearlCenter: { pearlCenter = $0 },
                           launchingIndex: launch?.index,
                           onLaunch: { activate($0, at: $1) })
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: Spacing.s)
                 Group {
-                    if showNudge && phase == .idle { nudge } else { hint }
+                    if showNudge && phase == .idle {
+                        nudge
+                    } else if somethingWaits && phase == .idle {
+                        waitingLink
+                    } else {
+                        hint
+                    }
                 }
                 .padding(.bottom, Spacing.sm)
                 emergencyButton
@@ -190,6 +198,20 @@ struct HomeView: View {
             .frame(minHeight: HitTarget.minimum)
     }
 
+    /// A letter or a task whose time has come. A quiet line, never a badge.
+    private var somethingWaits: Bool { waiting.contains { $0.gameID != nil && $0.isDue() } }
+
+    private var waitingLink: some View {
+        Button(L10n.tr("home.waiting")) {
+            let due = waiting.filter { $0.gameID != nil && $0.isDue() }
+            env.open(due.count == 1 ? .waitingItem(due[0].id) : .waiting)
+        }
+        .font(TextRole.nunito(.bold, 15, .subheadline))
+        .foregroundStyle(Color.steady.accentStrong)
+        .frame(maxWidth: .infinity, minHeight: HitTarget.minimum)
+        .accessibilityIdentifier("home.waiting")
+    }
+
     // MARK: - Orbit
 
     /// Orbit as big as the screen allows: targets (66 pt + label) must stay inside the width.
@@ -225,6 +247,12 @@ struct HomeView: View {
                         accessibilityIdentifier: "home.exercises") {
                 env.router.showLibrary()
             },
+            OrbitTarget(id: "release", icon: "feather", title: L10n.tr("home.target.release"),
+                        preview: L10n.tr("home.target.release"),
+                        detail: L10n.tr("pearl.release.hint"),
+                        accessibilityIdentifier: "home.release") {
+                setRelease(open: true)
+            },
         ]
     }
 
@@ -256,8 +284,8 @@ struct HomeView: View {
 
     private var calmMotion: Bool { reduceMotion || (profiles.first?.sensoryMode ?? false) }
 
-    private func setPearl(open: Bool) {
-        withAnimation(calmMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: open ? 0.75 : 0.6)) { pearlOpen = open }
+    private func setRelease(open: Bool) {
+        withAnimation(calmMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: open ? 0.75 : 0.6)) { releaseOpen = open }
     }
 
     private var title: String {

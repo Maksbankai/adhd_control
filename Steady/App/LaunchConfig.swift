@@ -11,7 +11,7 @@ import Foundation
 /// -duration quick|standard|deep
 /// -breathing avoid|neutral|likes
 /// -region US|GB|UA|ZZ   crisis region override
-/// -seed ifThenPlan,trustedContact,worseBreathing,journal
+/// -seed ifThenPlan,trustedContact,worseBreathing,journal,letterReady,letterWaiting,miniFavourites
 /// -timeScale N          speed-up for timed exercises
 /// -autoAdvance          allow auto-advance under -uiTesting
 struct LaunchConfig: Equatable {
