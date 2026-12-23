@@ -73,7 +73,7 @@ final class MiniSound: MiniSounding {
     }
 
     /// A sine that glides between two pitches and dies away. Never louder than half of full scale.
-    static func render(_ tone: MiniTone, rate: Double) -> [Float] {
+    nonisolated static func render(_ tone: MiniTone, rate: Double) -> [Float] {
         let (from, to, seconds, level): (Double, Double, Double, Double)
         switch tone {
         case .thump: (from, to, seconds, level) = (120, 58, 0.32, 0.5)
