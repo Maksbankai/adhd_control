@@ -47,7 +47,7 @@ enum ExerciseCatalog {
                         "This is not a treatment."],
              steps: [
                 ExerciseStep(text: "Let's slow things down. Sit or stand comfortably."),
-                ExerciseStep(text: "Breathe in through your nose. Follow the dot."),
+                ExerciseStep(text: "Breathe in through your nose. Follow the circle."),
                 ExerciseStep(text: "Now breathe out slowly. Make it longer."),
                 ExerciseStep(text: "Count each breath out: one, two, three. At five, start again."),
                 ExerciseStep(text: "You're doing fine. Your own pace is okay."),
@@ -66,7 +66,7 @@ enum ExerciseCatalog {
              warnings: ["No specific warnings. There is no counting."],
              steps: [
                 ExerciseStep(text: "Breathe the way your body wants."),
-                ExerciseStep(text: "No counting. Keep your eyes on the dot as it moves."),
+                ExerciseStep(text: "No counting. Keep your eyes on the circle as it moves."),
                 ExerciseStep(text: "Notice the cool air at your nose as you breathe in."),
                 ExerciseStep(text: "If you like, let your breath out a little slower."),
                 ExerciseStep(text: "You're okay to stop any time."),

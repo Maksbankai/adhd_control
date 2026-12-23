@@ -10,9 +10,7 @@ struct DeepLinkTests {
         #expect(link("steadylab://crisis") == .crisis)
         #expect(link("steadylab://safety") == .safety)
         #expect(link("steadylab://journal") == .tab(.journal))
-        #expect(link("steadylab://now") == .tab(.now))
-        #expect(link("steadylab://patterns") == .patterns)
-        #expect(link("steadylab://settings") == .settings)
+        #expect(link("steadylab://insights") == .tab(.insights))
         #expect(link("steadylab://exercise/breathSlowExhale") == .exercise(.breathSlowExhale))
     }
 
@@ -21,7 +19,6 @@ struct DeepLinkTests {
         #expect(link("steadylab://exercise/notAnExercise") == nil)
         #expect(link("steadylab://exercise") == nil)
         #expect(link("https://emergency") == nil)
-        #expect(link("steady://emergency") == nil, "That scheme belongs to the stable app")
     }
 
     @Test func emergencyAndCrisisOpenWhenLockedButWithoutPersonalData() {
@@ -42,17 +39,11 @@ struct DeepLinkTests {
     @Test func routerNavigatesToTheRightPlace() {
         let router = AppRouter()
         router.navigate(.exercise(.breathSlowExhale))
-        #expect(router.tab == .tools)
-        #expect(router.toolsPath == [.exercise(.breathSlowExhale)])
+        #expect(router.selectedTab == .toolkit)
+        #expect(router.toolkitSegment == .library)
+        #expect(router.toolkitPath == [.exercise(.breathSlowExhale)])
         router.navigate(.safety)
-        #expect(router.toolsPath == [.safetyPlan])
-        router.navigate(.patterns)
-        #expect(router.tab == .journal)
-        #expect(router.journalSegment == .patterns)
-        router.navigate(.settings)
-        #expect(router.tab == .now)
-        #expect(router.nowPath == [.settings])
-        router.select(.now)
-        #expect(router.nowPath.isEmpty, "The current tab goes back to its first screen")
+        #expect(router.selectedTab == .home)
+        #expect(router.homePath == [.safety])
     }
 }

@@ -671,6 +671,23 @@
         }
       }
     },
+    "common.bullet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@"
+          }
+        }
+      }
+    },
     "common.cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -701,23 +718,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zamknij"
-          }
-        }
-      }
-    },
-    "common.collapsed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapsed"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zwinięte"
           }
         }
       }
@@ -773,40 +773,6 @@
         }
       }
     },
-    "common.expanded" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expanded"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozwinięte"
-          }
-        }
-      }
-    },
-    "common.moreFor" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More options: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej opcji: %@"
-          }
-        }
-      }
-    },
     "common.next" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -854,6 +820,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie teraz"
+          }
+        }
+      }
+    },
+    "common.optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcjonalnie."
           }
         }
       }
@@ -1062,6 +1045,23 @@
         }
       }
     },
+    "contacts.yours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your trusted people"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje zaufane osoby"
+          }
+        }
+      }
+    },
     "country.automatic" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1075,6 +1075,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatycznie (region urządzenia)"
+          }
+        }
+      }
+    },
+    "country.countries" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraje"
           }
         }
       }
@@ -1164,6 +1181,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zadzwoń do: %@"
+          }
+        }
+      }
+    },
+    "crisis.callShort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadzwoń"
           }
         }
       }
@@ -1311,18 +1345,19 @@
       }
     },
     "crisis.noPlan" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No plan yet. You can write one in Tools when you feel calmer."
+            "value" : "No plan yet. You can write one in Safety when you feel calmer."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie ma jeszcze planu. Możesz go napisać w Narzędziach, gdy poczujesz się spokojniej."
+            "value" : "Nie ma jeszcze planu. Możesz go napisać w zakładce Bezpieczeństwo, gdy poczujesz się spokojniej."
           }
         }
       }
@@ -1417,6 +1452,23 @@
         }
       }
     },
+    "crisis.textShort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SMS"
+          }
+        }
+      }
+    },
     "crisis.title" : {
       "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
@@ -1502,6 +1554,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pokazuje numery alarmowe i twój plan bezpieczeństwa"
+          }
+        }
+      }
+    },
+    "danger.intro" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause. You opened this. That's a first step."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chwila oddechu. Otwarcie tego ekranu to już pierwszy krok."
           }
         }
       }
@@ -1601,13 +1671,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add to favourites"
+            "value" : "Add to Toolkit"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj do ulubionych"
+            "value" : "Dodaj do Zestawu"
           }
         }
       }
@@ -1665,23 +1735,6 @@
         }
       }
     },
-    "detail.howSure" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What we know about it"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co o tym wiadomo"
-          }
-        }
-      }
-    },
     "detail.noInMomentTrials" : {
       "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
@@ -1724,13 +1777,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove from favourites"
+            "value" : "Remove from Toolkit"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usuń z ulubionych"
+            "value" : "Usuń z Zestawu"
           }
         }
       }
@@ -1765,6 +1818,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kroki"
+          }
+        }
+      }
+    },
+    "detail.whatDoesThisMean" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What does this mean?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co to znaczy?"
           }
         }
       }
@@ -1888,6 +1958,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zapisz notatkę"
+          }
+        }
+      }
+    },
+    "done.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support is always one tap away."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wsparcie zawsze znajdziesz jednym stuknięciem."
           }
         }
       }
@@ -2612,13 +2699,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No counting. Keep your eyes on the dot as it moves."
+            "value" : "No counting. Keep your eyes on the circle as it moves."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez liczenia. Patrz, jak porusza się kropka."
+            "value" : "Bez liczenia. Patrz, jak porusza się koło."
           }
         }
       }
@@ -2955,18 +3042,19 @@
       }
     },
     "exercise.breathSlowExhale.step.1" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathe in through your nose. Follow the dot."
+            "value" : "Breathe in through your nose. Follow the circle."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weź wdech nosem. Patrz na kropkę."
+            "value" : "Weź wdech nosem. Patrz na koło."
           }
         }
       }
@@ -3111,23 +3199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To nie jest leczenie."
-          }
-        }
-      }
-    },
-    "exercise.change" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmień"
           }
         }
       }
@@ -3669,6 +3740,23 @@
         }
       }
     },
+    "exercise.finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ"
+          }
+        }
+      }
+    },
     "exercise.foundOne" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3988,6 +4076,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dotykanie rzeczy jest opcjonalne. Pomiń każdy zmysł, który jest teraz nieprzyjemny."
+          }
+        }
+      }
+    },
+    "exercise.hideOptions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide other options"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj inne opcje"
           }
         }
       }
@@ -5574,6 +5679,23 @@
         }
       }
     },
+    "exercise.skipOne" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip this one"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń ten krok"
+          }
+        }
+      }
+    },
     "exercise.slowStretch.name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6686,19 +6808,19 @@
         }
       }
     },
-    "exercise.worse.short" : {
+    "feedback.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feels worse"
+            "value" : "Optional. Your answer only changes what this app suggests to you."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gorzej mi"
+            "value" : "Opcjonalnie. Twoja odpowiedź zmienia tylko to, co proponuje ci ta aplikacja."
           }
         }
       }
@@ -6733,6 +6855,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Czy udało się nie zrobić tego, co podpowiadał impuls? (opcjonalnie)"
+          }
+        }
+      }
+    },
+    "feedback.whereNow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where are you now? (optional)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak mocno czujesz to teraz? (opcjonalnie)"
           }
         }
       }
@@ -6773,6 +6912,75 @@
         }
       }
     },
+    "home.browseExercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All exercises"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie ćwiczenia"
+          }
+        }
+      }
+    },
+    "home.dest.exercises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ćwiczenia"
+          }
+        }
+      }
+    },
+    "home.dest.journal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziennik"
+          }
+        }
+      }
+    },
+    "home.dest.safety" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safety"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpieczeństwo"
+          }
+        }
+      }
+    },
     "home.dest.settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6786,6 +6994,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ustawienia"
+          }
+        }
+      }
+    },
+    "home.dest.stats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stats"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statystyki"
+          }
+        }
+      }
+    },
+    "home.dest.toolkit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toolkit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zestaw"
           }
         }
       }
@@ -6824,6 +7066,142 @@
         }
       }
     },
+    "home.emergency.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij"
+          }
+        }
+      }
+    },
+    "home.emergency.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'll guide you step by step. About a minute."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprowadzę cię krok po kroku. Około minuty."
+          }
+        }
+      }
+    },
+    "home.emergency.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need to calm down"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muszę się uspokoić"
+          }
+        }
+      }
+    },
+    "home.favourite.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione · %@"
+          }
+        }
+      }
+    },
+    "home.greeting.afternoon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good afternoon"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień dobry"
+          }
+        }
+      }
+    },
+    "home.greeting.evening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good evening"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobry wieczór"
+          }
+        }
+      }
+    },
+    "home.greeting.morning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień dobry"
+          }
+        }
+      }
+    },
+    "home.greeting.night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cześć"
+          }
+        }
+      }
+    },
     "home.nudge.link" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6837,6 +7215,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zajrzyj do planu bezpieczeństwa"
+          }
+        }
+      }
+    },
+    "home.nudge.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Safety"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Bezpieczeństwo"
           }
         }
       }
@@ -6859,19 +7254,393 @@
         }
       }
     },
-    "intensity.before" : {
+    "home.orbit.hint" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "before %@"
+            "value" : "Tap the pearl to hand it a thought. You can also drag it onto a button."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "wcześniej %@"
+            "value" : "Dotknij perły, żeby oddać jej myśl. Możesz ją też przeciągnąć na przycisk."
+          }
+        }
+      }
+    },
+    "home.orbit.release" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let go to start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puść, żeby zacząć"
+          }
+        }
+      }
+    },
+    "home.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What shall we do?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co robimy?"
+          }
+        }
+      }
+    },
+    "home.row.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        }
+      }
+    },
+    "home.row.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij"
+          }
+        }
+      }
+    },
+    "home.safety.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty for now. Fill it in on a calm day."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze pusty. Uzupełnij w spokojny dzień."
+          }
+        }
+      }
+    },
+    "home.safety.filled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For when things get really bad."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na chwile, gdy jest naprawdę źle."
+          }
+        }
+      }
+    },
+    "home.safety.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My safety plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mój plan bezpieczeństwa"
+          }
+        }
+      }
+    },
+    "home.suggestion.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a calm moment"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na spokojną chwilę"
+          }
+        }
+      }
+    },
+    "home.target.breath" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddech"
+          }
+        }
+      }
+    },
+    "home.target.breath.preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breathe · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddech · %@"
+          }
+        }
+      }
+    },
+    "home.target.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in"
+          }
+        }
+      }
+    },
+    "home.target.checkin.preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in · 10 s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in · 10 s"
+          }
+        }
+      }
+    },
+    "home.target.plan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
+    "home.target.plan.preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mój plan"
+          }
+        }
+      }
+    },
+    "home.target.toolkit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toolkit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zestaw"
+          }
+        }
+      }
+    },
+    "home.tile.checkin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you feel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak się czujesz"
+          }
+        }
+      }
+    },
+    "home.tile.plan.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty for now"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze pusty"
+          }
+        }
+      }
+    },
+    "home.tile.plan.filled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For hard moments"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na trudne chwile"
+          }
+        }
+      }
+    },
+    "home.toolkit.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż wszystko"
+          }
+        }
+      }
+    },
+    "home.toolkit.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star exercises or add an if-then plan, and they will show up here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacz ćwiczenia gwiazdką albo dodaj plan „jeśli – to”, a pojawią się tutaj."
+          }
+        }
+      }
+    },
+    "home.toolkit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your toolkit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój zestaw"
+          }
+        }
+      }
+    },
+    "home.tryThis.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try this · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na start · %@"
           }
         }
       }
@@ -7052,13 +7821,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take a step back. One slow breath out."
+            "value" : "Take a step back."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zrób krok w tył. Jeden powolny wydech."
+            "value" : "Zrób krok w tył."
           }
         }
       }
@@ -7093,6 +7862,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potem wybierz z uwagą."
+          }
+        }
+      }
+    },
+    "interrupt.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't act yet. Take one slow breath out."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie działaj. Zrób jeden powolny wydech."
+          }
+        }
+      }
+    },
+    "interrupt.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop. Step back."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj się. Zrób krok w tył."
           }
         }
       }
@@ -7369,23 +8172,6 @@
         }
       }
     },
-    "journal.intensityBefore" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "At first"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na początku"
-          }
-        }
-      }
-    },
     "journal.intensityChange" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7403,19 +8189,19 @@
         }
       }
     },
-    "journal.more" : {
+    "journal.intro" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add the urge and what helped"
+            "value" : "Optional. Write only when you feel calmer. Notes stay on this device."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj impuls i to, co pomogło"
+            "value" : "Opcjonalnie. Pisz tylko wtedy, gdy czujesz się spokojniej. Notatki zostają na tym urządzeniu."
           }
         }
       }
@@ -7471,23 +8257,6 @@
         }
       }
     },
-    "journal.noEntry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing written down"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brak zapisów"
-          }
-        }
-      }
-    },
     "journal.notSet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7535,40 +8304,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moja reakcja"
-          }
-        }
-      }
-    },
-    "journal.segment.entries" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notatki"
-          }
-        }
-      }
-    },
-    "journal.segment.patterns" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Patterns"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wzorce"
           }
         }
       }
@@ -7811,108 +8546,6 @@
         }
       }
     },
-    "letGo.another" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One more thought"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze jedna myśl"
-          }
-        }
-      }
-    },
-    "letGo.button" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let it go"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wypuść"
-          }
-        }
-      }
-    },
-    "letGo.note" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing you write here is saved."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nic z tego, co tu napiszesz, nie zostanie zapisane."
-          }
-        }
-      }
-    },
-    "letGo.placeholder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What keeps going round in your head?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co ci krąży po głowie?"
-          }
-        }
-      }
-    },
-    "letGo.released" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It's gone."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poszło."
-          }
-        }
-      }
-    },
-    "letGo.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let go of a thought"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wypuść myśl"
-          }
-        }
-      }
-    },
     "library.about" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7998,6 +8631,57 @@
         }
       }
     },
+    "library.evidence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence: %1$@ %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dowody: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "library.favourite" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourite"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione"
+          }
+        }
+      }
+    },
+    "library.feedback.saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks. That's saved on this device."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki. Zapisane na tym urządzeniu."
+          }
+        }
+      }
+    },
     "library.feedback.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8011,23 +8695,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Czy to pomogło?"
-          }
-        }
-      }
-    },
-    "library.filter.any" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Any"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dowolne"
           }
         }
       }
@@ -8096,23 +8763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rodzaj"
-          }
-        }
-      }
-    },
-    "library.filters" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filters"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtry"
           }
         }
       }
@@ -8215,57 +8865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odblokuj"
-          }
-        }
-      }
-    },
-    "now.thread" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tangled thread"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Splątana nitka"
-          }
-        }
-      }
-    },
-    "now.thread.hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slide your finger along it and it loosens. It is just for your hands."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przesuń po niej palcem, a się poluzuje. To tylko zajęcie dla rąk."
-          }
-        }
-      }
-    },
-    "now.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slowly.\nOne loop at a time."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Powoli.\nNitka po nitce."
           }
         }
       }
@@ -8397,30 +8996,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can add trusted people and a safety plan later, in Tools."
+            "value" : "You can add trusted people and a safety plan later in Safety."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaufane osoby i plan bezpieczeństwa możesz dodać później w Narzędziach."
+            "value" : "Zaufane osoby i plan bezpieczeństwa możesz dodać później w zakładce Bezpieczeństwo."
           }
         }
       }
     },
     "onboarding.safety.text" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The red SOS button is on every screen. It shows your local emergency number (%@) and crisis lines. You call from your own phone. Steady never contacts anyone."
+            "value" : "\"I'm in danger\" is on every calming screen. It shows your local emergency number (%@) and crisis lines. Calls go from your phone; Steady never contacts anyone."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czerwony przycisk SOS jest na każdym ekranie. Pokazuje lokalny numer alarmowy (%@) i telefony wsparcia w kryzysie. Dzwonisz ze swojego telefonu. Steady nigdy z nikim się nie kontaktuje."
+            "value" : "Przycisk „Potrzebuję pilnej pomocy” jest na każdym ekranie wyciszenia. Pokazuje lokalny numer alarmowy (%@) i telefony wsparcia w kryzysie. Dzwonisz ze swojego telefonu. Steady nigdy z nikim się nie kontaktuje."
           }
         }
       }
@@ -8592,6 +9192,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dobra robota"
+          }
+        }
+      }
+    },
+    "pearl.fallback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let go of a thought"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puść myśl"
+          }
+        }
+      }
+    },
+    "pearl.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a place to let go of a thought. Drag onto a button to open it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera miejsce, gdzie możesz puścić myśl. Przeciągnij na przycisk, żeby go otworzyć."
+          }
+        }
+      }
+    },
+    "pearl.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pearl"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perła"
+          }
+        }
+      }
+    },
+    "pearl.release.again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can hand over another thought or close."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Możesz oddać kolejną myśl albo zamknąć."
+          }
+        }
+      }
+    },
+    "pearl.release.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give it to the pearl"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddaj perle"
+          }
+        }
+      }
+    },
+    "pearl.release.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let go"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puszczone"
+          }
+        }
+      }
+    },
+    "pearl.release.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write it or dictate it. Nothing is saved."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz albo podyktuj. Nic nie zapisuję."
+          }
+        }
+      }
+    },
+    "pearl.release.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: I dread tomorrow’s talk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na przykład: boję się jutrzejszej rozmowy"
+          }
+        }
+      }
+    },
+    "pearl.release.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What keeps going round in your head?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co ci krąży po głowie?"
+          }
+        }
+      }
+    },
+    "plan.editor.anyFeeling" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dowolne"
           }
         }
       }
@@ -8798,6 +9568,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To twój plan. Zostaje na tym urządzeniu. Wpisz tylko to, co pomaga."
+          }
+        }
+      }
+    },
+    "plan.kicker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the really hard moments"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na naprawdę trudne chwile"
           }
         }
       }
@@ -9067,6 +9854,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Miejsca i osoby, które odwracają moją uwagę"
+          }
+        }
+      }
+    },
+    "plan.row.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still empty. Add it whenever you feel ready."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze puste. Dopiszesz, kiedy zechcesz."
           }
         }
       }
@@ -9471,6 +10275,23 @@
         }
       }
     },
+    "refocus.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting through the peak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak przetrwać szczyt emocji"
+          }
+        }
+      }
+    },
     "regulate.breatheNormally" : {
       "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
@@ -9507,23 +10328,6 @@
         }
       }
     },
-    "regulate.dizzy.short" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dizzy"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Słabo mi"
-          }
-        }
-      }
-    },
     "regulate.expectation" : {
       "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
@@ -9542,6 +10346,23 @@
         }
       }
     },
+    "regulate.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm the body first"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw uspokój ciało"
+          }
+        }
+      }
+    },
     "regulate.notBreathing" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9555,6 +10376,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie chcę skupiać się na oddechu"
+          }
+        }
+      }
+    },
+    "safety.about" : {
+      "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aplikacji"
           }
         }
       }
@@ -9692,23 +10531,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gdy ta opcja jest wyłączona, każdy krok czeka na ciebie. Przy włączonym VoiceOver jest zawsze wyłączona."
-          }
-        }
-      }
-    },
-    "settings.breathSound" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiet sound with the breath"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cichy dźwięk w rytmie oddechu"
           }
         }
       }
@@ -9954,6 +10776,23 @@
         }
       }
     },
+    "settings.hapticsAndVoice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptics and voice"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wibracje i głos"
+          }
+        }
+      }
+    },
     "settings.journalPrompt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10041,23 +10880,6 @@
         }
       }
     },
-    "settings.senses" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senses"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmysły"
-          }
-        }
-      }
-    },
     "settings.sensoryMode" : {
       "comment" : "[CR] Safety-critical: clinical review of the Polish wording required (docs/l10n-review-pl.md).",
       "extractionState" : "manual",
@@ -10107,6 +10929,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przechowuj moją historię na tym urządzeniu"
+          }
+        }
+      }
+    },
+    "settings.tryIt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj"
           }
         }
       }
@@ -10179,6 +11018,23 @@
         }
       }
     },
+    "settings.widgetGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget data: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane widżetów: %@"
+          }
+        }
+      }
+    },
     "stage.choose" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10209,6 +11065,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wstecz"
+          }
+        }
+      }
+    },
+    "stage.control.exit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjdź"
           }
         }
       }
@@ -10260,6 +11133,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wyjdź"
+          }
+        }
+      }
+    },
+    "stage.exit.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave now? Nothing is lost."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjść teraz? Nic nie przepadnie."
+          }
+        }
+      }
+    },
+    "stage.exit.stay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostań"
           }
         }
       }
@@ -10383,6 +11290,57 @@
         }
       }
     },
+    "stats.averageChange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On average your rating went from %1$@ to %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnio twoja ocena zmieniła się z %1$@ na %2$@."
+          }
+        }
+      }
+    },
+    "stats.beforeAfter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensity before and after"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natężenie przed i po"
+          }
+        }
+      }
+    },
+    "stats.beforeAfter.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows up after a session where you gave a rating at the start and the end."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojawi się po sesji, w której podasz ocenę na początku i na końcu."
+          }
+        }
+      }
+    },
     "stats.chart.after" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10396,6 +11354,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Po"
+          }
+        }
+      }
+    },
+    "stats.chart.average" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnia"
           }
         }
       }
@@ -10499,6 +11474,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te liczby pochodzą tylko z tego, co wpisujesz. Nie są oceną ciebie ani twojego stanu."
+          }
+        }
+      }
+    },
+    "stats.kicker.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All time"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały czas"
+          }
+        }
+      }
+    },
+    "stats.kicker.month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 30 days"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie 30 dni"
+          }
+        }
+      }
+    },
+    "stats.kicker.week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 days"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie 7 dni"
           }
         }
       }
@@ -10894,6 +11920,40 @@
         }
       }
     },
+    "tab.home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "tab.insights" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przegląd"
+          }
+        }
+      }
+    },
     "tab.journal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10911,36 +11971,36 @@
         }
       }
     },
-    "tab.now" : {
+    "tab.settings" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now"
+            "value" : "Settings"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teraz"
+            "value" : "Ustawienia"
           }
         }
       }
     },
-    "tab.tools" : {
+    "tab.toolkit" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tools"
+            "value" : "Toolkit"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Narzędzia"
+            "value" : "Zestaw"
           }
         }
       }
@@ -10980,6 +12040,57 @@
         }
       }
     },
+    "toolkit.favourites" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourites"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione"
+          }
+        }
+      }
+    },
+    "toolkit.favourites.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favourites yet. Add them from Exercises."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze ulubionych. Dodasz je w Ćwiczeniach."
+          }
+        }
+      }
+    },
+    "toolkit.favourites.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourites are suggested first in Emergency Mode when they fit how you feel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulubione są proponowane jako pierwsze w krokach wyciszenia, gdy pasują do tego, jak się czujesz."
+          }
+        }
+      }
+    },
     "toolkit.messages.note" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11010,6 +12121,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przypięte"
+          }
+        }
+      }
+    },
+    "toolkit.plan.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plan"
           }
         }
       }
@@ -11048,7 +12176,7 @@
         }
       }
     },
-    "tools.allExercises" : {
+    "toolkit.segment.library" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -11065,104 +12193,36 @@
         }
       }
     },
-    "tools.copied" : {
+    "toolkit.segment.mine" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copied"
+            "value" : "Mine"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skopiowano"
+            "value" : "Moje"
           }
         }
       }
     },
-    "tools.copy" : {
+    "toolkit.support" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copies the text"
+            "value" : "Support"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopiuje tekst"
-          }
-        }
-      }
-    },
-    "tools.exercises" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exercises"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczenia"
-          }
-        }
-      }
-    },
-    "tools.people" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trusted people"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaufane osoby"
-          }
-        }
-      }
-    },
-    "tools.words" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready words"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gotowe słowa"
-          }
-        }
-      }
-    },
-    "tools.words.note" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For a break and calm messages"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na przerwę i spokojne wiadomości"
+            "value" : "Wsparcie"
           }
         }
       }
@@ -11435,6 +12495,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zmień nazwę wyzwalacza"
+          }
+        }
+      }
+    },
+    "triggers.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triggers"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyzwalacze"
           }
         }
       }
@@ -11761,6 +12838,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Co podpowiada mi głowa"
+          }
+        }
+      }
+    },
+    "understand.thanks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks. Let's choose your next step."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki. Wybierzmy następny krok."
           }
         }
       }
@@ -12135,6 +13229,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tak"
+          }
+        }
+      }
+    },
+    "widget.calm.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps to calm down"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kroki wyciszenia"
+          }
+        }
+      }
+    },
+    "widget.toolkit.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star an exercise in Steady to see it here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznacz ćwiczenie gwiazdką w Steady, a pojawi się tutaj."
+          }
+        }
+      }
+    },
+    "widget.toolkit.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open toolkit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz zestaw"
           }
         }
       }

@@ -1,64 +1,76 @@
 import Foundation
 import Observation
 
-/// Three places instead of five tabs: help now, tools for later, what happened.
+/// The five tabs (docs/redesign/01-design-specification.md section 2).
 enum AppTab: String, CaseIterable, Hashable {
-    case now, tools, journal
+    case home, toolkit, journal, insights, settings
 
     var titleKey: String { "tab.\(rawValue)" }
+
+    /// Solar icon for the tab bar (spec §3 TabBar).
+    var solarIcon: String {
+        switch self {
+        case .home: return "home-2-linear"
+        case .toolkit: return "widget-4-linear"
+        case .journal: return "notebook-linear"
+        case .insights: return "chart-2-linear"
+        case .settings: return "settings-linear"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .home: return "house"
+        case .toolkit: return "square.grid.2x2"
+        case .journal: return "book.closed"
+        case .insights: return "chart.bar"
+        case .settings: return "gearshape"
+        }
+    }
 }
 
-enum NowRoute: Hashable {
-    case settings
+/// Screens pushed on the Home stack.
+enum HomeRoute: Hashable {
+    case safety
 }
 
-enum ToolsRoute: Hashable {
-    case safetyPlan
-    case people
-    case library(ExerciseStage?)
+/// Screens pushed on the Toolkit stack.
+enum ToolkitRoute: Hashable {
     case exercise(ExerciseID)
-    case words
 }
 
-enum JournalSegment: String, CaseIterable, Hashable {
-    case entries, patterns
+/// The two halves of the Toolkit tab.
+enum ToolkitSegment: String, CaseIterable, Hashable {
+    case mine, library
 }
 
 /// Full-screen flows. Only RootView presents these, so covers never stack.
 enum RootCover: Identifiable {
     case emergency(EmergencyViewModel)
     case crisis(showPersonal: Bool)
-    case letGo
 
     var id: String {
         switch self {
         case .emergency(let vm): return "emergency-\(vm.id.uuidString)"
         case .crisis(let showPersonal): return "crisis-\(showPersonal)"
-        case .letGo: return "letGo"
         }
     }
 }
 
 /// steadylab:// links. Unknown hosts or exercise ids are rejected (no silent fallback).
 enum DeepLink: Equatable {
-    static let scheme = "steadylab"
-
     case emergency
     case crisis
     case tab(AppTab)
-    case patterns
-    case settings
     case safety
     case exercise(ExerciseID)
 
     init?(url: URL) {
-        guard url.scheme?.lowercased() == Self.scheme, let host = url.host?.lowercased() else { return nil }
+        guard url.scheme?.lowercased() == AppLink.scheme, let host = url.host?.lowercased() else { return nil }
         switch host {
         case "emergency": self = .emergency
         case "crisis": self = .crisis
         case "safety": self = .safety
-        case "patterns": self = .patterns
-        case "settings": self = .settings
         case "exercise":
             let raw = url.pathComponents.filter { $0 != "/" }.first ?? ""
             guard let id = ExerciseID(rawValue: raw) else { return nil }
@@ -82,7 +94,7 @@ enum DeepLink: Equatable {
         switch self {
         case .emergency: return .presentEmergency(includePersonal: !restricted)
         case .crisis: return .presentCrisis(showPersonal: !restricted)
-        case .tab, .patterns, .settings, .safety, .exercise: return restricted ? .waitUntilOpen : .navigate
+        case .tab, .safety, .exercise: return restricted ? .waitUntilOpen : .navigate
         }
     }
 }
@@ -90,10 +102,10 @@ enum DeepLink: Equatable {
 @MainActor
 @Observable
 final class AppRouter {
-    var tab: AppTab = .now
-    var nowPath: [NowRoute] = []
-    var toolsPath: [ToolsRoute] = []
-    var journalSegment: JournalSegment = .entries
+    var selectedTab: AppTab = .home
+    var homePath: [HomeRoute] = []
+    var toolkitPath: [ToolkitRoute] = []
+    var toolkitSegment: ToolkitSegment = .mine
     var cover: RootCover?
     /// A navigation link that arrived while the app was locked or in onboarding.
     var pendingLink: DeepLink?
@@ -102,37 +114,26 @@ final class AppRouter {
         cover = newCover
     }
 
-    /// Tapping the current tab again goes back to its first screen.
-    func select(_ newTab: AppTab) {
-        if tab == newTab {
-            switch newTab {
-            case .now: nowPath = []
-            case .tools: toolsPath = []
-            case .journal: break
-            }
-        }
-        tab = newTab
-    }
-
     /// Tab and push navigation for a link that is allowed now.
     func navigate(_ link: DeepLink) {
         switch link {
-        case .tab(let newTab):
-            tab = newTab
-        case .patterns:
-            tab = .journal
-            journalSegment = .patterns
-        case .settings:
-            tab = .now
-            nowPath = [.settings]
+        case .tab(let tab):
+            selectedTab = tab
         case .safety:
-            tab = .tools
-            toolsPath = [.safetyPlan]
+            selectedTab = .home
+            homePath = [.safety]
         case .exercise(let id):
-            tab = .tools
-            toolsPath = [.exercise(id)]
+            selectedTab = .toolkit
+            toolkitSegment = .library
+            toolkitPath = [.exercise(id)]
         case .emergency, .crisis:
             break
         }
+    }
+
+    func showLibrary() {
+        toolkitSegment = .library
+        toolkitPath = []
+        selectedTab = .toolkit
     }
 }

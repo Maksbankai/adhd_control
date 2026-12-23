@@ -45,7 +45,7 @@ struct RootView: View {
             if let profile = profiles.first, !profile.onboardingCompleted {
                 OnboardingView(profile: profile)
             } else {
-                MainView()
+                MainTabView()
             }
             if env.appLock.isLocked {
                 LockedView()
@@ -57,24 +57,21 @@ struct RootView: View {
                 PrivacyCover()
             }
         }
-        .tint(Color.lab.ink)
+        .tint(Color.steady.accentStrong)
+        // Steady 3 ships a light theme only for now.
+        .preferredColorScheme(.light)
         .environment(\.sensoryMode, profiles.first?.sensoryMode ?? false)
-        .environment(\.frozen, env.launch.isUITesting)
         // Reading the store here makes the whole tree follow the in-app language.
         .environment(\.locale, LanguageStore.shared.language.locale)
         // The only place that presents Emergency Mode and the crisis screen for the app shell.
         .fullScreenCover(item: Binding(get: { env.router.cover }, set: { env.router.cover = $0 })) { cover in
             switch cover {
             case .emergency(let vm):
-                CrisisFlowView(vm: vm)
+                EmergencyFlowView(vm: vm)
                     .environment(env)
                     .modelContainer(env.container)
             case .crisis(let showPersonal):
                 CrisisScreen(showPersonal: showPersonal)
-                    .environment(env)
-                    .modelContainer(env.container)
-            case .letGo:
-                LetGoView()
                     .environment(env)
                     .modelContainer(env.container)
             }
@@ -114,5 +111,65 @@ struct RootView: View {
         guard !restricted, let link = env.router.pendingLink else { return }
         env.router.pendingLink = nil
         env.router.navigate(link)
+    }
+}
+
+/// Hides content in the app switcher.
+struct PrivacyCover: View {
+    var body: some View {
+        ZStack {
+            Color.steady.backgroundPrimary.ignoresSafeArea()
+            VStack(spacing: Spacing.m) {
+                PearlView(size: 96)
+                Text("Steady")
+                    .font(TextRole.pally(.bold, 28, .title))
+                    .foregroundStyle(Color.steady.accentStrong)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Shown when app lock is on. Emergency Mode and crisis numbers remain one tap away.
+struct LockedView: View {
+    @Environment(AppEnvironment.self) private var env
+    @Environment(\.modelContext) private var context
+
+    var body: some View {
+        ZStack {
+            Color.steady.backgroundPrimary.ignoresSafeArea()
+            // Scrolls at large text sizes so the danger button is never pushed off screen.
+            ScrollView {
+            VStack(spacing: Spacing.l) {
+                Image(systemName: "lock.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.steady.accentStrong)
+                    .accessibilityHidden(true)
+                Text(L10n.tr("lock.title"))
+                    .textRole(.stepInstruction)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(L10n.tr("lock.calmDown")) {
+                    env.router.present(.emergency(
+                        EmergencyViewModel.make(context: context, env: env, includePersonal: false)))
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("lock.emergency")
+
+                InDangerButton(identifier: "lock.inDanger") { env.router.present(.crisis(showPersonal: false)) }
+
+                Button(L10n.tr("lock.unlock")) {
+                    Task { await env.appLock.unlock() }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("lock.unlock")
+            }
+            .padding(Spacing.margin)
+            .padding(.top, Spacing.xxl)
+            .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
     }
 }

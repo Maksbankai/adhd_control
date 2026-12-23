@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Downloads the app fonts from Fontshare into Steady/Resources/Fonts (git-ignored).
-# Chillax is under the ITF Free Font License: apps may embed it, but the files may not be
+# Downloads the app fonts from Fontshare into Shared/Fonts (git-ignored).
+# Pally is under the ITF Free Font License: apps may embed it, but the files may not be
 # redistributed from a public repository, so CI fetches them at build time.
 # Nunito (SIL OFL) is fetched the same way to keep one path.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-dest="Steady/Resources/Fonts"
+dest="Shared/Fonts"
 mkdir -p "$dest"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -24,6 +24,6 @@ fetch() { # slug, then the OTF names to keep
   done
 }
 
-fetch chillax Chillax-Medium Chillax-Semibold
+fetch pally Pally-Regular Pally-Medium Pally-Bold
 fetch nunito Nunito-Regular Nunito-Medium Nunito-SemiBold Nunito-Bold
 ls -l "$dest"

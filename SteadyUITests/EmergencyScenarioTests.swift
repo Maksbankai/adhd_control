@@ -43,14 +43,13 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.rate(8)
         XCTAssertTrue(app.waitFor("refocus.exercise"))
         XCTAssertTrue(app.waitFor("stage.inDanger"))
-        app.finishExercise("refocus")
+        app.finishExercise()
 
         app.rate(2)
         XCTAssertTrue(app.waitFor("understand.label.angry"))
         XCTAssertTrue(app.waitFor("stage.inDanger"))
         app.tapElement("stage.skip")
 
-        app.tapElement("choose.break")
         XCTAssertTrue(app.waitFor("choose.timeOut"))
         XCTAssertTrue(app.waitFor("choose.timeOutCaveat"))
         XCTAssertTrue(app.node("choose.timeOutCaveat").label.contains("not to control anyone"))
@@ -61,7 +60,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
     func test02_adhdShortFlow() {
         let app = launch(["-profile", "adhd", "-duration", "quick", "-seed", "ifThenPlan"])
         app.startEmergency()
-        app.answerNoAndRate(7, isQuick: true)
+        app.answerNoAndRate(7)
 
         XCTAssertTrue(app.waitFor("regulate.exercise"))
         XCTAssertFalse(app.node("interrupt.next").exists, "Quick mode must skip the interrupt screen")
@@ -76,9 +75,8 @@ final class EmergencyScenarioTests: SteadyUITestCase {
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "in an argument")).firstMatch
         XCTAssertTrue(plan.waitForExistence(timeout: 5))
         app.tapElement("choose.plan.0")
-        app.tapElement("choose.doPlan")
 
-        app.answerFeedback("helped")
+        app.tapElement("feedback.helped")
         app.tapElement("done.home")
         XCTAssertTrue(app.waitFor("home.emergency"))
     }
@@ -93,7 +91,8 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("regulate.exercise"))
         app.finishExercise()
         app.rate(5)
-        app.finishExercise("refocus")
+        XCTAssertTrue(app.waitFor("refocus.exercise"))
+        app.finishExercise()
         app.rate(5)
 
         XCTAssertTrue(app.waitFor("understand.label.hurt"))
@@ -118,19 +117,15 @@ final class EmergencyScenarioTests: SteadyUITestCase {
 
         let first = app.valueOf("regulate.exercise") ?? ""
         XCTAssertTrue(first.hasPrefix("breath"), "Default should be breathing, got \(first)")
-        app.tapElement("regulate.change")
         app.tapElement("regulate.notBreathing")
 
         let second = waitForValue(app, "regulate.exercise") { !$0.hasPrefix("breath") } ?? ""
         XCTAssertFalse(second.hasPrefix("breath"), "Still a breath exercise: \(second)")
 
-        app.tapElement("regulate.change")
-        app.tapElement("regulate.dizzy.full")
+        app.tapElement("regulate.dizzy")
         XCTAssertTrue(app.waitFor("regulate.breatheNormallyNotice"))
         let third = app.valueOf("regulate.exercise") ?? ""
         XCTAssertFalse(third.hasPrefix("breath"))
-        app.tapElement("regulate.change")
-        XCTAssertTrue(app.waitFor("regulate.dizzy.full"))
         XCTAssertFalse(app.node("regulate.notBreathing").exists)
     }
 
@@ -144,14 +139,16 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("regulate.exercise"), "Exercise did not start")
 
         app.tapElement("stage.pause")
+        XCTAssertTrue(app.waitFor("stage.resume"), "Top-bar Resume missing while paused")
         XCTAssertTrue(app.waitFor("pause.resume"), "Paused overlay Resume button missing")
-        app.tapElement("pause.resume")
-        XCTAssertTrue(app.waitFor("regulate.exercise"), "Exercise not shown again after resuming")
+        app.tapElement("stage.resume")
+        XCTAssertTrue(app.waitFor("stage.pause"), "Pause not shown again after resuming")
         app.tapElement("stage.pause")
+        app.tapElement("stage.exit")
         app.tapElement("exit.confirm")
 
         XCTAssertTrue(app.waitFor("home.emergency"), "Did not return Home after leaving")
-        app.openPatterns()
+        app.openTab(3)
         let row = app.node("stats.stoppedEarly")
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Stopped early row missing")
         XCTAssertTrue(row.label.contains("Stopped early"))
@@ -171,7 +168,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("understand.label.angry"))
         app.tapElement("stage.skip")
         app.tapElement("choose.okForNow")
-        app.answerFeedback("helped")
+        app.tapElement("feedback.helped")
 
         app.tapElement("done.saveNote")
         app.tapElement("journal.note")
@@ -180,12 +177,12 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("done.noteSaved"))
         app.tapElement("done.home")
 
-        app.tapElement("nav.inDanger")
+        app.tapElement("home.inDanger")
         XCTAssertEqual(app.valueOf("crisis.emergency.call"), "999")
         XCTAssertEqual(app.valueOf("crisis.line.call.0"), "116 123")
         app.tapElement("crisis.close")
 
-        app.openTab(.journal)
+        app.openTab(2)
         let note = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "Walked away")).firstMatch
         XCTAssertTrue(note.waitForExistence(timeout: 10))
@@ -208,7 +205,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.rate(2)
         app.tapElement("stage.skip")
         app.tapElement("choose.okForNow")
-        app.answerFeedback("neutral")
+        app.tapElement("feedback.neutral")
         app.tapElement("done.home")
 
         // Session 2 in the same launch (in-memory store lives as long as the process).
@@ -241,7 +238,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.rate(2)
         app.tapElement("stage.skip")
         app.tapElement("choose.okForNow")
-        app.answerFeedback("worse")
+        app.tapElement("feedback.worse")
         XCTAssertTrue(app.waitFor("alternative.option.0"))
         XCTAssertTrue(app.waitFor("alternative.stop"))
         XCTAssertTrue(app.waitFor("stage.inDanger"))
@@ -276,7 +273,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
     @MainActor
     func test08c_inDangerFromHome() {
         let app = launch(["-region", "US"])
-        app.tapElement("nav.inDanger")
+        app.tapElement("home.inDanger")
         XCTAssertEqual(app.valueOf("crisis.emergency.call"), "911")
         app.tapElement("crisis.close")
         XCTAssertTrue(app.waitFor("home.emergency"))
@@ -292,7 +289,8 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("regulate.exercise"))
         app.finishExercise()
         app.rate(9)
-        app.finishExercise("refocus")
+        XCTAssertTrue(app.waitFor("refocus.exercise"))
+        app.finishExercise()
         app.rate(9)
         XCTAssertTrue(app.waitFor("choose.safetyPlanCard"))
     }
@@ -302,25 +300,28 @@ final class EmergencyScenarioTests: SteadyUITestCase {
     func test12_provokedHighOffersDistance() {
         let app = launch(["-profile", "none", "-region", "US"])
         app.startEmergency()
-        app.answerNoAndRate(8, provoked: "yes")
+        app.tapElement("danger.no")
+        app.tapElement("intensity.8")
+        app.tapElement("provoked.yes")
+        app.tapElement("intensity.continue")
 
         XCTAssertTrue(app.waitFor("interrupt.next"))
-        XCTAssertTrue(app.waitFor("distance.open"), "Distance option missing on Interrupt")
+        XCTAssertTrue(app.waitFor("distance.stepAway"), "Distance option missing on Interrupt")
         app.skipInterrupt()
 
         XCTAssertTrue(app.waitFor("regulate.exercise"), "Breathing/regulate exercise missing")
-        XCTAssertTrue(app.waitFor("distance.open"), "Distance option missing on Regulate")
+        XCTAssertTrue(app.waitFor("distance.stepAway"), "Distance option missing on Regulate")
         XCTAssertTrue(app.waitFor("regulate.expectation"))
         XCTAssertTrue(app.waitFor("stage.inDanger"))
-        app.tapElement("distance.open")
         app.tapElement("distance.stepAway")
 
-        app.answerFeedback("helped", urge: "yes")
-        XCTAssertTrue(app.waitFor("done.home"))
-        XCTAssertTrue(app.waitFor("stage.inDanger"), "Crisis button missing on Done")
+        XCTAssertTrue(app.waitFor("feedback.helped"))
+        app.tapElement("feedback.urge.yes")
+        app.tapElement("feedback.helped")
+        XCTAssertTrue(app.waitFor("done.inDanger"), "Crisis button missing on Done")
         app.tapElement("done.home")
 
-        app.openPatterns()
+        app.openTab(3)
         let row = app.node("stats.urge.yes")
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Urge outcome row missing in Stats")
         XCTAssertTrue(row.label.contains("1"), "Expected 1 avoided urge, got: \(row.label)")
@@ -331,7 +332,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
     func test13_quickKeepGoing() {
         let app = launch(["-profile", "none", "-duration", "quick"])
         app.startEmergency()
-        app.answerNoAndRate(7, isQuick: true)
+        app.answerNoAndRate(7)
         XCTAssertTrue(app.waitFor("regulate.exercise"))
         app.finishExercise()
         app.rate(6)

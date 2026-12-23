@@ -30,4 +30,4 @@ xcuserdata/
 .env
 
 # Fonts are fetched from Fontshare at build time (Scripts/fetch-fonts.sh); never commit them.
-Steady/Resources/Fonts/
+Shared/Fonts/

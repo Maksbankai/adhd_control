@@ -1,87 +1,59 @@
 import XCTest
 
-/// Three places, SOS in all of them, and the way to everything that left the first screen.
+/// Five tabs, Safety card on Home, library inside Toolkit, and the danger control on every tab.
 final class NavigationUITests: SteadyUITestCase {
 
     @MainActor
     func test16_dangerReachableFromEveryTab() {
         let app = launch(["-region", "US"])
-        for tab in XCUIApplication.Tab.allCases {
+        XCTAssertTrue(app.waitFor("home.inDanger"), "Danger button missing on Home")
+        for tab in 1...4 {
             app.openTab(tab)
             app.tapElement("nav.inDanger")
-            XCTAssertEqual(app.valueOf("crisis.emergency.call"), "911", "Crisis screen not opened from \(tab)")
+            XCTAssertEqual(app.valueOf("crisis.emergency.call"), "911", "Crisis screen not opened from tab \(tab)")
             app.tapElement("crisis.close")
         }
     }
 
     @MainActor
-    func test17_toolsLeadToThePlanPeopleAndExercises() {
+    func test17_homeSafetyCardAndLibraryInToolkit() {
         let app = launch()
-        app.openTab(.tools)
-        app.tapElement("tools.safetyPlan")
-        app.tapElement("plan.coping.row")
-        app.node("plan.coping").typeText("Walk")
-        app.tapElement("plan.done")
-        XCTAssertTrue(app.staticTexts["Walk"].waitForExistence(timeout: 10), "The plan did not keep the text")
-        XCTAssertTrue(app.node("nav.inDanger").isHittable, "SOS missing on a pushed screen")
+        app.tapElement("home.safety")
+        XCTAssertTrue(app.waitFor("safety.inDanger"), "Safety screen did not open from the Home card")
+        XCTAssertTrue(app.waitFor("nav.inDanger"), "Danger control missing on a pushed screen")
 
-        // The current tab goes back to its first screen.
-        app.openTab(.tools)
-        app.tapElement("tools.stage.regulate")
-        app.tapElement("library.row.breathSlowExhale")
-        XCTAssertTrue(app.waitFor("exercise.start"))
+        app.openTab(0)
+        app.tapElement("home.exercises")
+        let anyRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "library.row.")).firstMatch
+        XCTAssertTrue(anyRow.waitForExistence(timeout: 15), "Library did not open in Toolkit")
     }
 
     @MainActor
-    func test18_libraryExerciseRunsAndMakesWorseOffersAnother() {
+    func test18_dragPearlOntoPlanOpensSafety() {
         let app = launch()
-        app.openTab(.tools)
-        app.tapElement("tools.library")
-        app.tapElement("library.search")
-        app.node("library.search").typeText("breath")
-        app.tapElement("library.row.breathSlowExhale")
-        app.tapElement("exercise.favourite")
-        app.tapElement("exercise.start")
-        XCTAssertEqual(app.valueOf("library.exercise"), "breathSlowExhale")
-        XCTAssertTrue(app.waitFor("library.inDanger"), "SOS missing in the player")
-        app.tapElement("exercise.done")
-        app.tapElement("library.feedback.worse")
-        XCTAssertTrue(app.waitFor("library.stop"))
-        app.tapElement("library.stop")
-        app.openTab(.tools)
-        XCTAssertTrue(app.waitFor("toolkit.favourite.breathSlowExhale"), "Favourite missing in Tools")
+        let pearl = app.node("home.pearl")
+        let plan = app.node("home.safety")
+        XCTAssertTrue(pearl.waitForExistence(timeout: 15), "Pearl missing on Start")
+        XCTAssertTrue(plan.waitForExistence(timeout: 5))
+        pearl.press(forDuration: 0.1, thenDragTo: plan)
+        XCTAssertTrue(app.waitFor("safety.inDanger"), "Dragging the pearl onto Plan did not open the safety plan")
     }
 
     @MainActor
-    func test19_letGoOfAThought() {
+    func test19_tapPearlLetsGoOfAThought() {
         let app = launch()
-        app.openTab(.tools)
-        app.tapElement("tools.letGo")
-        app.tapElement("thought.field")
-        app.node("thought.field").typeText("test thought")
-        app.tapElement("thought.release")
-        XCTAssertTrue(app.waitFor("thought.released"), "The thought was not released")
-        app.tapElement("thought.done")
-        XCTAssertTrue(app.waitFor("tools.letGo"))
-    }
-
-    @MainActor
-    func test20_planAndNoteCanBeWrittenAndDeleted() {
-        let app = launch()
-        app.openTab(.tools)
-        app.tapElement("toolkit.addPlan")
-        app.tapElement("plan.idea.0")
-        app.tapElement("plan.save")
-        app.tapElement("toolkit.plan")
-        app.tapElement("plan.delete")
-        XCTAssertTrue(app.node("toolkit.plan").waitForNonExistence(timeout: 10))
-
-        app.openTab(.journal)
-        app.tapElement("journal.add")
-        app.tapElement("journal.emotion.sad")
-        app.tapElement("journal.save")
-        app.tapElement("journal.entry")
-        app.tapElement("journal.delete")
-        XCTAssertTrue(app.node("journal.entry").waitForNonExistence(timeout: 10))
+        app.tapElement("home.pearl")
+        XCTAssertTrue(app.waitFor("pearl.close"), "Tapping the pearl did not open the let-go screen")
+        XCTAssertTrue(app.waitFor("pearl.inDanger"), "SOS missing on the full-screen pearl")
+        let field = app.node("pearl.thought")
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("test thought")
+        app.node("pearl.title").tap() // dismiss the keyboard so the button is visible
+        app.tapElement("pearl.release")
+        XCTAssertTrue(app.waitFor("pearl.released", timeout: 10), "The thought was not released")
+        app.tapElement("pearl.close")
+        XCTAssertTrue(app.waitFor("home.emergency"), "Did not return to Start")
     }
 }

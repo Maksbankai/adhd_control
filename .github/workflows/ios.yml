@@ -45,6 +45,9 @@ jobs:
       - name: Offline guard
         run: bash Scripts/check-no-network.sh
 
+      - name: Check generated tokens are fresh
+        run: python3 Scripts/gen-tokens.py --check
+
       - name: Prepare Xcode project
         run: bash Scripts/ci-prepare.sh
 
@@ -104,7 +107,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Pictures of every screen in Polish: light, dark and very large text. They go to the
+  # Pictures of every screen in Polish: normal and very large text (the app is light only). They go to the
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
     name: Screenshots
@@ -142,8 +145,7 @@ jobs:
           xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
           FAILED=0
-          for MODE in light dark large; do
-            xcrun simctl ui "$SIM_UDID" appearance "$([ $MODE = dark ] && echo dark || echo light)"
+          for MODE in light large; do
             xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
             set -o pipefail
             TEST_RUNNER_SHOT_MODE=$MODE xcodebuild test-without-building \
@@ -198,8 +200,14 @@ jobs:
           APP="build/DerivedData/Build/Products/Release-iphoneos/Steady.app"
           test -d "$APP"
           test -f "$APP/PrivacyInfo.xcprivacy"
-          ls "$APP" | grep -c '\.otf$' | grep -qx 6
-          codesign --force --sign - "$APP"
+          ls "$APP" | grep -c '\.otf$' | grep -qx 7
+          # Ad-hoc sign with the entitlements so SideStore sees the App Group when it re-signs.
+          EXT="$APP/PlugIns/SteadyWidgets.appex"
+          test -d "$EXT"
+          codesign --force --sign - --entitlements SteadyWidgets/SteadyWidgets.entitlements "$EXT"
+          codesign --force --sign - --entitlements Steady/Steady.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "group.com.maksbankai.steady.lab"
+          codesign -d --entitlements - "$EXT" 2>/dev/null | grep -q "group.com.maksbankai.steady.lab"
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
           (cd dist && zip -qry "Steady-unsigned-${GITHUB_SHA:0:7}.ipa" Payload)
