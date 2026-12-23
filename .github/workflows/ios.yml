@@ -20,20 +20,19 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
-  # A job that finds no free Mac within 15 minutes is cancelled, so at most two ask for one at a time:
-  # the short .ipa build first, then the suites in pairs, then the screenshots.
+  # A job that finds no free Mac within 15 minutes is cancelled. Apple silicon is the scarce kind, so at most
+  # two jobs ask for it at a time: the .ipa and the unit tests use Intel (same Xcode), screenshots come last.
   test:
     name: ${{ matrix.name }}
-    needs: device-ipa
-    runs-on: macos-26              # pinned; macos-latest will move to macOS 27
+    runs-on: ${{ matrix.runner }}  # pinned; macos-latest will move to macOS 27
     timeout-minutes: 75
     strategy:
       fail-fast: false
-      max-parallel: 2
       matrix:
         include:
           - name: Unit tests + places
             slug: unit
+            runner: macos-26-intel
             only: >-
               -only-testing:SteadyTests
               -only-testing:SteadyUITests/NavigationUITests
@@ -41,9 +40,11 @@ jobs:
               -only-testing:SteadyUITests/OnboardingNoDiagnosisTests
           - name: Crisis path
             slug: crisis
+            runner: macos-26
             only: -only-testing:SteadyUITests/EmergencyScenarioTests
           - name: Mini activities
             slug: mini
+            runner: macos-26
             only: -only-testing:SteadyUITests/MiniUITests
     steps:
       - uses: actions/checkout@v7
@@ -181,7 +182,7 @@ jobs:
 
   device-ipa:
     name: Device .ipa (unsigned, for sideloading)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
