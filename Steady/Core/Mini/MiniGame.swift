@@ -13,8 +13,8 @@ enum MiniGameID: String, CaseIterable, Codable, Sendable, Identifiable {
     case waitingRoom, weekAhead, extraWeight
     case noReply, camera, twoTruths, myPeople, oneSentence, repair
     case voiceNote, byName, makesSense, worryBox, justSound, tomorrow
-    case cutting
-    case exactWord
+    case cutting, onlyOne, howLong, bookmark
+    case rehearsal, exactWord, stayGood, niceGuess
 
     var id: String { rawValue }
 }
@@ -30,6 +30,8 @@ struct MiniGame: Identifiable, Equatable, Sendable {
     /// Soft background, top and bottom.
     let colours: (top: UInt32, bottom: UInt32)
     var eveningOnly = false
+    /// One at a time: starting it again shows the one that is still going on.
+    var isSingle = false
 
     var name: String { L10n.tr("mini.\(id.rawValue).name") }
     /// How the moment feels, in the person's own words. The pearl shows it to ask "is it about me?".
@@ -63,7 +65,15 @@ enum MiniCatalog {
         MiniGame(id: .tomorrow, moment: .loop, range: 0...5, icon: "moon-sleep", colours: (0xFFE3A8, 0xFFF4DC),
                  eveningOnly: true),
         MiniGame(id: .cutting, moment: .stuck, range: 0...5, icon: "scissors", colours: (0xFCE7C4, 0xFFF4DF)),
+        MiniGame(id: .onlyOne, moment: .stuck, range: 1...5, icon: "pin", colours: (0xC7DAC3, 0xE8F1E4)),
+        MiniGame(id: .howLong, moment: .stuck, range: 0...5, icon: "stopwatch", colours: (0xBFE3E8, 0xE6F5F6),
+                 isSingle: true),
+        MiniGame(id: .bookmark, moment: .stuck, range: 0...5, icon: "book-bookmark", colours: (0xF3D9BC, 0xFAEEE0)),
+        MiniGame(id: .rehearsal, moment: .calm, range: 0...3, icon: "masks", colours: (0xCFC6F0, 0xECE7FA)),
         MiniGame(id: .exactWord, moment: .calm, range: 0...6, icon: "compass", colours: (0xF3E4E8, 0xFAF1EE)),
+        MiniGame(id: .stayGood, moment: .calm, range: 0...3, icon: "sunrise", colours: (0xFBDDB0, 0xFEF3E1)),
+        MiniGame(id: .niceGuess, moment: .calm, range: 0...5, icon: "cup-paper", colours: (0xFFCBB0, 0xFFE8DA),
+                 isSingle: true),
     ]
 
     static func game(_ id: MiniGameID) -> MiniGame {

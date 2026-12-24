@@ -65,6 +65,7 @@ final class AppEnvironment {
             profile.onboardingCompleted = true
             try? context.save()
         }
+        GuessStore.removeOld(context)
         applyFeedbackSettings(profile)
         refreshWidgets()
 

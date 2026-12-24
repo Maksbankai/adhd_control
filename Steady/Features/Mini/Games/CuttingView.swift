@@ -45,11 +45,13 @@ struct CuttingView: View {
     private var calm: Bool { reduceMotion || sensoryMode }
 
     /// With `item`: two minutes that are still running, or ended while the app was closed.
-    init(item: ReturnItem?) {
+    /// With `task`: something that turned out too big in another activity.
+    init(item: ReturnItem?, task: String? = nil) {
         _itemID = State(initialValue: item?.id)
         _piece = State(initialValue: item?.text ?? "")
         _endsAt = State(initialValue: item?.dueAt ?? Date())
-        _step = State(initialValue: item == nil ? .pick : .timer)
+        _ownTask = State(initialValue: task ?? "")
+        _step = State(initialValue: item != nil ? .timer : task != nil ? .small : .pick)
     }
 
     var body: some View {

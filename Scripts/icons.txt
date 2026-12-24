@@ -116,3 +116,9 @@ microphone-3-bold-duotone
 box-bold-duotone
 text-bold-bold-duotone
 moon-sleep-bold-duotone
+pin-bold-duotone
+stopwatch-bold-duotone
+book-bookmark-bold-duotone
+masks-bold-duotone
+sunrise-bold-duotone
+cup-paper-bold-duotone

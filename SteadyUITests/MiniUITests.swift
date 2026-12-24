@@ -394,14 +394,6 @@ final class MiniUITests: SteadyUITestCase {
     }
 
     @MainActor
-    private func type(_ words: String, into id: String, _ app: XCUIApplication) {
-        let field = app.node(id)
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "\(id) is missing")
-        field.tap()
-        field.typeText(words)
-    }
-
-    @MainActor
     func test50_silenceGetsOtherReasonsAndATimeToLook() {
         let app = launch()
         app.openMiniGame("noReply")

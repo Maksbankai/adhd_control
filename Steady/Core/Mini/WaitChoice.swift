@@ -2,11 +2,13 @@ import Foundation
 
 /// How long something waits before it comes back.
 enum WaitChoice: String, CaseIterable, Identifiable {
-    case tenMinutes, halfHour, hour, evening, morning
+    case tenMinutes, quarterHour, halfHour, hour, evening, morning
 
     static let eveningHour = 20
     /// A letter in "Poczekalnia".
     static let letter: [WaitChoice] = [.tenMinutes, .hour, .morning]
+    /// How long a book with a bookmark stays shut.
+    static let bookmark: [WaitChoice] = [.quarterHour, .halfHour, .hour]
     /// When to look at the phone again.
     static func phone(_ now: Date = Date(), calendar: Calendar = .current) -> [WaitChoice] {
         [.halfHour, .hour, hasEvening(now, calendar) ? .evening : .morning]
@@ -26,6 +28,7 @@ enum WaitChoice: String, CaseIterable, Identifiable {
     func date(from now: Date, calendar: Calendar = .current) -> Date {
         switch self {
         case .tenMinutes: return now.addingTimeInterval(10 * 60)
+        case .quarterHour: return now.addingTimeInterval(15 * 60)
         case .halfHour: return now.addingTimeInterval(30 * 60)
         case .hour: return now.addingTimeInterval(3600)
         case .evening:

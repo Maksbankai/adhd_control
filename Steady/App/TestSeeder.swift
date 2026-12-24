@@ -52,6 +52,27 @@ enum TestSeeder {
             context.insert(ReturnItem(gameID: game, text: text, dueAt: Date().addingTimeInterval(-60),
                                       now: Date().addingTimeInterval(-3660)))
         }
+        for (seed, game, text) in [("drawerReady", MiniGameID.onlyOne, "call the bank"),
+                                   ("bookmarkReady", .bookmark, "halfway through the mail\nread the last sentence")]
+        where launch.seed.contains(seed) {
+            context.insert(ReturnItem(gameID: game, text: text, dueAt: Date().addingTimeInterval(-60)))
+        }
+        // Three guesses that all took half as long again, and one thing that was better than expected.
+        if launch.seed.contains("guesses") {
+            for day in 1...3 {
+                let id = GuessStore.start(.howLong, expected: 20, dueAt: Date(), now: Date().addingTimeInterval(Double(-day) * 86_400), context)
+                GuessStore.finish(id, actual: 30, context)
+            }
+            let id = GuessStore.start(.niceGuess, what: "a warm shower", expected: 2, dueAt: Date(), context)
+            GuessStore.finish(id, actual: 6, context)
+        }
+        if launch.seed.contains("clockRunning") {
+            _ = GuessStore.start(.howLong, expected: 20, dueAt: Date().addingTimeInterval(-10), now: Date().addingTimeInterval(-90), context)
+        }
+        if launch.seed.contains("goodMoments") {
+            context.insert(GoodMoment(MomentPicture([0, 2, 0, 0]), now: Date().addingTimeInterval(-86_400)))
+            context.insert(GoodMoment(MomentPicture([2, 1, 1, nil])))
+        }
         if launch.seed.contains("keepsakes") {
             context.insert(Keepsake(person: "Ola", words: "Fajnie, że jesteś. Bez ciebie byłoby pusto.", photo: nil))
             context.insert(Keepsake(person: "Kuba", words: "Dobrze się z tobą gada.", photo: nil))

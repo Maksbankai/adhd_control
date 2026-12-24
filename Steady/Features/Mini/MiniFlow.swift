@@ -56,6 +56,10 @@ final class MiniFlow: Identifiable {
     var draftAtRisk = false
     /// Another activity that fits what came out of this one. Offered at the end instead of "once more".
     var suggestion: MiniGameID?
+    /// Words to carry over into `suggestion`, so they are not typed twice.
+    @ObservationIgnored var handover: String?
+    /// What came over from the activity before this one.
+    private(set) var task: String?
     /// Help on top of the activity; the activity keeps waiting underneath.
     var help: MiniHelp?
     /// A dark screen for the time right before sleep.
@@ -131,6 +135,11 @@ final class MiniFlow: Identifiable {
     func play(_ game: MiniGameID) {
         round += 1
         last = game
+        task = handover
+        handover = nil
+        if itemID == nil, MiniCatalog.game(game).isSingle {
+            itemID = MiniStore.waiting(context).first { $0.gameID == game }?.id
+        }
         draftAtRisk = false
         suggestion = nil
         help = nil

@@ -6,7 +6,7 @@ enum PersistenceController {
     static let modelTypes: [any PersistentModel.Type] = [
         EmergencySession.self, StageResult.self, ExerciseFeedback.self, JournalEntry.self,
         TriggerItem.self, ToolkitItem.self, UserProfile.self, CrisisPlan.self, TrustedContact.self,
-        MiniState.self, ReturnItem.self, Keepsake.self
+        MiniState.self, ReturnItem.self, Keepsake.self, Guess.self, GoodMoment.self
     ]
 
     static var schema: Schema { Schema(modelTypes) }
@@ -135,6 +135,8 @@ enum DataEraser {
         try deleteAll(MiniState.self, in: context)
         try deleteAll(ReturnItem.self, in: context)
         try deleteAll(Keepsake.self, in: context)
+        try deleteAll(Guess.self, in: context)
+        try deleteAll(GoodMoment.self, in: context)
         // The profile object stays alive (views may still hold it); its values are reset.
         let profiles = try context.fetch(FetchDescriptor<UserProfile>())
         if let first = profiles.first {

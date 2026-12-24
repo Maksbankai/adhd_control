@@ -39,6 +39,16 @@ final class Reminders {
         permission = allowed ? .allowed : .denied
     }
 
+    /// "Let me know": the first time the system asks for permission. False when notifications are off.
+    func remind(about ids: [UUID], _ context: ModelContext) async -> Bool {
+        if permission == .unknown { await ask() }
+        guard permission == .allowed else { return false }
+        for item in MiniStore.waiting(context) where ids.contains(item.id) { item.wantsReminder = true }
+        try? context.save()
+        sync(context)
+        return true
+    }
+
     func sync(_ context: ModelContext, now: Date = Date()) {
         let entries = MiniStore.waiting(context).filter(\.wantsReminder).compactMap { item in
             item.gameID.map { ReminderPlanner.Entry(id: item.id, gameID: $0, dueAt: item.dueAt, isFlexible: item.isFlexible) }

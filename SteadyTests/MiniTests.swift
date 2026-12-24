@@ -43,7 +43,7 @@ struct MiniPickerTests {
     @Test func aKnownRatingLimitsToActivitiesMadeForIt() {
         let calm = MiniPicker.candidates(.init(intensity: 1)).map(\.id)
         #expect(calm == [.weekAhead, .noReply, .camera, .twoTruths, .oneSentence, .repair, .voiceNote, .byName, .worryBox, .justSound,
-                         .cutting, .exactWord])
+                         .cutting, .onlyOne, .howLong, .bookmark, .rehearsal, .exactWord, .stayGood, .niceGuess])
         #expect(!calm.contains(.tomorrow))
         #expect(MiniPicker.candidates(.init(intensity: 1, hour: 23)).map(\.id).contains(.tomorrow))
         #expect(MiniPicker.candidates(.init()).count == MiniCatalog.all.count)
@@ -526,6 +526,83 @@ struct MiniHurtTests {
 }
 
 @MainActor
+@Suite("Mini: order and a calm minute")
+@MainActor
+struct MiniOrderTests {
+
+    private func isTranslated(_ key: String) -> Bool { L10n.tr(key, .pl) != key && L10n.tr(key, .en) != key }
+
+    @Test func theRulerIsMadeOfThePersonsOwnGuesses() {
+        let slow = [20.0, 10, 30].map { TimeRuler.Pair(expected: $0, actual: $0 * 1.5) }
+        #expect(TimeRuler.usual(for: 20, history: slow) == 30)
+        #expect(TimeRuler.usual(for: 60, history: slow) == 90)
+        #expect(TimeRuler.usual(for: 20, history: Array(slow.prefix(2))) == nil, "Two guesses say nothing yet")
+        // One forgotten clock does not bend the ruler.
+        #expect(TimeRuler.usual(for: 20, history: slow + [.init(expected: 5, actual: 600)]) == 30)
+        #expect(TimeRuler.usual(for: 20, history: Array(repeating: .init(expected: 10, actual: 10.5), count: 4)) == nil)
+    }
+
+    @Test func theHandGoesPastTheHourAndBack() {
+        #expect(TimeRuler.turned(20, toMinuteOnDial: 35) == 35)
+        #expect(TimeRuler.turned(55, toMinuteOnDial: 5) == 65)
+        #expect(TimeRuler.turned(65, toMinuteOnDial: 55) == 55)
+        #expect(TimeRuler.turned(5, toMinuteOnDial: 55) == 1)
+        #expect(TimeRuler.turned(175, toMinuteOnDial: 10) == TimeRuler.longest)
+        #expect(TimeRuler.text(45, lang: .pl) == "45 min")
+        #expect(TimeRuler.text(120, lang: .pl) == "2 godz.")
+        #expect(TimeRuler.text(75, lang: .en) == "1 h 15 min")
+    }
+
+    @Test func thingsComeBackFromTheDrawerInTheDaytime() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Warsaw"))
+        func at(_ day: Int, _ hour: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)))
+        }
+        #expect(try DrawerTime.options(at(24, 12), calendar: calendar) == DrawerTime.allCases)
+        #expect(try DrawerTime.options(at(24, 20), calendar: calendar) == [.tomorrow, .week, .never])
+        #expect(try DrawerTime.today.date(from: at(24, 12), calendar: calendar) == at(24, 15))
+        #expect(try DrawerTime.tomorrow.date(from: at(24, 20), calendar: calendar) == at(25, 10))
+        #expect(try DrawerTime.week.date(from: at(24, 20), calendar: calendar) == at(28, 10))
+        #expect(try DrawerTime.never.date(from: at(24, 12), calendar: calendar) == nil)
+    }
+
+    @Test func aGoodMomentIsKeptAsItsAnswers() {
+        let picture = MomentPicture([0, nil, 2, 1])
+        #expect(picture.stored == "0,,2,1")
+        #expect(MomentPicture(stored: picture.stored) == picture)
+        #expect(picture.next == 1 && picture.count == 3 && !picture.isComplete)
+        #expect(MomentPicture(stored: "9,x,1") == MomentPicture([nil, nil, 1]))
+        #expect(MomentPicture(stored: "").summary.isEmpty)
+        #expect(!picture.summary.contains("mini."))
+    }
+
+    @Test func aGuessOfPleasureIsAnsweredKindly() {
+        #expect(JoyOutcome(expected: 2, actual: 3) == .better)
+        #expect(JoyOutcome(expected: 8, actual: 5) == .worse)
+        #expect(JoyOutcome(expected: 5, actual: 5) == .same)
+        #expect(JoyOutcome(expected: 3, actual: 1) == .low)
+        #expect(JoyOutcome(expected: 0, actual: 0) == .low)
+    }
+
+    @Test func textsPutTogetherFromPartsAllExist() {
+        var keys = OnlyOneView.examples.map { "mini.one.example.\($0)" }
+        keys += DrawerTime.allCases.map { "mini.one.when.\($0.rawValue)" }
+        keys += BookmarkView.places.map { "mini.mark.place.\($0)" } + BookmarkView.moves.map { "mini.mark.move.\($0)" }
+        keys += ["place", "place.sub", "move", "move.sub"].map { "mini.mark.\($0)" }
+        keys += WaitChoice.bookmark.map { "mini.mark.when.\($0.rawValue)" }
+        keys += (1...RehearsalView.times).map { "mini.stage.done.\($0)" }
+        keys += ["cue", "action"].flatMap { ["mini.stage.\($0)", "mini.stage.\($0).sub", "mini.stage.\($0).placeholder"] }
+        keys += MomentPicture.questions.map { "mini.good.\($0)" }
+        for question in 0..<MomentPicture.questions.count {
+            keys += (0..<MomentPicture.answers).map { MomentPicture.answerKey(question, $0) }
+        }
+        keys += NiceGuessView.ideas.map { "mini.nice.idea.\($0)" }
+        keys += JoyOutcome.allCases.flatMap { ["mini.nice.result.\($0.rawValue)", "mini.nice.result.\($0.rawValue).sub"] }
+        for key in keys { #expect(isTranslated(key), "missing \(key)") }
+    }
+}
+
 @Suite("Mini: store and flow", .serialized)
 struct MiniStoreTests {
     /// The context does not keep its container alive, so tests hold on to it.
@@ -651,6 +728,71 @@ struct MiniStoreTests {
         #expect(flow.help == nil)
     }
 
+    @Test func aGuessWaitsIsFinishedAndTeachesTheNextOne() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let start = Date().addingTimeInterval(-3600)
+        let id = GuessStore.start(.howLong, expected: 20, dueAt: start.addingTimeInterval(1200), now: start, context)
+        #expect(MiniStore.item(id, context) != nil)
+        #expect(GuessStore.finished(.howLong, context).isEmpty)
+        // One clock at a time: the pearl and the list lead back to the running one.
+        #expect(MiniFlow(.game(.howLong), context: context).itemID == id)
+        #expect(MiniFlow(.game(.onlyOne), context: context).itemID == nil)
+        GuessStore.finish(id, actual: 45, context)
+        #expect(MiniStore.item(id, context) == nil)
+        #expect(GuessStore.finished(.howLong, context).map(\.actual) == [45])
+        #expect(GuessStore.finished(.niceGuess, context).isEmpty)
+        let other = GuessStore.start(.howLong, expected: 5, dueAt: Date(), context)
+        GuessStore.cancel(other, context)
+        #expect(try context.fetchCount(FetchDescriptor<Guess>()) == 1)
+    }
+
+    @Test func guessesAreGoneAfterNinetyDays() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        for days in [10.0, 89, 91] {
+            let now = Date().addingTimeInterval(-days * 86_400)
+            GuessStore.finish(GuessStore.start(.howLong, expected: 5, dueAt: now, now: now, context), actual: 5, context)
+        }
+        #expect(GuessStore.finished(.howLong, context).count == 2)
+        GuessStore.removeOld(context)
+        #expect(try context.fetchCount(FetchDescriptor<Guess>()) == 2)
+    }
+
+    @Test func withoutHistoryNoGuessIsKept() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        ProfileStore.current(context).storeHistory = false
+        GuessStore.finish(GuessStore.start(.niceGuess, expected: 2, dueAt: Date(), context), actual: 6, context)
+        #expect(try context.fetchCount(FetchDescriptor<Guess>()) == 0)
+    }
+
+    @Test func aThingThatIsTooBigGoesStraightToTheKnife() throws {
+        let container = try makeContainer()
+        let flow = MiniFlow(.game(.onlyOne), context: container.mainContext)
+        flow.handover = "taxes"
+        flow.play(.cutting)
+        #expect(flow.task == "taxes")
+        flow.play(.cutting)
+        #expect(flow.task == nil)
+    }
+
+    @Test func remindersNeedPermissionAndOnlyTouchWhatWasAskedFor() async throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let due = Date().addingTimeInterval(3600)
+        let asked = MiniStore.putAside(nil, .bookmark, text: "a", dueAt: due, context)
+        let quiet = MiniStore.putAside(nil, .bookmark, text: "b", dueAt: due, context)
+        let center = FakeReminderCenter()
+        center.answer = false
+        let isRefused = await Reminders(center: center).remind(about: [asked], context) == false
+        #expect(isRefused && center.pending.isEmpty)
+        center.answer = true
+        let isAllowed = await Reminders(center: center).remind(about: [asked], context)
+        #expect(isAllowed && center.pending.flatMap(\.itemIDs) == [asked])
+        #expect(MiniStore.item(quiet, context)?.wantsReminder == false)
+    }
+
     @Test func veryStrongSkipsTheChoice() throws {
         let container = try makeContainer()
         let flow = MiniFlow(.draw, context: container.mainContext)
@@ -715,6 +857,8 @@ struct MiniStoreTests {
         MiniStore.toggleFavourite(.cutting, context)
         _ = letter(context, due: Date())
         context.insert(Keepsake(person: "Sam", words: "a", photo: Data([1])))
+        context.insert(Guess(id: UUID(), gameID: .howLong, what: "", expected: 5))
+        context.insert(GoodMoment(MomentPicture([0])))
         context.insert(JournalEntry(intensity: 3))
         context.insert(TriggerItem(name: "a"))
         context.insert(ToolkitItem(kind: ToolkitItem.planKind))
@@ -747,7 +891,7 @@ struct MiniStoreTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("Steady.store")
-        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self]
+        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self, Guess.self, GoodMoment.self]
         do {
             let older = Schema(PersistenceController.modelTypes.filter { type in !added.contains { $0 == type } })
             let container = try ModelContainer(for: older, configurations: ModelConfiguration("Steady", schema: older, url: url))

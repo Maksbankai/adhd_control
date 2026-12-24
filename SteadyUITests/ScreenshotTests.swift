@@ -203,14 +203,6 @@ final class ScreenshotTests: SteadyUITestCase {
     }
 
     @MainActor
-    private func type(_ words: String, into id: String, _ app: XCUIApplication) {
-        let field = app.node(id)
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "\(id) is missing")
-        field.tap()
-        field.typeText(words)
-    }
-
-    @MainActor
     func testH_silenceCameraTruths() {
         part = "h"
         let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
@@ -361,5 +353,84 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("mini.waiting.item")
         app.tapElement("mini.tomorrow.show")
         shot("jutro-lista", settle: 1.5)
+    }
+
+    @MainActor
+    func testL_deskClockBook() {
+        part = "l"
+        let app = launch(["-region", "PL", "-timeScale", "1", "-seed", "guesses,clockRunning"], language: nil)
+        app.openMiniGame("onlyOne")
+        shot("jedno-puste", settle: 1.2)
+        for _ in 0..<4 { app.tapElement("mini.one.example") }
+        shot("jedno-stol", settle: 1.2)
+        app.tapElement("mini.one.all")
+        shot("jedno-ktora", settle: 1.2)
+        app.tapElement("mini.one.note")
+        shot("jedno-kiedy", settle: 1.2)
+        app.tapElement("mini.one.rest")
+        shot("jedno-przypomniec", settle: 1.2)
+        app.tapElement("mini.remind.no")
+        shot("jedno-zostalo", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.tapElement("mini.row.howLong")
+        shot("ile-chodzi", settle: 1.2)
+        app.tapElement("mini.long.done")
+        shot("ile-wynik", settle: 2.5)
+        app.tapElement("mini.done")
+        app.tapElement("mini.row.howLong")
+        shot("ile-zgaduj", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.tapElement("mini.row.bookmark")
+        shot("zakladka-gdzie", settle: 1.2)
+        app.tapElement("mini.mark.place.mail")
+        app.tapElement("mini.mark.move.read")
+        shot("zakladka-pociagnij", settle: 1.2)
+        app.tapElement("mini.mark.close")
+        shot("zakladka-zamknieta", settle: 2)
+        app.tapElement("mini.mark.when.none")
+        app.tapElement("mini.waiting.item")
+        shot("zakladka-wraca", settle: 1.2)
+    }
+
+    @MainActor
+    func testM_stageMomentGlass() {
+        part = "m"
+        let app = launch(["-region", "PL", "-timeScale", "1", "-seed", "goodMoments"], language: nil)
+        app.openMiniGame("rehearsal")
+        shot("proba-plany", settle: 1.2)
+        app.tapElement("mini.stage.plan")
+        shot("proba-kurtyna", settle: 0.9)
+        let act = app.node("mini.stage.act")
+        for _ in 0..<60 where !act.isEnabled { Thread.sleep(forTimeInterval: 0.1) }
+        shot("proba-otwarta", settle: 0.8)
+        act.tap()
+        shot("proba-ruch", settle: 0.5)
+        app.tapElement("mini.close")
+
+        app.tapElement("mini.row.stayGood")
+        shot("dobre-puste", settle: 1.2)
+        for answer in [0, 2, 0, 0] {
+            app.tapElement("mini.good.show")
+            app.tapElement("mini.good.answer.\(answer)")
+        }
+        shot("dobre-koniec", settle: 1.5)
+        app.tapElement("mini.good.album")
+        app.tapElement("mini.good.nextOne")
+        shot("dobre-album", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.tapElement("mini.row.niceGuess")
+        shot("milo-wybor", settle: 1.2)
+        app.tapElement("mini.nice.idea.shower")
+        shot("milo-zgaduj", settle: 1.2)
+        app.tapElement("mini.nice.this")
+        shot("milo-idz", settle: 1.2)
+        app.tapElement("mini.nice.back")
+        for _ in 0..<4 { app.tapElement("mini.nice.more") }
+        shot("milo-po", settle: 1.2)
+        app.tapElement("mini.nice.that")
+        shot("milo-wynik", settle: 2)
     }
 }

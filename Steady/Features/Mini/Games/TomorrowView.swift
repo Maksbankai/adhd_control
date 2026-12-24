@@ -163,6 +163,7 @@ struct TomorrowView: View {
                     env.reminders.sync(context)
                 }
                 flow.suggestion = .cutting
+                flow.handover = task
                 flow.finish(L10n.tr("mini.tomorrow.go.end"), L10n.tr(isEmpty ? "mini.tomorrow.go.last" : "mini.tomorrow.go.rest"),
                             asks: false)
             }

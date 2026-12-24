@@ -87,8 +87,14 @@ struct MiniHost: View {
             case .worryBox: WorryBoxView(item: waitingItem)
             case .justSound: JustSoundView()
             case .tomorrow: TomorrowView(item: waitingItem)
-            case .cutting: CuttingView(item: waitingItem)
+            case .cutting: CuttingView(item: waitingItem, task: flow.task)
+            case .onlyOne: OnlyOneView(item: waitingItem)
+            case .howLong: HowLongView(item: waitingItem)
+            case .bookmark: BookmarkView(item: waitingItem)
+            case .rehearsal: RehearsalView()
             case .exactWord: ExactWordView()
+            case .stayGood: StayGoodView()
+            case .niceGuess: NiceGuessView(item: waitingItem)
             }
         case .result(let id, let title, let subtitle, let asks):
             MiniResultView(game: id, title: title, subtitle: subtitle, asks: asks, onClose: leave)
@@ -499,7 +505,13 @@ struct MiniKeepsake: View {
             case .tomorrow: HouseView(lit: 0).frame(height: 230)
             case .waitingRoom: EnvelopeView(isOpen: true).frame(width: 220, height: 150)
             case .cutting: LoafView(cuts: 3, cutsBefore: 3).frame(height: 190)
+            case .onlyOne: DrawerView().frame(height: 190)
+            case .howLong: ClockDial(guess: 20).frame(width: 230, height: 230)
+            case .bookmark: BookView(isShut: true).frame(height: 230)
+            case .rehearsal: StageView(isOpen: true, isDone: true, rounds: 3).frame(height: 240)
             case .exactWord: ExactWordKeepsake()
+            case .stayGood: MomentView(picture: MomentPicture([0, 1, 0, 0])).frame(height: 260)
+            case .niceGuess: GlassView(level: 6).frame(height: 230)
             }
         }
         .accessibilityHidden(true)

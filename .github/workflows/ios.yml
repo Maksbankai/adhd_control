@@ -41,7 +41,9 @@ jobs:
           - name: Crisis path
             slug: crisis
             runner: macos-26
-            only: -only-testing:SteadyUITests/EmergencyScenarioTests
+            only: >-
+              -only-testing:SteadyUITests/EmergencyScenarioTests
+              -only-testing:SteadyUITests/MiniOrderUITests
           - name: Mini activities
             slug: mini
             runner: macos-26
