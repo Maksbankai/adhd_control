@@ -58,7 +58,8 @@ struct SlowerRhythmView: View {
     // MARK: Drum
 
     private var drum: some View {
-        ZStack {
+        let calm = self.calm
+        return ZStack {
             if !calm {
                 // Rings of the last few beats.
                 ForEach(max(0, beats - 2)..<(beats + 1), id: \.self) { beat in
