@@ -481,6 +481,8 @@ struct MiniEndingView: View {
 struct MiniKeepsake: View {
     let game: MiniGameID
 
+    @Environment(MiniFlow.self) private var flow: MiniFlow?
+
     var body: some View {
         Group {
             switch game {
@@ -488,7 +490,7 @@ struct MiniKeepsake: View {
             case .puzzle: PuzzleKeepsake()
             case .humming: HumString(level: 0, time: 0, traces: [0.4, 0.6, 0.8], still: true).frame(height: 170)
             case .quietRoom: RoomView(off: Set(RoomThing.allCases)).frame(width: 210)
-            case .colderWarmer: ColderWarmerKeepsake()
+            case .colderWarmer: ColderWarmerKeepsake(stones: flow?.stones ?? [])
             case .extraWeight: WeightScale().frame(height: 220)
             case .noReply: PhoneFaceDown().frame(height: 210)
             case .camera: Viewfinder().frame(width: 260)

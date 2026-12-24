@@ -135,11 +135,13 @@ struct StickerBoard: View {
     private func sticker(_ index: Int) -> some View {
         let gone = torn.contains(index)
         let pull = thrown[index] ?? pulls[index] ?? .zero
-        return Text(L10n.tr("mini.sense.sticker.\(index + 1)"))
+        return Text(L10n.tr("mini.sense.sticker.\(index + 1)").tidyLines)
             .font(TextRole.pally(.bold, 24, .title2))
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.sm)
             .frame(minHeight: 84)
             .background(Self.paints[index], in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {

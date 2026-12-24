@@ -58,6 +58,8 @@ final class MiniFlow: Identifiable {
     var suggestion: MiniGameID?
     /// Words to carry over into `suggestion`, so they are not typed twice.
     @ObservationIgnored var handover: String?
+    /// The things somebody has just put in order from cold to warm, for the last screen.
+    @ObservationIgnored var stones: [ColderWarmerView.Stone] = []
     /// What came over from the activity before this one.
     private(set) var task: String?
     /// Help on top of the activity; the activity keeps waiting underneath.

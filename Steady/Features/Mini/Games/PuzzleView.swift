@@ -106,7 +106,7 @@ struct PuzzleView: View {
     private func pieceView(_ piece: PuzzlePiece, _ grid: Grid) -> some View {
         let full = CGSize(width: CGFloat(piece.width) * grid.cell, height: CGFloat(piece.height) * grid.cell)
         let small = piece.place == nil && held?.id != piece.id
-        let corner = held?.id == piece.id ? held!.corner : grid.corner(of: piece)
+        let corner = held?.id == piece.id ? held!.corner : grid.corner(of: piece, among: engine.pieces.count)
         let shape = PieceShape(cells: piece.cells, gap: 1, radius: 0.2)
         return shape
             .fill(MiniPaint.pieces[(piece.id + number) % MiniPaint.pieces.count])
@@ -134,7 +134,7 @@ struct PuzzleView: View {
             .onChanged { value in
                 guard !celebrating else { return }
                 if held == nil {
-                    let corner = grid.corner(of: piece)
+                    let corner = grid.corner(of: piece, among: engine.pieces.count)
                     let scale = piece.place == nil ? Grid.trayScale : 1
                     held = Held(id: piece.id,
                                 grip: CGPoint(x: (value.startLocation.x - corner.x) / scale,
@@ -226,13 +226,15 @@ struct PuzzleView: View {
         var boardHeight: CGFloat { cell * CGFloat(PuzzleEngine.rows) + 2 * Self.edge }
 
         /// Top left corner of a piece that nobody holds.
-        func corner(of piece: PuzzlePiece) -> CGPoint {
+        func corner(of piece: PuzzlePiece, among count: Int) -> CGPoint {
             if let place = piece.place {
                 return CGPoint(x: board.x + CGFloat(place.x) * cell, y: board.y + CGFloat(place.y) * cell)
             }
             let small = cell * Self.trayScale
             let top = boardHeight + 12, row = (size.height - top) / 2
-            return CGPoint(x: size.width * (CGFloat(piece.id % 3) + 0.5) / 3 - CGFloat(piece.width) * small / 2,
+            // A row that is not full stands in the middle.
+            let missing = CGFloat(max(0, 3 * (piece.id / 3 + 1) - count))
+            return CGPoint(x: size.width * (CGFloat(piece.id % 3) + 0.5 + missing / 2) / 3 - CGFloat(piece.width) * small / 2,
                            y: top + row * (CGFloat(piece.id / 3) + 0.5) - CGFloat(piece.height) * small / 2)
         }
     }

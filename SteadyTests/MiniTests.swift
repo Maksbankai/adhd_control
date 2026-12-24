@@ -946,3 +946,22 @@ struct MiniFeelTests {
         }
     }
 }
+
+/// How words and things are laid out on the screens of the activities.
+struct MiniLayoutTests {
+    @Test func oneLetterWordsGoWithTheNextWord() {
+        #expect("Uczucie jest prawdziwe. A to jest".tidyLines == "Uczucie jest prawdziwe. A\u{00A0}to jest")
+        #expect("Oprzyj stopy i w ciszy".tidyLines == "Oprzyj stopy i\u{00A0}w\u{00A0}ciszy")
+        #expect("Za 5 minut".tidyLines == "Za 5 minut")
+        #expect("".tidyLines == "")
+    }
+
+    @Test func stonesOnTheLastScreenDoNotCoverEachOther() {
+        for warmths in [[0.35, 0.36, 0.37, 0.38], [0.97, 0.98, 0.99, 1], [0, 0, 0, 0], [0.1, 0.9], []] {
+            let places = ColderWarmerKeepsake.places(warmths)
+            #expect(places.count == warmths.count)
+            for (upper, lower) in zip(places, places.dropFirst()) { #expect(lower - upper >= 36) }
+            #expect(places.allSatisfy { $0 >= 0 && $0 <= 194 })
+        }
+    }
+}

@@ -47,6 +47,8 @@ struct MiniScreen<Object: View, Footer: View>: View {
     let title: String
     var subtitle: String?
     var fixed = false
+    /// The longest words this screen will show; their room is kept from the start.
+    var longest: (title: String, subtitle: String)?
     @ViewBuilder var object: () -> Object
     @ViewBuilder var footer: () -> Footer
 
@@ -61,21 +63,9 @@ struct MiniScreen<Object: View, Footer: View>: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
-                    VStack(spacing: Spacing.s) {
-                        Text(title)
-                            .textRole(.screenTitle)
-                            .foregroundStyle(ink)
-                            .contentTransition(.opacity)
-                            .calmAnimation(Motion.gentle, value: title)
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("mini.title")
-                        if let subtitle {
-                            Text(subtitle)
-                                .font(TextRole.nunito(.medium, 17, .body))
-                                .foregroundStyle(ink.opacity(0.82))
-                                .contentTransition(.opacity)
-                                .calmAnimation(Motion.gentle, value: subtitle)
-                        }
+                    ZStack(alignment: .top) {
+                        if let longest { words(longest.title, longest.subtitle).hidden().accessibilityHidden(true) }
+                        words(title, subtitle)
                     }
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -101,6 +91,27 @@ struct MiniScreen<Object: View, Footer: View>: View {
             .scrollClipDisabled()
         }
         .onAppear { AccessibilityNotification.ScreenChanged().post() }
+    }
+
+    private func words(_ title: String, _ subtitle: String?) -> some View {
+        VStack(spacing: Spacing.s) {
+            Text(title.tidyLines)
+                .textRole(.screenTitle)
+                .foregroundStyle(ink)
+                .contentTransition(.opacity)
+                .calmAnimation(Motion.gentle, value: title)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("mini.title")
+            if let subtitle {
+                Text(subtitle.tidyLines)
+                    .font(TextRole.nunito(.medium, 17, .body))
+                    .foregroundStyle(ink.opacity(0.82))
+                    .contentTransition(.opacity)
+                    .calmAnimation(Motion.gentle, value: subtitle)
+                    .accessibilityLabel(subtitle)
+            }
+        }
     }
 }
 
@@ -145,7 +156,9 @@ struct ChipLayout: Layout {
     private func rows(_ width: CGFloat, _ subviews: Subviews) -> [(items: [(index: Int, size: CGSize)], size: CGSize)] {
         var rows: [(items: [(index: Int, size: CGSize)], size: CGSize)] = []
         for (index, view) in subviews.enumerated() {
-            let ideal = view.sizeThatFits(.unspecified)
+            // Rounded up: a hair too little width would cut the last letters off.
+            let exact = view.sizeThatFits(.unspecified)
+            let ideal = CGSize(width: exact.width.rounded(.up) + 1, height: exact.height)
             let size = ideal.width > width ? view.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
             if let last = rows.last, last.size.width + spacing + size.width <= width {
                 rows[rows.count - 1].items.append((index, size))
@@ -265,22 +278,44 @@ struct MiniPaper: View {
     var focused: FocusState<Bool>.Binding
 
     var body: some View {
-        TextField(placeholder, text: $text, axis: .vertical)
-            .lineLimit(lines)
+        // The placeholder is a text of its own, because one inside the field never takes a second line.
+        ZStack(alignment: .topLeading) {
+            Text(placeholder)
+                .foregroundStyle(Color.steady.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(text.isEmpty ? 1 : 0)
+                .accessibilityHidden(true)
+            TextField("", text: $text, axis: .vertical)
+                .lineLimit(lines)
+                .focused(focused)
+                .accessibilityLabel(placeholder)
+                .accessibilityIdentifier(identifier)
+        }
             .font(TextRole.nunito(.medium, 19, .body))
             .foregroundStyle(Color.steady.textPrimary)
-            .focused(focused)
             .privacySensitive()
             .padding(Spacing.m + 4)
             .background(MiniPaint.paper, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .shadow(color: .black.opacity(0.08), radius: 14, y: 8)
             .contentShape(Rectangle())
             .onTapGesture { focused.wrappedValue = true }
-            .accessibilityIdentifier(identifier)
     }
 }
 
 extension String {
+    /// Polish typography: "a", "i", "w" and other one-letter words do not end a line, they go with the next word.
+    var tidyLines: String {
+        var result = "", word = 0
+        for character in self {
+            if character == " ", word == 1, result.last?.isLetter == true {
+                result.append("\u{00A0}")
+            } else {
+                result.append(character)
+            }
+            word = character.isWhitespace ? 0 : word + 1
+        }
+        return result
+    }
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     var capitalizedFirst: String { self.prefix(1).uppercased() + dropFirst() }
 }

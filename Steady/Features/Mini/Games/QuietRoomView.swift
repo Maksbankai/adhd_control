@@ -31,6 +31,7 @@ struct QuietRoomView: View {
     @Environment(\.miniObjectHeight) private var height
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var off: Set<RoomThing> = []
     @State private var last: RoomThing?
@@ -39,7 +40,7 @@ struct QuietRoomView: View {
     private var calm: Bool { reduceMotion || sensoryMode }
 
     var body: some View {
-        MiniScreen(title: title, subtitle: subtitle, fixed: true) {
+        MiniScreen(title: title, subtitle: subtitle, fixed: true, longest: Self.longest) {
             room
         } footer: {
             Button(L10n.tr("mini.enoughHere"), action: finish)
@@ -57,8 +58,16 @@ struct QuietRoomView: View {
         }
     }
 
+    /// Room is kept for the longest words, so the next thing is still under the finger after a touch.
+    private static var longest: (title: String, subtitle: String) {
+        let titles = RoomThing.allCases.map(\.advice) + [L10n.tr("mini.room.title")]
+        return (titles.max { $0.count < $1.count } ?? "", L10n.tr("mini.room.sub"))
+    }
+
     private var room: some View {
-        let scale = min(353, height * RoomView.size.width / RoomView.size.height) / RoomView.size.width
+        // With very large words the picture gives some of its room to them.
+        let tall = typeSize.isAccessibilitySize ? height * 0.75 : height
+        let scale = min(353, tall * RoomView.size.width / RoomView.size.height) / RoomView.size.width
         return RoomView(off: off)
             .overlay(alignment: .topLeading) {
                 ForEach(RoomThing.allCases) { thing in

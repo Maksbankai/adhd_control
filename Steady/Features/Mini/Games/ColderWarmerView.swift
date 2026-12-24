@@ -124,6 +124,7 @@ struct ColderWarmerView: View {
 
     private func finish() {
         let order = stones.sorted { $0.warmth < $1.warmth }
+        flow.stones = order
         if let coldest = order.first, let warmest = order.last, order.count > 1 {
             flow.finish(L10n.f("mini.warm.end", coldest.name, warmest.name), L10n.tr("mini.warm.end.sub"))
         } else {
@@ -213,24 +214,56 @@ struct WarmthScale: View {
     }
 }
 
-/// The scale with four stones and no names, at rest.
+/// The scale with the stones, at rest.
 struct ColderWarmerKeepsake: View {
-    private static let stones: [(place: CGFloat, width: CGFloat)] = [(0.04, 96), (0.3, 128), (0.62, 84), (0.94, 116)]
+    /// From cold to warm.
+    var stones: [ColderWarmerView.Stone] = []
+
+    private nonisolated static let stone: CGFloat = 36
+    private nonisolated static let tall: CGFloat = 230
+
+    static var examples: [ColderWarmerView.Stone] {
+        zip(["window", "phone", "table", "sleeve"], [0.04, 0.34, 0.6, 0.92]).map {
+            ColderWarmerView.Stone(name: L10n.tr("mini.warm.thing.\($0)"), warmth: $1)
+        }
+    }
 
     var body: some View {
+        let places = Self.places(stones.map(\.warmth))
         ZStack(alignment: .top) {
             Capsule()
                 .fill(LinearGradient(colors: [MiniPaint.hex(0x4E9FDB), MiniPaint.hex(0xF6EBDD), MiniPaint.hex(0xF08A4B)],
                                      startPoint: .top, endPoint: .bottom))
                 .frame(width: 22)
-            ForEach(Self.stones, id: \.place) { stone in
-                Capsule()
-                    .fill(MiniPaint.paper)
-                    .frame(width: stone.width, height: 34)
+            ForEach(Array(stones.enumerated()), id: \.element.id) { index, stone in
+                Text(stone.name)
+                    .font(.custom("Nunito-Bold", fixedSize: 16))
+                    .lineLimit(1)
+                    .foregroundStyle(Color.steady.textPrimary)
+                    .padding(.horizontal, Spacing.m)
+                    .frame(minWidth: 92, minHeight: Self.stone, maxHeight: Self.stone)
+                    .fixedSize()
+                    .background(MiniPaint.paper, in: Capsule())
                     .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
-                    .offset(y: stone.place * 196)
+                    .offset(y: places[index])
             }
         }
-        .frame(height: 230)
+        .frame(height: Self.tall)
+    }
+
+    /// Where each stone lies; things of nearly the same warmth lie next to each other, not on each other.
+    nonisolated static func places(_ warmths: [Double]) -> [CGFloat] {
+        let room = tall - stone, step = stone + 6
+        var places: [CGFloat] = []
+        for warmth in warmths {
+            places.append(max(room * CGFloat(warmth), (places.last ?? -step) + step))
+        }
+        // Too many at the warm end: push the row back up.
+        var limit = room
+        for index in places.indices.reversed() {
+            places[index] = min(places[index], limit)
+            limit = places[index] - step
+        }
+        return places
     }
 }

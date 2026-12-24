@@ -112,7 +112,7 @@ struct ByNameView: View {
     /// Looking from above would only take the person further away.
     private var numb: some View {
         MiniScreen(title: L10n.tr("mini.name.numb"), subtitle: L10n.tr("mini.name.numb.sub")) {
-            ColderWarmerKeepsake().accessibilityHidden(true)
+            ColderWarmerKeepsake(stones: ColderWarmerKeepsake.examples).accessibilityHidden(true)
         } footer: {
             Button(MiniCatalog.game(.colderWarmer).name) { flow.play(.colderWarmer) }
                 .buttonStyle(PillButtonStyle(kind: .primary))

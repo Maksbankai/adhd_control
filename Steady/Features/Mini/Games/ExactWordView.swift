@@ -199,6 +199,11 @@ struct FeelingMapView: View {
 /// The map without any word chosen, at rest.
 struct ExactWordKeepsake: View {
     var body: some View {
-        FeelingMapView(near: .constant(nil), quiet: true).frame(width: 290)
+        // Made smaller as a whole: laid out in less room the words would run into each other.
+        FeelingMapView(near: .constant(nil), quiet: true)
+            .environment(\.miniObjectHeight, 525)
+            .frame(width: 353, height: 420)
+            .scaleEffect(0.62)
+            .frame(width: 219, height: 260)
     }
 }

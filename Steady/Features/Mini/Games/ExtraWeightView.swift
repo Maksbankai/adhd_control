@@ -149,6 +149,7 @@ struct WeightScale: View {
                     .frame(width: 252, height: 16)
                     .rotationEffect(tilt)
                     .position(x: 176.5, y: 48)
+                Circle().fill(MiniPaint.paper).frame(width: 8, height: 8).position(x: 176.5, y: 48)
                 pan(side: -1, tilt: tilt) { HeartShape().fill(MiniPaint.pieces[0]).frame(width: 66, height: 58) }
                 pan(side: 1, tilt: tilt) { stack }
             }
@@ -166,8 +167,6 @@ struct WeightScale: View {
         ZStack {
             Capsule().fill(MiniPaint.leafDark).frame(width: 16, height: 250).position(x: 176.5, y: 170)
             Capsule().fill(MiniPaint.leafDark).frame(width: 140, height: 20).position(x: 176.5, y: 300)
-            Circle().fill(MiniPaint.paper).frame(width: 28, height: 28).position(x: 176.5, y: 48)
-            Circle().fill(MiniPaint.ink).frame(width: 13, height: 13).position(x: 176.5, y: 48)
         }
     }
 
