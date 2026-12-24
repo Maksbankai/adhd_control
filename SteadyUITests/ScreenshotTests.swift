@@ -36,7 +36,8 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("home.pearl")
         XCTAssertTrue(app.waitFor("mini.draw.me"))
         shot("perla", settle: 1.5)
-        app.tapElement("mini.draw.strong")
+        app.tapElement("mini.close")
+        app.openMiniGame("slowerRhythm")
         shot("rytm-start", settle: 1.2)
         app.tapElement("mini.rhythm.lead")
         shot("rytm-prowadzi", settle: 2)
@@ -50,6 +51,7 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("mini.enough")
         shot("ciezko", settle: 1.2)
         app.tapElement("mini.done")
+        app.openTab(0)
         app.tapElement("home.release")
         shot("napisz-i-pusc", settle: 2.5)
     }
@@ -104,5 +106,99 @@ final class ScreenshotTests: SteadyUITestCase {
         shot("dwie-minuty", settle: 3)
         app.tapElement("mini.cut.done")
         shot("zaczete", settle: 1.2)
+    }
+
+    @MainActor
+    func testE_puzzleHumRoom() {
+        part = "e"
+        let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
+        app.openMiniGame("puzzle")
+        shot("ukladanka", settle: 1.2)
+        app.tapElement("mini.puzzle.hint")
+        app.tapElement("mini.puzzle.hint")
+        shot("ukladanka-podpowiedz")
+        app.tapElement("mini.puzzle.enough")
+        shot("ukladanka-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("humming")
+        shot("mruczenie", settle: 1.2)
+        app.tapElement("mini.hum.button")
+        shot("mruczenie-trwa", settle: 2)
+        app.tapElement("mini.hum.button")
+        shot("mruczenie-po", settle: 3)
+        app.tapElement("mini.hum.dizzy")
+        shot("mruczenie-zawroty", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("quietRoom")
+        shot("pokoj", settle: 1.2)
+        for thing in ["window", "tv", "lamp"] { app.tapElement("mini.room.\(thing)") }
+        shot("pokoj-ciszej", settle: 1.2)
+        for thing in ["sweater", "phone", "candle"] { app.tapElement("mini.room.\(thing)") }
+        shot("pokoj-cicho", settle: 1.2)
+        app.tapElement("mini.room.enough")
+        shot("pokoj-koniec", settle: 1.2)
+    }
+
+    @MainActor
+    func testF_warmthAndWeight() {
+        part = "f"
+        let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
+        app.openMiniGame("colderWarmer")
+        shot("cieplo-rzeczy", settle: 1.2)
+        for step in 1...4 {
+            app.tapElement("mini.warm.thing")
+            if step == 1 || step == 4 { shot("cieplo-skala-\(step)", settle: 1.2) }
+            app.tapElement("mini.warm.next")
+        }
+        shot("cieplo-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("extraWeight")
+        shot("ciezar-pytanie", settle: 1.2)
+        for answer in ["yes", "yes", "no", "yes"] { app.tapElement("mini.weight.\(answer)") }
+        shot("ciezar-w-polowie", settle: 1.2)
+        app.tapElement("mini.weight.no")
+        app.tapElement("mini.weight.yes")
+        shot("ciezar-wybor", settle: 1.2)
+        app.tapElement("mini.weight.do.hunger")
+        shot("ciezar-ruch", settle: 1.2)
+        app.tapElement("mini.weight.go")
+        shot("ciezar-koniec", settle: 1.2)
+    }
+
+    @MainActor
+    func testG_senseAndWord() {
+        part = "g"
+        let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
+        app.openMiniGame("makesSense")
+        shot("sens-naklejki", settle: 1.2)
+        app.tapElement("mini.sense.sticker.2")
+        app.tapElement("mini.sense.sticker.3")
+        shot("sens-zerwane", settle: 1.2)
+        app.tapElement("mini.sense.sticker.1")
+        app.tapElement("mini.sense.sticker.4")
+        XCTAssertTrue(app.waitFor("mini.sense.shame"))
+        shot("sens-uczucie", settle: 1.2)
+        app.tapElement("mini.sense.shame")
+        shot("sens-bo", settle: 1.2)
+        app.tapElement("mini.sense.reason")
+        shot("sens-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("exactWord")
+        shot("slowo-mapa", settle: 1.2)
+        let map = app.node("mini.word.map")
+        if map.exists {
+            map.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.57)).tap()
+            shot("slowo-wina", settle: 1)
+            app.tapElement("mini.word.this")
+        } else {
+            app.tapElement("mini.word.guilt")
+        }
+        shot("slowo-wybrane", settle: 1.2)
+        app.tapElement("mini.word.done")
+        shot("slowo-koniec", settle: 1.2)
     }
 }

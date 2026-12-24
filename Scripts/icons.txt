@@ -97,3 +97,10 @@ pulse-bold-duotone
 letter-bold-duotone
 scissors-bold-duotone
 hourglass-bold-duotone
+puzzle-bold-duotone
+soundwave-bold-duotone
+lamp-bold-duotone
+temperature-bold-duotone
+justice-scale-bold-duotone
+sticker-smile-circle-bold-duotone
+compass-bold-duotone

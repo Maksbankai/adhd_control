@@ -8,6 +8,8 @@ enum HapticCue: Equatable {
     case tap
     /// A low drum beat to follow.
     case beat
+    /// An even purr to hum along with; plays until `stop()`.
+    case hum
     /// Danger / crisis open: one firm tap.
     case firm
 }
@@ -84,6 +86,13 @@ final class CoreHapticsPlayer: HapticsPlaying {
                 CHHapticEventParameter(parameterID: .hapticSharpness, value: sharp)
             ], relativeTime: 0)
             return try CHHapticPattern(events: [event], parameters: [])
+        case .hum:
+            let event = CHHapticEvent(eventType: .hapticContinuous, parameters: [
+                CHHapticEventParameter(parameterID: .hapticIntensity, value: strength * 0.7),
+                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.2),
+                CHHapticEventParameter(parameterID: .attackTime, value: 0.4)
+            ], relativeTime: 0, duration: 30)
+            return try CHHapticPattern(events: [event], parameters: [])
         case .breath(let phase, let duration):
             let rising = phase == .inhale
             let holding = phase == .holdIn || phase == .holdOut
@@ -111,6 +120,13 @@ final class CoreHapticsPlayer: HapticsPlaying {
         case .firm:
             rigid.prepare()
             rigid.impactOccurred(intensity: 1.0)
+        case .hum:
+            fallbackTask = Task { @MainActor in
+                while !Task.isCancelled {
+                    soft.impactOccurred(intensity: 0.4 * level)
+                    try? await Task.sleep(for: .milliseconds(120))
+                }
+            }
         case .breath(let phase, let duration):
             guard phase == .inhale || phase == .exhale else { return }
             let generator = soft

@@ -9,7 +9,11 @@ enum MiniMoment: String, CaseIterable, Sendable {
 
 /// Raw values are stored and used in links: never rename them.
 enum MiniGameID: String, CaseIterable, Codable, Sendable, Identifiable {
-    case slowerRhythm, waitingRoom, cutting
+    case slowerRhythm, puzzle, humming, quietRoom, colderWarmer
+    case waitingRoom, extraWeight
+    case makesSense
+    case cutting
+    case exactWord
 
     var id: String { rawValue }
 }
@@ -37,8 +41,15 @@ struct MiniGame: Identifiable, Equatable, Sendable {
 enum MiniCatalog {
     static let all: [MiniGame] = [
         MiniGame(id: .slowerRhythm, moment: .burst, range: 6...10, icon: "pulse", colours: (0xFFB27A, 0xFFD9A0)),
+        MiniGame(id: .puzzle, moment: .burst, range: 6...10, icon: "puzzle", colours: (0xF1E7D6, 0xF8F1E4)),
+        MiniGame(id: .humming, moment: .burst, range: 5...10, icon: "soundwave", colours: (0xAFE0D4, 0xE4F5EE)),
+        MiniGame(id: .quietRoom, moment: .burst, range: 5...10, icon: "lamp", colours: (0xFFB98A, 0xFFDDB8)),
+        MiniGame(id: .colderWarmer, moment: .burst, range: 4...10, icon: "temperature", colours: (0xA9D8F4, 0xFFC69A)),
         MiniGame(id: .waitingRoom, moment: .urge, range: 3...6, icon: "letter", colours: (0xF7D6CF, 0xFBEAE2)),
+        MiniGame(id: .extraWeight, moment: .urge, range: 2...6, icon: "justice-scale", colours: (0xCFE6C2, 0xEAF4E0)),
+        MiniGame(id: .makesSense, moment: .loop, range: 2...6, icon: "sticker-smile-circle", colours: (0xFBE08A, 0xFFF0BF)),
         MiniGame(id: .cutting, moment: .stuck, range: 0...5, icon: "scissors", colours: (0xFCE7C4, 0xFFF4DF)),
+        MiniGame(id: .exactWord, moment: .calm, range: 0...6, icon: "compass", colours: (0xF3E4E8, 0xFAF1EE)),
     ]
 
     static func game(_ id: MiniGameID) -> MiniGame {

@@ -17,6 +17,16 @@ enum MiniPaint {
     static let rimLight = hex(0xB26A34)
     static let skin = hex(0xFFF8EA)
     static let skinShade = hex(0xF4D9AE)
+    static let tray = hex(0xDCCDB4)
+    static let trayCell = hex(0xE9DDC8)
+    static let pieces = [0xF2875B, 0xFFC93C, 0x6FA8DC, 0x86BB84, 0xB58ADB, 0xEE9BB5].map { hex($0) }
+    /// Weights on the scale: white words on them read at 4.5:1 or more.
+    static let weights = [0xC2502B, 0x4F5BD5, 0x1B72A8, 0xB5486E, 0x8F6A00, 0x3B7F54].map { hex($0) }
+    static let string = hex(0xE0A100)
+    static let stringTrail = hex(0x3E8F7F)
+    static let ink = hex(0x2B2416)
+    static let leafGreen = hex(0x5B8560)
+    static let leafDark = hex(0x3B5B45)
     /// Where a hot background arrives after cooling down.
     static let coolTop = hex(0xE1E2F3)
     static let coolBottom = hex(0xF3EFF6)
@@ -32,6 +42,10 @@ struct MiniScreen<Object: View, Footer: View>: View {
     @ViewBuilder var footer: () -> Footer
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var contentHeight: CGFloat = 0
+
+    /// Words above and buttons below, on a normal text size.
+    private static var around: CGFloat { 132 + 2 * Spacing.m + 128 }
 
     var body: some View {
         GeometryReader { geo in
@@ -61,6 +75,7 @@ struct MiniScreen<Object: View, Footer: View>: View {
 
                     Spacer(minLength: Spacing.m)
                     object()
+                        .environment(\.miniObjectHeight, max(230, geo.size.height - Self.around))
                     Spacer(minLength: Spacing.m)
 
                     VStack(spacing: Spacing.s) { footer() }
@@ -68,13 +83,99 @@ struct MiniScreen<Object: View, Footer: View>: View {
                 .padding(.horizontal, Spacing.margin)
                 .padding(.bottom, Spacing.s)
                 .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .scrollDisabled(fixed && !typeSize.isAccessibilitySize)
+            .scrollDisabled(fixed && !typeSize.isAccessibilitySize && contentHeight <= geo.size.height + 1)
             .scrollDismissesKeyboard(.interactively)
             .scrollClipDisabled()
         }
         .onAppear { AccessibilityNotification.ScreenChanged().post() }
+    }
+}
+
+extension EnvironmentValues {
+    /// Room left for the object of the activity, so drawings fit a small phone too.
+    @Entry var miniObjectHeight: CGFloat = 400
+}
+
+/// Sound or vibration of an activity, on or off.
+struct MiniToggle: View {
+    @Binding var isOn: Bool
+    let on: String
+    let off: String
+    let label: String
+    let identifier: String
+
+    var body: some View {
+        Button { isOn.toggle() } label: { roundIcon(isOn ? on : off, size: 22) }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel(L10n.tr(label))
+            .accessibilityValue(L10n.tr(isOn ? "mini.on" : "mini.off"))
+            .accessibilityIdentifier(identifier)
+    }
+
+    static func sound(_ isOn: Binding<Bool>, identifier: String) -> MiniToggle {
+        MiniToggle(isOn: isOn, on: "volume-loud-linear", off: "volume-cross-linear", label: "mini.sound",
+                   identifier: identifier)
+    }
+
+    static func vibration(_ isOn: Binding<Bool>, identifier: String) -> MiniToggle {
+        MiniToggle(isOn: isOn, on: "smartphone-vibration-linear", off: "smartphone-linear", label: "mini.vibration",
+                   identifier: identifier)
+    }
+}
+
+/// Words in rows, as many as fit in each, every row centred.
+struct ChipLayout: Layout {
+    var spacing: CGFloat = 8
+
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> [(items: [(index: Int, size: CGSize)], size: CGSize)] {
+        var rows: [(items: [(index: Int, size: CGSize)], size: CGSize)] = []
+        for (index, view) in subviews.enumerated() {
+            let ideal = view.sizeThatFits(.unspecified)
+            let size = ideal.width > width ? view.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+            if let last = rows.last, last.size.width + spacing + size.width <= width {
+                rows[rows.count - 1].items.append((index, size))
+                rows[rows.count - 1].size.width += spacing + size.width
+                rows[rows.count - 1].size.height = max(last.size.height, size.height)
+            } else {
+                rows.append(([(index, size)], size))
+            }
+        }
+        return rows
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 350
+        let rows = rows(width, subviews)
+        return CGSize(width: width, height: rows.map(\.size.height).reduce(0, +) + spacing * CGFloat(max(0, rows.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(bounds.width, subviews) {
+            var x = bounds.midX - row.size.width / 2
+            for item in row.items {
+                subviews[item.index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(item.size))
+                x += item.size.width + spacing
+            }
+            y += row.size.height + spacing
+        }
+    }
+}
+
+struct ChipStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(TextRole.nunito(.bold, 17, .body))
+            .foregroundStyle(Color.steady.textPrimary)
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: 48)
+            .background(Color.steady.surfacePrimary.opacity(0.9), in: Capsule())
+            .contentShape(Capsule())
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .calmAnimation(Motion.quick, value: configuration.isPressed)
     }
 }
 

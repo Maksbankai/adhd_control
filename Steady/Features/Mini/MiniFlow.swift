@@ -54,6 +54,8 @@ final class MiniFlow: Identifiable {
     private(set) var round = 0
     /// Typed text that is not kept anywhere yet: ask before closing.
     var draftAtRisk = false
+    /// Another activity that fits what came out of this one. Offered at the end instead of "once more".
+    var suggestion: MiniGameID?
     /// 0–1: how far the background has cooled down.
     var cooling = 0.0
 
@@ -126,6 +128,7 @@ final class MiniFlow: Identifiable {
         round += 1
         last = game
         draftAtRisk = false
+        suggestion = nil
         cooling = 0
         phase = .playing(game)
         MiniStore.markPlayed(game, context)

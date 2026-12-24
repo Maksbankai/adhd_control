@@ -205,6 +205,7 @@ struct JournalEntryEditor: View {
     static let emotions = ["Angry", "Hurt", "Ashamed", "Scared", "Overwhelmed", "Numb", "Sad", "Frustrated", "Calm"]
 
     static func emotionTitle(_ stored: String) -> String {
+        if let word = FeelingMap.title(stored: stored) { return word }
         guard emotions.contains(stored) else { return stored }
         return L10n.tr("journal.emotion.\(stored.lowercased())")
     }
@@ -282,6 +283,10 @@ struct JournalEntryEditor: View {
                     Text(L10n.tr("journal.notSet")).tag(String?.none)
                     ForEach(Self.emotions, id: \.self) { e in
                         Text(Self.emotionTitle(e)).tag(Optional(e))
+                    }
+                    // A word saved from the map of feelings.
+                    if let kept = entry?.emotion, !Self.emotions.contains(kept) {
+                        Text(Self.emotionTitle(kept)).tag(Optional(kept))
                     }
                 }
                 .pickerStyle(.menu)

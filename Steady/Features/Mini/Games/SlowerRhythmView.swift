@@ -25,11 +25,9 @@ struct SlowerRhythmView: View {
             VStack(spacing: Spacing.l) {
                 drum
                 HStack(spacing: Spacing.m) {
-                    toggle(isOn: $soundOn, icon: soundOn ? "volume-loud-linear" : "volume-cross-linear",
-                           label: "mini.rhythm.sound", identifier: "mini.rhythm.sound")
+                    MiniToggle.sound($soundOn, identifier: "mini.rhythm.sound")
                     if env.haptics.enabled {
-                        toggle(isOn: $vibrationOn, icon: vibrationOn ? "smartphone-vibration-linear" : "smartphone-linear",
-                               label: "mini.rhythm.vibration", identifier: "mini.rhythm.vibration")
+                        MiniToggle.vibration($vibrationOn, identifier: "mini.rhythm.vibration")
                     }
                 }
             }
@@ -144,14 +142,6 @@ struct SlowerRhythmView: View {
         } else {
             flow.finish(L10n.tr("mini.rhythm.early"), L10n.tr("mini.rhythm.done.sub"))
         }
-    }
-
-    private func toggle(isOn: Binding<Bool>, icon: String, label: String, identifier: String) -> some View {
-        Button { isOn.wrappedValue.toggle() } label: { roundIcon(icon, size: 22) }
-            .buttonStyle(PressableStyle())
-            .accessibilityLabel(L10n.tr(label))
-            .accessibilityValue(L10n.tr(isOn.wrappedValue ? "mini.on" : "mini.off"))
-            .accessibilityIdentifier(identifier)
     }
 }
 

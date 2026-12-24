@@ -258,6 +258,16 @@ private struct SettingsForm: View {
                 .buttonStyle(.plain)
                 EditorialDivider()
             }
+            if profile.skipsFoodQuestions {
+                Button {
+                    profile.skipsFoodQuestions = false
+                } label: {
+                    EditorialRow(title: L10n.tr("settings.foodQuestionsAgain"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.foodQuestionsAgain")
+                EditorialDivider()
+            }
         }
     }
 

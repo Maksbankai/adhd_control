@@ -59,8 +59,15 @@ struct MiniHost: View {
         case .playing(let id):
             switch id {
             case .slowerRhythm: SlowerRhythmView()
+            case .puzzle: PuzzleView()
+            case .humming: HummingView()
+            case .quietRoom: QuietRoomView()
+            case .colderWarmer: ColderWarmerView()
             case .waitingRoom: WaitingRoomView(item: waitingItem)
+            case .extraWeight: ExtraWeightView()
+            case .makesSense: MakesSenseView()
             case .cutting: CuttingView(item: waitingItem)
+            case .exactWord: ExactWordView()
             }
         case .result(let id, let title, let subtitle, let asks):
             MiniResultView(game: id, title: title, subtitle: subtitle, asks: asks, onClose: leave)
@@ -324,9 +331,15 @@ struct MiniResultView: View {
                 Button(L10n.tr("common.done"), action: onClose)
                     .buttonStyle(PillButtonStyle(kind: .primary))
                     .accessibilityIdentifier("mini.done")
-                Button(L10n.tr("mini.again")) { flow.play(game) }
-                    .buttonStyle(MiniLinkStyle())
-                    .accessibilityIdentifier("mini.again")
+                if let next = flow.suggestion {
+                    Button(L10n.f("mini.tryNext", MiniCatalog.game(next).name)) { flow.play(next) }
+                        .buttonStyle(MiniLinkStyle())
+                        .accessibilityIdentifier("mini.next")
+                } else {
+                    Button(L10n.tr("mini.again")) { flow.play(game) }
+                        .buttonStyle(MiniLinkStyle())
+                        .accessibilityIdentifier("mini.again")
+                }
             }
         }
         .onAppear { env.sound.play(.good) }
@@ -440,8 +453,15 @@ struct MiniKeepsake: View {
         Group {
             switch game {
             case .slowerRhythm: DrumView(size: 210)
+            case .puzzle: PuzzleKeepsake()
+            case .humming: HumString(level: 0, time: 0, traces: [0.4, 0.6, 0.8], still: true).frame(height: 170)
+            case .quietRoom: RoomView(off: Set(RoomThing.allCases)).frame(width: 210)
+            case .colderWarmer: ColderWarmerKeepsake()
+            case .extraWeight: WeightScale().frame(height: 220)
+            case .makesSense: MakesSenseKeepsake()
             case .waitingRoom: EnvelopeView(isOpen: true).frame(width: 220, height: 150)
             case .cutting: LoafView(cuts: 3, cutsBefore: 3).frame(height: 190)
+            case .exactWord: ExactWordKeepsake()
             }
         }
         .accessibilityHidden(true)

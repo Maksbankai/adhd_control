@@ -22,6 +22,8 @@ final class UserProfile {
     var journalPromptEnabled: Bool = true
     /// Notifications may name the activity. Off: they only say that something waits.
     var reminderShowsName: Bool = false
+    /// "Do not ask me about food", chosen inside an activity.
+    var skipsFoodQuestions: Bool = false
     var onboardingCompleted: Bool = false
     var createdAt: Date = Date()
 
@@ -42,6 +44,7 @@ final class UserProfile {
         storeHistory = true
         journalPromptEnabled = true
         reminderShowsName = false
+        skipsFoodQuestions = false
         onboardingCompleted = false
         createdAt = Date()
     }

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import Testing
 @testable import Steady
 
@@ -40,17 +41,19 @@ struct MiniPickerTests {
 
     @Test func aKnownRatingLimitsToActivitiesMadeForIt() {
         let calm = MiniPicker.candidates(.init(intensity: 1)).map(\.id)
-        #expect(calm == [.cutting])
+        #expect(calm == [.cutting, .exactWord])
         #expect(MiniPicker.candidates(.init()).count == MiniCatalog.all.count)
     }
+
+    private let three = [MiniGameID.slowerRhythm, .waitingRoom, .cutting].map(MiniCatalog.game)
 
     @Test func recentlyPlayedComesBackLast() {
         var rng = SeededGenerator(state: 3)
         for _ in 0..<200 {
-            let picked = MiniPicker.pick(.init(recent: [.cutting, .waitingRoom]), using: &rng)
+            let picked = MiniPicker.pick(.init(recent: [.cutting, .waitingRoom]), games: three, using: &rng)
             #expect(picked == .slowerRhythm)
             // Everything was played: the one played longest ago is offered.
-            let oldest = MiniPicker.pick(.init(recent: [.cutting, .slowerRhythm, .waitingRoom]), using: &rng)
+            let oldest = MiniPicker.pick(.init(recent: [.cutting, .slowerRhythm, .waitingRoom]), games: three, using: &rng)
             #expect(oldest == .waitingRoom)
         }
     }
@@ -70,7 +73,9 @@ struct MiniPickerTests {
     @Test func favouritesComeUpAboutTwiceAsOften() {
         var rng = SeededGenerator(state: 5)
         var hits = 0
-        for _ in 0..<4000 where MiniPicker.pick(.init(favourites: [.cutting]), using: &rng) == .cutting { hits += 1 }
+        for _ in 0..<4000 where MiniPicker.pick(.init(favourites: [.cutting]), games: three, using: &rng) == .cutting {
+            hits += 1
+        }
         // Two tickets of four.
         #expect((1850...2150).contains(hits))
     }
@@ -211,6 +216,125 @@ struct ReminderPlannerTests {
     }
 }
 
+@Suite("Mini: puzzle")
+struct PuzzleEngineTests {
+
+    @Test func everyCutFillsTheFrameWithWholePieces() {
+        var rng = SeededGenerator(state: 6)
+        for _ in 0..<500 {
+            let parts = PuzzleEngine.cut(using: &rng)
+            let cells = parts.flatMap { $0 }
+            #expect(cells.count == PuzzleEngine.columns * PuzzleEngine.rows)
+            #expect(Set(cells).count == cells.count)
+            #expect(parts.allSatisfy { (3...8).contains($0.count) })
+        }
+    }
+
+    @Test func hintsAlwaysLeadToTheEnd() {
+        var rng = SeededGenerator(state: 7)
+        for _ in 0..<200 {
+            var engine = PuzzleEngine(using: &rng)
+            // Whatever the hands did before.
+            for id in engine.pieces.indices {
+                engine.turn(id)
+                engine.put(id, at: PuzzleCell(x: Int.random(in: 0..<5, using: &rng), y: Int.random(in: 0..<4, using: &rng)))
+            }
+            var hints = 0
+            while !engine.isDone, hints < 20 {
+                engine.hint()
+                hints += 1
+            }
+            #expect(engine.isDone)
+            #expect(hints <= engine.pieces.count)
+            #expect(Set(engine.pieces.flatMap(\.covered)).count == PuzzleEngine.columns * PuzzleEngine.rows)
+        }
+    }
+
+    @Test func piecesNeverOverlapOrStickOut() {
+        var rng = SeededGenerator(state: 8)
+        var engine = PuzzleEngine(using: &rng)
+        #expect(!engine.put(0, at: PuzzleCell(x: 5, y: 0)))
+        #expect(engine.pieces[0].place == nil)
+        for _ in 0..<2000 {
+            let id = Int.random(in: 0..<engine.pieces.count, using: &rng)
+            if Bool.random(using: &rng) { engine.turn(id) }
+            engine.put(id, at: PuzzleCell(x: Int.random(in: -1..<5, using: &rng), y: Int.random(in: -1..<4, using: &rng)))
+            let covered = engine.pieces.flatMap(\.covered)
+            #expect(Set(covered).count == covered.count)
+            #expect(covered.allSatisfy { (0..<PuzzleEngine.columns).contains($0.x) && (0..<PuzzleEngine.rows).contains($0.y) })
+        }
+    }
+
+    @Test func fourTurnsAreAFullCircle() {
+        var rng = SeededGenerator(state: 9)
+        var engine = PuzzleEngine(using: &rng)
+        let before = Set(engine.pieces[0].cells)
+        for _ in 0..<4 { engine.turn(0) }
+        #expect(Set(engine.pieces[0].cells) == before)
+    }
+}
+
+@Suite("Mini: words and questions")
+struct MiniWordsTests {
+
+    private func isTranslated(_ key: String) -> Bool {
+        L10n.tr(key, .pl) != key && L10n.tr(key, .en) != key
+    }
+
+    @Test func everyFeelingHasAWordAMeaningAndItsOwnPlace() {
+        #expect(FeelingMap.words.count == 24)
+        #expect(Set(FeelingMap.words.map(\.id)).count == 24)
+        for word in FeelingMap.words {
+            #expect(isTranslated("mini.word.\(word.id)"), "\(word.id)")
+            #expect(isTranslated("mini.word.\(word.id).means"), "\(word.id)")
+            for aspect in [1.0, 1.4] {
+                #expect(FeelingMap.nearest(x: word.x, y: word.y, aspect: aspect).id == word.id)
+            }
+        }
+    }
+
+    @Test func aSavedFeelingReadsAsAWordInTheJournal() {
+        #expect(FeelingMap.title(stored: "word.shame") == L10n.tr("mini.word.shame"))
+        #expect(FeelingMap.title(stored: "Ashamed") == nil)
+        #expect(FeelingMap.title(stored: "word.nothing") == nil)
+    }
+
+    @Test func theFoodQuestionCanBeSwitchedOff() {
+        #expect(ExtraWeight.questions(asksAboutFood: true).count == 6)
+        #expect(ExtraWeight.questions(asksAboutFood: false) == [.sleep, .thirst, .pain, .noise, .noBreak])
+        for weight in ExtraWeight.allCases {
+            for part in ["ask", "name", "do"] {
+                #expect(isTranslated("mini.weight.\(weight.rawValue).\(part)"), "\(weight) \(part)")
+            }
+        }
+    }
+
+    @Test func textsPutTogetherFromPartsAllExist() {
+        for thing in RoomThing.allCases {
+            #expect(isTranslated("mini.room.\(thing.rawValue)") && isTranslated("mini.room.\(thing.rawValue).do"), "\(thing)")
+        }
+        for count in 1...RoomThing.allCases.count { #expect(isTranslated("mini.room.less.\(count)")) }
+        for thing in ColderWarmerView.things { #expect(isTranslated("mini.warm.thing.\(thing)"), "\(thing)") }
+        for ask in 0..<4 { #expect(isTranslated("mini.warm.ask.\(ask)")) }
+        for sticker in 1...StickerBoard.count { #expect(isTranslated("mini.sense.sticker.\(sticker)")) }
+        for feeling in MakesSenseView.Feeling.allCases {
+            #expect(isTranslated("mini.sense.\(feeling.rawValue)"))
+            #expect(feeling.reasons.count == 4 && feeling.reasons.allSatisfy { !$0.hasPrefix("mini.") }, "\(feeling)")
+        }
+    }
+
+    /// Two things to tap on the picture must not lie on top of each other.
+    @Test func thingsInTheRoomHaveTheirOwnPlaces() {
+        let picture = CGRect(origin: .zero, size: RoomView.size)
+        for thing in RoomThing.allCases {
+            #expect(picture.contains(thing.area), "\(thing)")
+            for other in RoomThing.allCases where other != thing {
+                #expect(!thing.area.intersects(other.area), "\(thing) lies on \(other)")
+            }
+        }
+    }
+}
+
 @MainActor
 @Suite("Mini: store and flow", .serialized)
 struct MiniStoreTests {
@@ -295,6 +419,16 @@ struct MiniStoreTests {
         }
     }
 
+    @Test func aSuggestionIsForgottenWithTheNextActivity() throws {
+        let container = try makeContainer()
+        let flow = MiniFlow(.game(.extraWeight), context: container.mainContext)
+        flow.suggestion = .exactWord
+        flow.finish("Done", asks: false)
+        #expect(flow.suggestion == .exactWord)
+        flow.play(.exactWord)
+        #expect(flow.suggestion == nil)
+    }
+
     @Test func veryStrongSkipsTheChoice() throws {
         let container = try makeContainer()
         let flow = MiniFlow(.draw, context: container.mainContext)
@@ -367,6 +501,7 @@ struct MiniStoreTests {
         context.insert(ExerciseFeedback(exerciseID: .tenseRelease, rating: .helped))
         _ = ProfileStore.crisisPlan(context)
         ProfileStore.current(context).reminderShowsName = true
+        ProfileStore.current(context).skipsFoodQuestions = true
         try context.save()
 
         func count<T: PersistentModel>(_ type: T.Type) throws -> Int { try context.fetchCount(FetchDescriptor<T>()) }
@@ -378,6 +513,7 @@ struct MiniStoreTests {
             #expect(try count(type) == 0, "\(type) survives deleting all data")
         }
         #expect(ProfileStore.current(context).reminderShowsName == false)
+        #expect(ProfileStore.current(context).skipsFoodQuestions == false)
     }
 
     /// The store of the build without mini activities opens with everything in it.
@@ -413,6 +549,22 @@ struct MiniFeelTests {
             #expect((samples.map { abs($0) }.max() ?? 1) <= 0.5)
             #expect(abs(samples.last ?? 1) < 0.01)
         }
+    }
+
+    /// The hum is one second played over and over: its end has to meet its beginning.
+    @Test func theHumLoopsWithoutAClick() throws {
+        let samples = MiniSound.renderHum(rate: 44_100)
+        #expect(samples.count == 44_100)
+        #expect((samples.map { abs($0) }.max() ?? 1) <= 0.5)
+        let step = zip(samples, samples.dropFirst()).map { abs($0 - $1) }.max() ?? 0
+        let first = try #require(samples.first), last = try #require(samples.last)
+        #expect(abs(first - last) <= step * 1.01)
+    }
+
+    @Test func drawingsAreReadFromTheirPathText() {
+        #expect(Path(svg: "M10 10h20V30L10 30Z").boundingRect == CGRect(x: 10, y: 10, width: 20, height: 20))
+        #expect(Path(svg: "M0 0q5 10 10 0M20-5v.5").boundingRect.minX == 0)
+        #expect(Path(svg: "M0 0c0 10 10 10 10 0l-4-4").currentPoint == CGPoint(x: 6, y: -4))
     }
 
     /// Words on every activity background, WCAG AA for normal text.

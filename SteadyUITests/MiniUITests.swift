@@ -24,11 +24,15 @@ final class MiniUITests: SteadyUITestCase {
     }
 
     @MainActor
-    func test31_veryStrongGoesStraightToTheDrum() {
+    func test31_veryStrongGoesStraightToAnActivity() {
         let app = launch()
         app.tapElement("home.pearl")
         app.tapElement("mini.draw.strong")
-        XCTAssertTrue(app.waitFor("mini.rhythm.drum"))
+        // Any of the activities that need no thinking.
+        let objects = ["mini.rhythm.drum", "mini.puzzle.table", "mini.hum.string", "mini.room.lamp", "mini.warm.thing"]
+        let any = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN %@", objects)).firstMatch
+        XCTAssertTrue(any.waitForExistence(timeout: 15), "Very strong did not start an activity")
+        XCTAssertFalse(app.node("mini.draw.me").exists)
     }
 
     @MainActor
@@ -157,6 +161,234 @@ final class MiniUITests: SteadyUITestCase {
         app.tapElement("mini.cut.notToday")
         app.tapElement("mini.done")
         XCTAssertTrue(app.waitFor("mini.row.cutting"))
+    }
+
+    // MARK: Stage 2
+
+    @MainActor
+    func test40_puzzlePiecesMoveByHandAndHintsFinishIt() {
+        let app = launch(["-timeScale", "1"])
+        app.openMiniGame("puzzle")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Fit these into the frame"))
+        app.tapElement("mini.puzzle.hint")
+        let piece = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND value == %@", "mini.puzzle.piece.", "In the frame")).firstMatch
+        XCTAssertTrue(piece.waitForExistence(timeout: 10), "The hint placed nothing")
+        let id = piece.identifier
+
+        // Out of the frame and back. A piece can be hollow in the middle, so look for a spot it covers.
+        let table = app.node("mini.puzzle.table")
+        let below = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97))
+        var hold = CGVector(dx: 0.5, dy: 0.5)
+        var home = CGPoint.zero
+        for spot in [(0.5, 0.5), (0.2, 0.2), (0.8, 0.2), (0.2, 0.8), (0.8, 0.8)] {
+            hold = CGVector(dx: spot.0, dy: spot.1)
+            let from = app.node(id).coordinate(withNormalizedOffset: hold)
+            home = from.screenPoint
+            from.press(forDuration: 0.1, thenDragTo: below)
+            if app.valueOf(id) == "Below the frame" { break }
+        }
+        XCTAssertEqual(app.valueOf(id), "Below the frame", "The piece could not be dragged out")
+        Thread.sleep(forTimeInterval: 0.6)
+        let target = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: home.x - app.frame.minX, dy: home.y - app.frame.minY + 26))
+        app.node(id).coordinate(withNormalizedOffset: hold).press(forDuration: 0.1, thenDragTo: target)
+        XCTAssertEqual(app.valueOf(id), "In the frame", "The piece could not be dragged in")
+
+        let title = app.node("mini.title")
+        for _ in 0..<8 where title.label == "Fit these into the frame" {
+            app.tapElement("mini.puzzle.hint")
+            Thread.sleep(forTimeInterval: 0.4)
+        }
+        XCTAssertTrue(app.waitForLabel("mini.title", "Another one. No rush."), "The puzzle did not finish")
+        app.tapElement("mini.puzzle.enough")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.puzzle"))
+    }
+
+    @MainActor
+    func test41_puzzleSuggestsABreakAfterThreeMinutes() {
+        let app = launch(["-timeScale", "60"])
+        app.openMiniGame("puzzle")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Three minutes. This is a good place for a break.", timeout: 20))
+        XCTAssertTrue(app.node("mini.puzzle.table").exists, "The puzzle must stay until the person has had enough")
+    }
+
+    @MainActor
+    func test42_fiveHumsAndTheWayOutWhenDizzy() {
+        let app = launch()
+        app.openMiniGame("humming")
+        let string = app.node("mini.hum.string")
+        XCTAssertTrue(string.waitForExistence(timeout: 10))
+        string.tap()
+        XCTAssertTrue(app.waitForLabel("mini.title", "Hold it a little longer"), "A slip counted as a hum")
+        for count in 1...5 {
+            string.press(forDuration: 1.6)
+            if count < 5 { XCTAssertEqual(app.valueOf("mini.hum.string"), "\(count) of 5") }
+        }
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+
+        app.tapElement("mini.row.humming")
+        // The same without holding.
+        app.tapElement("mini.hum.button")
+        Thread.sleep(forTimeInterval: 1.5)
+        app.tapElement("mini.hum.button")
+        XCTAssertEqual(app.valueOf("mini.hum.string"), "1 of 5")
+        app.tapElement("mini.hum.dizzy")
+        app.tapElement("mini.hum.noBreath")
+        XCTAssertTrue(app.waitFor("mini.room.lamp"), "No way out without breathing")
+    }
+
+    @MainActor
+    func test43_thingsInTheRoomGoOutAndComeBack() {
+        let app = launch()
+        app.openMiniGame("quietRoom")
+        XCTAssertEqual(app.valueOf("mini.room.lamp"), "On")
+        app.tapElement("mini.room.lamp")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Turn the light off or cover it"))
+        XCTAssertEqual(app.valueOf("mini.room.lamp"), "Off")
+        app.tapElement("mini.room.lamp")
+        XCTAssertEqual(app.valueOf("mini.room.lamp"), "On")
+        for thing in ["window", "lamp", "tv", "sweater", "phone", "candle"] {
+            app.tapElement("mini.room.\(thing)")
+            XCTAssertEqual(app.valueOf("mini.room.\(thing)"), "Off", "\(thing) does not react")
+        }
+        app.tapElement("mini.room.enough")
+        XCTAssertTrue(app.waitForLabel("mini.title", "It is quieter now"))
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.quietRoom"))
+    }
+
+    @MainActor
+    func test44_fourThingsAreComparedByHand() {
+        let app = launch()
+        app.openMiniGame("colderWarmer")
+        app.tapElement("mini.warm.thing")
+        let stone = app.node("mini.warm.stone")
+        XCTAssertTrue(stone.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.6)
+        let before = stone.value as? String
+        let from = stone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 80)))
+        XCTAssertNotEqual(app.valueOf("mini.warm.stone"), before, "The stone does not move")
+        app.tapElement("mini.warm.next")
+
+        XCTAssertTrue(app.waitForLabel("mini.title", "Now something even cooler"))
+        let field = app.node("mini.warm.own")
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Key")
+        app.tapElement("mini.warm.use")
+        app.tapElement("mini.warm.next")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Now something warm"))
+        app.tapElement("mini.warm.others")
+        app.tapElement("mini.warm.thing")
+        app.tapElement("mini.warm.next")
+        XCTAssertTrue(app.waitForLabel("mini.title", "And something in between"))
+        app.tapElement("mini.warm.thing")
+        app.tapElement("mini.warm.next")
+        XCTAssertTrue(app.waitFor("mini.rate.lighter"))
+        XCTAssertTrue(app.node("mini.title").label.contains("Key"), "The coolest thing is not named")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.colderWarmer"))
+    }
+
+    @MainActor
+    func test45_oneWeightComesOffAndFoodIsNotAskedAgain() {
+        let app = launch()
+        app.openMiniGame("extraWeight")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Has it been long since you ate?"))
+        app.tapElement("mini.weight.noFood")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Little sleep last night?"))
+        app.tapElement("mini.weight.yes")
+        app.tapElement("mini.weight.yes")
+        for _ in 0..<3 { app.tapElement("mini.weight.no") }
+        app.tapElement("mini.weight.do.thirst")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Drink some water."))
+        app.tapElement("mini.weight.other")
+        app.tapElement("mini.weight.do.sleep")
+        app.tapElement("mini.weight.go")
+        app.tapElement("mini.done")
+
+        app.tapElement("mini.row.extraWeight")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Little sleep last night?"), "Food is asked about again")
+        for _ in 0..<5 { app.tapElement("mini.weight.no") }
+        app.tapElement("mini.next")
+        XCTAssertTrue(app.waitFor("mini.word.map"), "Nothing found, and no way on")
+        app.tapElement("mini.close")
+
+        app.openTab(4)
+        app.tapElement("settings.foodQuestionsAgain")
+        app.openMiniGame("extraWeight")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Has it been long since you ate?"))
+    }
+
+    @MainActor
+    func test46_stickersComeOffAndTheFeelingGetsItsBecause() {
+        let app = launch()
+        app.openMiniGame("makesSense")
+        for number in 1...4 {
+            let sticker = app.node("mini.sense.sticker.\(number)")
+            XCTAssertTrue(sticker.waitForExistence(timeout: 10))
+            if number % 2 == 0 {
+                sticker.tap()
+            } else {
+                let from = sticker.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 120, dy: 20)))
+            }
+        }
+        app.tapElement("mini.sense.shame")
+        app.tapElement("mini.sense.back")
+        app.tapElement("mini.sense.anger")
+        app.tapElement("mini.sense.reason")
+        XCTAssertTrue(app.waitForLabel("mini.title", "It makes sense that you feel anger, because someone crossed a line."))
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.makesSense"))
+    }
+
+    @MainActor
+    func test47_theWordIsFoundOnTheMapAndKeptInTheJournal() {
+        let app = launch()
+        app.openMiniGame("exactWord")
+        let map = app.node("mini.word.map")
+        XCTAssertTrue(map.waitForExistence(timeout: 10))
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.40))
+            .press(forDuration: 0.1, thenDragTo: map.coordinate(withNormalizedOffset: CGVector(dx: 0.13, dy: 0.55)))
+        XCTAssertTrue(app.waitForLabel("mini.title", "Shame"), "The map does not follow the finger")
+        app.tapElement("mini.word.this")
+        app.tapElement("mini.word.save")
+        XCTAssertTrue(app.waitForLabel("mini.word.save", "Saved in the journal"))
+        app.tapElement("mini.word.done")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+
+        app.tapElement("mini.row.exactWord")
+        app.tapElement("mini.word.list")
+        app.tapElement("mini.word.joy")
+        app.tapElement("mini.word.done")
+        XCTAssertTrue(app.waitFor("mini.done"))
+        XCTAssertFalse(app.node("mini.rate.lighter").exists, "A pleasant feeling is not to be rated")
+        app.tapElement("mini.done")
+
+        app.openTab(2)
+        XCTAssertTrue(app.staticTexts["Shame"].firstMatch.waitForExistence(timeout: 10), "The word is not in the journal")
+    }
+
+    @MainActor
+    func test48_everyActivityCanBeLeftAtOnceWithoutQuestions() {
+        let app = launch()
+        app.openMiniList()
+        for id in ["puzzle", "humming", "quietRoom", "colderWarmer", "extraWeight", "makesSense", "exactWord"] {
+            app.tapElement("mini.row.\(id)")
+            XCTAssertTrue(app.waitFor("mini.title"), "\(id) did not open")
+            app.tapElement("mini.close")
+            XCTAssertTrue(app.waitFor("mini.row.\(id)"), "\(id) did not close")
+        }
     }
 }
 
