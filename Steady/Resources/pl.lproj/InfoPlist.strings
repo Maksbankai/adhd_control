@@ -2,3 +2,5 @@
 "CFBundleDisplayName" = "Steady Lab";
 /* Prośba o zgodę na Face ID. */
 "NSFaceIDUsageDescription" = "Steady używa Face ID, żeby twój dziennik i plany pozostały prywatne.";
+/* Prośba o zgodę na mikrofon. */
+"NSMicrophoneUsageDescription" = "Steady nagrywa tylko po naciśnięciu przycisku. Nagranie zostaje w telefonie i znika, kiedy wyjdziesz z ćwiczenia.";

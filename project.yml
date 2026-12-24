@@ -71,6 +71,7 @@ targets:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: "Steady uses Face ID to keep your journal and plans private."
+        NSMicrophoneUsageDescription: "Steady records only when you press the button. The recording stays on this phone and is erased when you leave the activity."
         UIAppFonts:
           - Pally-Regular.otf
           - Pally-Medium.otf

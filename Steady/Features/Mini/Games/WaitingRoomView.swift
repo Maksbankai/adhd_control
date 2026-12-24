@@ -82,12 +82,7 @@ struct WaitingRoomView: View {
             .disabled(text.trimmed.isEmpty)
             .opacity(text.trimmed.isEmpty ? 0.5 : 1)
             .accessibilityIdentifier("mini.wait.next")
-            Button(L10n.tr("mini.wait.selfHarm")) {
-                focused = false
-                env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
-            }
-            .buttonStyle(MiniLinkStyle())
-            .accessibilityIdentifier("mini.wait.selfHarm")
+            SelfHarmLink()
         }
     }
 
@@ -243,6 +238,7 @@ struct ReminderFooter: View {
 
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
+    @Environment(\.miniInk) private var ink
 
     var body: some View {
         switch env.reminders.permission {
@@ -281,7 +277,7 @@ struct ReminderFooter: View {
     private func caption(_ words: String) -> some View {
         Text(words)
             .font(TextRole.nunito(.bold, 16, .callout))
-            .foregroundStyle(Color.steady.textPrimary)
+            .foregroundStyle(ink)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("mini.remind.note")

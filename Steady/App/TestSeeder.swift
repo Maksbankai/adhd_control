@@ -43,7 +43,11 @@ enum TestSeeder {
         if launch.seed.contains("letterWaiting") {
             context.insert(ReturnItem(gameID: .waitingRoom, text: "Seeded letter", dueAt: Date().addingTimeInterval(3600)))
         }
-        for (seed, game, text) in [("noReplyReady", MiniGameID.noReply, ""), ("repairReady", .repair, "Today I will call")]
+        let card = Postcard(what: "coffee with Sam", place: .city, sound: "laughter", wish: "buy it")
+        for (seed, game, text) in [("noReplyReady", MiniGameID.noReply, ""), ("repairReady", .repair, "Today I will call"),
+                                   ("boxReady", .worryBox, "What if they fire me?\nThe rent"),
+                                   ("listReady", .tomorrow, "buy bread\ncall back at 11:00"),
+                                   ("postcardReady", .weekAhead, card.stored)]
         where launch.seed.contains(seed) {
             context.insert(ReturnItem(gameID: game, text: text, dueAt: Date().addingTimeInterval(-60),
                                       now: Date().addingTimeInterval(-3660)))

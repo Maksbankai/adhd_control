@@ -42,7 +42,10 @@ struct MiniPickerTests {
 
     @Test func aKnownRatingLimitsToActivitiesMadeForIt() {
         let calm = MiniPicker.candidates(.init(intensity: 1)).map(\.id)
-        #expect(calm == [.noReply, .camera, .twoTruths, .oneSentence, .repair, .cutting, .exactWord])
+        #expect(calm == [.weekAhead, .noReply, .camera, .twoTruths, .oneSentence, .repair, .voiceNote, .byName, .worryBox, .justSound,
+                         .cutting, .exactWord])
+        #expect(!calm.contains(.tomorrow))
+        #expect(MiniPicker.candidates(.init(intensity: 1, hour: 23)).map(\.id).contains(.tomorrow))
         #expect(MiniPicker.candidates(.init()).count == MiniCatalog.all.count)
     }
 
@@ -337,6 +340,107 @@ struct MiniWordsTests {
     }
 }
 
+@Suite("Mini: thoughts that go round")
+@MainActor
+struct MiniLoopTests {
+
+    private func isTranslated(_ key: String) -> Bool { L10n.tr(key, .pl) != key && L10n.tr(key, .en) != key }
+
+    @Test func aPostcardComesBackAsItWas() {
+        let card = Postcard(what: "kawa z „Olą”", place: .water, isEvening: true, sound: "wiatr", wish: "to kupić")
+        #expect(Postcard(stored: card.stored) == card)
+        #expect(Postcard(stored: "just words") == nil)
+    }
+
+    @Test func linesStaySeparateWhateverIsTyped() {
+        #expect(TextLines.split(TextLines.join(["one\ntwo", " three ", ""])) == ["one two", "three"])
+        #expect(TextLines.split("").isEmpty)
+    }
+
+    @Test func worriesGetAnEarlyEveningHourThatIsStillAhead() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Warsaw"))
+        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute)))
+        }
+        #expect(try WorryHour.options(at(24, 12), calendar: calendar) == [at(24, 17), at(24, 18), at(24, 19)])
+        #expect(try WorryHour.options(at(24, 17, 45), calendar: calendar) == [at(24, 19), at(25, 17), at(25, 18)])
+        #expect(try WorryHour.options(at(24, 23), calendar: calendar) == [at(25, 17), at(25, 18), at(25, 19)])
+        #expect(try WorryHour.tomorrow(like: at(20, 18), now: at(24, 18, 5), calendar: calendar) == at(25, 18))
+    }
+
+    @Test(arguments: ["porażka", "leń", "dziwak", "za dużo", "śmieć", "żart", "loser", "father", "deadline", "studied", "powieść"])
+    func ordinaryWordsAreFine(word: String) {
+        #expect(WordGuard.check(word) == .fine)
+    }
+
+    @Test(arguments: ["śmierć", "Smierc", "zabić się", "umrzeć", "samobójca", "kill myself", "self-harm", "DEAD"])
+    func deathAndSelfHarmLeadToHelp(word: String) {
+        #expect(WordGuard.check(word) == .danger)
+    }
+
+    @Test(arguments: ["gruba", "tłusty", "świnia", "brzydki", "fat", "ugly", "gwałt", "jedzenie"])
+    func theBodyFoodAndViolenceAreNotForPlaying(word: String) {
+        #expect(WordGuard.check(word) == .leave)
+    }
+
+    @Test func theOfferedWordsPassTheGuard() {
+        for word in JustSoundView.words {
+            #expect(isTranslated("mini.sound.word.\(word)"))
+            for language in [AppLanguage.pl, .en] {
+                let text = L10n.tr("mini.sound.word.\(word)", language)
+                #expect(WordGuard.check(text) == .fine && text.count <= 14, "\(text)")
+            }
+        }
+    }
+
+    @Test func aRecordingLeavesNothingBehind() async throws {
+        let note = VoiceNote(isFake: true, speed: 20)
+        try Data([1]).write(to: VoiceNote.file)
+        #expect(await note.record())
+        #expect(note.state == .recording)
+        for _ in 0..<60 where note.length < 5 { try await Task.sleep(for: .milliseconds(50)) }
+        note.finish()
+        #expect(note.state == .ready && !note.levels.isEmpty)
+        note.play()
+        #expect(note.state == .playing)
+        note.erase()
+        #expect(note.state == .empty && note.levels.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: VoiceNote.file.path))
+    }
+
+    @Test func aSlipOfTheFingerIsNotAMessage() async {
+        let note = VoiceNote(isFake: true)
+        _ = await note.record()
+        note.finish()
+        #expect(note.state == .empty)
+    }
+
+    @Test func aRecordingStopsAfterAMinute() async throws {
+        let note = VoiceNote(isFake: true, speed: 400)
+        _ = await note.record()
+        for _ in 0..<60 where note.state == .recording { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(note.state == .ready)
+        #expect(note.length == VoiceNote.longest)
+        note.erase()
+    }
+
+    @Test func textsPutTogetherFromPartsAllExist() {
+        var keys = WeekAheadView.plans.map { "mini.week.what.\($0)" }
+        keys += WeekAheadView.smallThings.map { "mini.week.small.\($0)" }
+        keys += WeekAheadView.sounds.map { "mini.week.sound.\($0)" }
+        keys += WeekAheadView.wishes.map { "mini.week.wish.\($0)" }
+        keys += ["what", "small", "sound", "wish"].flatMap { ["mini.week.\($0)", "mini.week.\($0).sub"] }
+        keys += Postcard.Place.allCases.map { "mini.week.place.\($0.rawValue)" }
+        for (question, answers) in zip(ByNameView.questions, ByNameView.answers) {
+            keys += ["mini.name.\(question)"] + answers.map { "mini.name.\(question).\($0)" }
+        }
+        keys += (0..<TomorrowView.most).map { "mini.tomorrow.ask.\($0)" }
+        keys += TomorrowView.examples.map { "mini.tomorrow.example.\($0)" }
+        for key in keys { #expect(isTranslated(key), "missing \(key)") }
+    }
+}
+
 @Suite("Mini: people who hurt")
 @MainActor
 struct MiniHurtTests {
@@ -621,6 +725,7 @@ struct MiniStoreTests {
         _ = ProfileStore.crisisPlan(context)
         ProfileStore.current(context).reminderShowsName = true
         ProfileStore.current(context).skipsFoodQuestions = true
+        ProfileStore.current(context).calledName = "Sam"
         try context.save()
 
         func count<T: PersistentModel>(_ type: T.Type) throws -> Int { try context.fetchCount(FetchDescriptor<T>()) }
@@ -633,6 +738,7 @@ struct MiniStoreTests {
         }
         #expect(ProfileStore.current(context).reminderShowsName == false)
         #expect(ProfileStore.current(context).skipsFoodQuestions == false)
+        #expect(ProfileStore.current(context).calledName.isEmpty)
     }
 
     /// The store of the build without mini activities opens with everything in it.

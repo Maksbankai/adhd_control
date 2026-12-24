@@ -10,9 +10,9 @@ enum MiniMoment: String, CaseIterable, Sendable {
 /// Raw values are stored and used in links: never rename them.
 enum MiniGameID: String, CaseIterable, Codable, Sendable, Identifiable {
     case slowerRhythm, puzzle, humming, quietRoom, colderWarmer
-    case waitingRoom, extraWeight
+    case waitingRoom, weekAhead, extraWeight
     case noReply, camera, twoTruths, myPeople, oneSentence, repair
-    case makesSense
+    case voiceNote, byName, makesSense, worryBox, justSound, tomorrow
     case cutting
     case exactWord
 
@@ -47,6 +47,7 @@ enum MiniCatalog {
         MiniGame(id: .quietRoom, moment: .burst, range: 5...10, icon: "lamp", colours: (0xFFB98A, 0xFFDDB8)),
         MiniGame(id: .colderWarmer, moment: .burst, range: 4...10, icon: "temperature", colours: (0xA9D8F4, 0xFFC69A)),
         MiniGame(id: .waitingRoom, moment: .urge, range: 3...6, icon: "letter", colours: (0xF7D6CF, 0xFBEAE2)),
+        MiniGame(id: .weekAhead, moment: .urge, range: 0...3, icon: "calendar-date", colours: (0xFFDF9C, 0xFFF2D6)),
         MiniGame(id: .extraWeight, moment: .urge, range: 2...6, icon: "justice-scale", colours: (0xCFE6C2, 0xEAF4E0)),
         MiniGame(id: .noReply, moment: .hurt, range: 1...3, icon: "chat-round-dots", colours: (0xD9D5F2, 0xEEECFA)),
         MiniGame(id: .camera, moment: .hurt, range: 1...3, icon: "videocamera-record", colours: (0xCFCBE2, 0xE9E6F3)),
@@ -54,7 +55,13 @@ enum MiniCatalog {
         MiniGame(id: .myPeople, moment: .hurt, range: 3...6, icon: "gallery-favourite", colours: (0xF0DFC4, 0xF9F0E1)),
         MiniGame(id: .oneSentence, moment: .hurt, range: 0...6, icon: "chat-round-quote", colours: (0xC4D8FB, 0xE4EDFD)),
         MiniGame(id: .repair, moment: .hurt, range: 0...4, icon: "tea-cup", colours: (0xBFE0DB, 0xE4F3F0)),
+        MiniGame(id: .voiceNote, moment: .loop, range: 1...5, icon: "microphone-3", colours: (0xFFD3C2, 0xFFE9D4)),
+        MiniGame(id: .byName, moment: .loop, range: 1...3, icon: "map-point-wave", colours: (0xBFE3C0, 0xE6F4E1)),
         MiniGame(id: .makesSense, moment: .loop, range: 2...6, icon: "sticker-smile-circle", colours: (0xFBE08A, 0xFFF0BF)),
+        MiniGame(id: .worryBox, moment: .loop, range: 1...6, icon: "box", colours: (0xD6CBF2, 0xEDE7FA)),
+        MiniGame(id: .justSound, moment: .loop, range: 1...3, icon: "text-bold", colours: (0xFFB08A, 0xFFDCC6)),
+        MiniGame(id: .tomorrow, moment: .loop, range: 0...5, icon: "moon-sleep", colours: (0xFFE3A8, 0xFFF4DC),
+                 eveningOnly: true),
         MiniGame(id: .cutting, moment: .stuck, range: 0...5, icon: "scissors", colours: (0xFCE7C4, 0xFFF4DF)),
         MiniGame(id: .exactWord, moment: .calm, range: 0...6, icon: "compass", colours: (0xF3E4E8, 0xFAF1EE)),
     ]

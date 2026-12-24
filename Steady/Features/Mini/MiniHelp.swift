@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Why a person leaves an activity for help. The activity waits underneath with everything typed in it.
 enum MiniHelp: Equatable {
@@ -71,8 +72,30 @@ struct HarmLink: View {
     @Environment(MiniFlow.self) private var flow
 
     var body: some View {
-        Button(L10n.tr("mini.harm.link")) { flow.help = .harm }
+        Button(L10n.tr("mini.harm.link")) {
+            hideKeyboard()
+            flow.help = .harm
+        }
             .buttonStyle(MiniLinkStyle())
             .accessibilityIdentifier("mini.harm.link")
     }
+}
+
+/// "It is about hurting myself": people and numbers at once. What was typed stays underneath.
+struct SelfHarmLink: View {
+    @Environment(AppEnvironment.self) private var env
+
+    var body: some View {
+        Button(L10n.tr("mini.wait.selfHarm")) {
+            hideKeyboard()
+            env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
+        }
+            .buttonStyle(MiniLinkStyle())
+            .accessibilityIdentifier("mini.wait.selfHarm")
+    }
+}
+
+@MainActor
+func hideKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }

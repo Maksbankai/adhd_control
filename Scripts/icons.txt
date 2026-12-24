@@ -111,3 +111,8 @@ gallery-favourite-bold-duotone
 chat-round-quote-bold-duotone
 tea-cup-bold-duotone
 user-heart-bold-duotone
+calendar-date-bold-duotone
+microphone-3-bold-duotone
+box-bold-duotone
+text-bold-bold-duotone
+moon-sleep-bold-duotone

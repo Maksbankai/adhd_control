@@ -35,6 +35,7 @@ struct MiniHost: View {
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .environment(flow)
         .environment(\.miniPaused, paused)
+        .environment(\.miniInk, flow.isNight ? MiniPaint.moonlight : Color.steady.textPrimary)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { close() }
@@ -73,6 +74,7 @@ struct MiniHost: View {
             case .colderWarmer: ColderWarmerView()
             case .waitingRoom: WaitingRoomView(item: waitingItem)
             case .extraWeight: ExtraWeightView()
+            case .weekAhead: WeekAheadView(item: waitingItem)
             case .noReply: NoReplyView(item: waitingItem)
             case .camera: CameraView()
             case .twoTruths: TwoTruthsView()
@@ -80,6 +82,11 @@ struct MiniHost: View {
             case .oneSentence: OneSentenceView()
             case .repair: RepairView(item: waitingItem)
             case .makesSense: MakesSenseView()
+            case .voiceNote: VoiceNoteView()
+            case .byName: ByNameView()
+            case .worryBox: WorryBoxView(item: waitingItem)
+            case .justSound: JustSoundView()
+            case .tomorrow: TomorrowView(item: waitingItem)
             case .cutting: CuttingView(item: waitingItem)
             case .exactWord: ExactWordView()
             }
@@ -104,6 +111,9 @@ struct MiniHost: View {
             LinearGradient(colors: [MiniPaint.coolTop, MiniPaint.coolBottom], startPoint: .top, endPoint: .bottom)
                 .opacity(flow.cooling)
                 .calmAnimation(.linear(duration: 0.8), value: flow.cooling)
+            LinearGradient(colors: [MiniPaint.nightTop, MiniPaint.nightBottom], startPoint: .top, endPoint: .bottom)
+                .opacity(flow.isNight ? 1 : 0)
+                .calmAnimation(.easeInOut(duration: 0.8), value: flow.isNight)
         }
         .ignoresSafeArea()
         .calmAnimation(Motion.gentle, value: stepKey)
@@ -300,12 +310,14 @@ struct MiniDrawView: View {
 
 /// A quiet text action that reads on every background of the activities.
 struct MiniLinkStyle: ButtonStyle {
+    @Environment(\.miniInk) private var ink
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(TextRole.nunito(.bold, 16, .callout))
-            .underline(true, color: Color.steady.textPrimary.opacity(0.35))
+            .underline(true, color: ink.opacity(0.35))
             .multilineTextAlignment(.center)
-            .foregroundStyle(Color.steady.textPrimary)
+            .foregroundStyle(ink)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Spacing.sm)
             .frame(minWidth: HitTarget.minimum, minHeight: HitTarget.minimum)
@@ -479,6 +491,12 @@ struct MiniKeepsake: View {
             case .oneSentence: SpeechKeepsake()
             case .repair: BowlView().frame(height: 190)
             case .makesSense: MakesSenseKeepsake()
+            case .weekAhead: PostcardView(card: Postcard(place: .forest)).frame(height: 230)
+            case .voiceNote: VoiceKeepsake()
+            case .byName: TownMap(zoom: 0.16).frame(height: 230)
+            case .worryBox: BoxView(isOpen: false).frame(height: 200)
+            case .justSound: LoosenedLetters()
+            case .tomorrow: HouseView(lit: 0).frame(height: 230)
             case .waitingRoom: EnvelopeView(isOpen: true).frame(width: 220, height: 150)
             case .cutting: LoafView(cuts: 3, cutsBefore: 3).frame(height: 190)
             case .exactWord: ExactWordKeepsake()

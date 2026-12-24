@@ -21,6 +21,7 @@ final class AppEnvironment {
 
     init(launch: LaunchConfig) {
         self.launch = launch
+        VoiceNote.removeLeftovers()
         self.crisisDirectory = (try? CrisisDirectory.loadBundled()) ?? .builtInFallback
         // Set here, not later: a notification that launched the app is delivered right after launch.
         var system: SystemReminderCenter?

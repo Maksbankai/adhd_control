@@ -384,7 +384,8 @@ final class MiniUITests: SteadyUITestCase {
         let app = launch()
         app.openMiniList()
         for id in ["puzzle", "humming", "quietRoom", "colderWarmer", "extraWeight", "makesSense", "exactWord",
-                   "noReply", "camera", "twoTruths", "myPeople", "oneSentence", "repair"] {
+                   "noReply", "camera", "twoTruths", "myPeople", "oneSentence", "repair",
+                   "weekAhead", "voiceNote", "byName", "worryBox", "justSound", "tomorrow"] {
             app.tapElement("mini.row.\(id)")
             XCTAssertTrue(app.waitFor("mini.title"), "\(id) did not open")
             app.tapElement("mini.close")
@@ -568,6 +569,163 @@ final class MiniUITests: SteadyUITestCase {
         XCTAssertTrue(words.hasPrefix("Yesterday I lost my temper") && words.hasSuffix("I will call today."), words)
         app.tapElement("mini.repair.remind")
         app.tapElement("mini.wait.when.hour")
+        app.tapElement("mini.remind.no")
+        XCTAssertTrue(app.waitFor("mini.waiting.item"))
+    }
+
+    @MainActor
+    func test60_aPostcardFromTheWeekAsksTheQuestion() {
+        let app = launch(["-seed", "postcardReady"])
+        app.tapElement("home.waiting")
+        XCTAssertTrue(app.waitForLabel("mini.title", "The postcard is back. Do you still want to buy it?"))
+        app.tapElement("mini.week.no")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("home.emergency"))
+        XCTAssertFalse(app.node("home.waiting").exists)
+
+        app.openMiniGame("weekAhead")
+        app.tapElement("mini.week.nothing")
+        app.tapElement("mini.week.tea")
+        app.tapElement("mini.week.home")
+        app.tapElement("mini.week.time.evening")
+        app.tapElement("mini.week.quiet")
+        type("block him", into: "mini.week.own", app)
+        app.tapElement("mini.week.next")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Looking from there, do you still want to block him?"))
+        XCTAssertTrue(app.node("mini.week.card").label.contains("tea by the window"))
+        app.tapElement("mini.week.later")
+        app.tapElement("mini.remind.no")
+        XCTAssertTrue(app.waitFor("mini.waiting.item"))
+    }
+
+    @MainActor
+    func test61_theMessageToAFriendComesBack() {
+        let app = launch()
+        app.openMiniGame("voiceNote")
+        app.tapElement("mini.voice.record")
+        XCTAssertTrue(app.waitForLabel("mini.voice.record", "Done"))
+        Thread.sleep(forTimeInterval: 1)
+        app.tapElement("mini.voice.record")
+        app.tapElement("mini.voice.play")
+        XCTAssertTrue(app.waitForLabel("mini.voice.play", "Listen", timeout: 20))
+        app.tapElement("mini.voice.next")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+
+        app.tapElement("mini.row.voiceNote")
+        app.tapElement("mini.voice.write")
+        type("It was a hard day", into: "mini.voice.text", app)
+        app.tapElement("mini.voice.send")
+        XCTAssertTrue(app.waitFor("mini.voice.message"))
+        app.tapElement("mini.voice.next")
+        XCTAssertTrue(app.waitFor("mini.rate.lighter"))
+    }
+
+    @MainActor
+    func test62_theNameIsAskedOnceAndUnrealLeadsToTheHands() {
+        let app = launch()
+        app.openMiniGame("byName")
+        type("Robin", into: "mini.name.field", app)
+        app.tapElement("mini.name.next")
+        XCTAssertTrue(app.waitForLabel("mini.title", "What is Robin feeling now?"))
+        app.tapElement("mini.name.fear")
+        app.tapElement("mini.name.sleep")
+        app.tapElement("mini.name.water")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Robin feels fear. Needs sleep. Next: drink some water."))
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+
+        app.tapElement("mini.row.byName")
+        XCTAssertTrue(app.waitForLabel("mini.title", "What is Robin feeling now?"), "The name is asked again")
+        app.tapElement("mini.name.empty")
+        app.tapElement("mini.name.hands")
+        XCTAssertTrue(app.waitFor("mini.warm.own"), "Unreal does not lead to the hands")
+    }
+
+    @MainActor
+    func test63_worriesWaitInOneBoxForTheirHour() {
+        let app = launch()
+        app.openMiniGame("worryBox")
+        type("What if I fail", into: "mini.box.text", app)
+        app.tapElement("mini.box.next")
+        app.tapElement("mini.box.now.no")
+        app.tapElement("mini.box.hour")
+        app.tapElement("mini.box.more")
+        type("The rent", into: "mini.box.text", app)
+        app.tapElement("mini.box.next")
+        app.tapElement("mini.box.now.no")
+        // The second worry joins the first: no second question about the hour.
+        app.tapElement("mini.remind.no")
+        XCTAssertTrue(app.waitFor("mini.waiting.item"))
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "mini.waiting.item").count, 1)
+    }
+
+    @MainActor
+    func test64_atItsHourEveryWorryGetsAnAnswer() {
+        let app = launch(["-seed", "boxReady"])
+        app.tapElement("home.waiting")
+        app.tapElement("mini.box.step")
+        type("Ask on Monday", into: "mini.box.plan", app)
+        app.tapElement("mini.box.small.done")
+        Thread.sleep(forTimeInterval: 0.6)
+        app.tapElement("mini.box.tomorrow")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Tomorrow at the same time"))
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("home.emergency"))
+
+        app.openMiniList()
+        app.tapElement("mini.waiting.item")
+        app.tapElement("mini.box.open")
+        app.tapElement("mini.box.drop")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.worryBox"))
+        XCTAssertFalse(app.node("mini.waiting.item").exists, "The box is not empty")
+    }
+
+    @MainActor
+    func test65_theWordFallsApartAndSomeWordsAreRefused() {
+        let app = launch()
+        app.openMiniGame("justSound")
+        type("fat", into: "mini.sound.text", app)
+        app.tapElement("mini.sound.this")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Let us leave that word"))
+        type("dead", into: "mini.sound.text", app)
+        app.tapElement("mini.sound.this")
+        XCTAssertTrue(app.waitFor("crisis.close"), "No help for a word about death")
+        app.tapElement("crisis.close")
+        app.tapElement("mini.sound.word.lazy")
+        let word = app.node("mini.sound.word")
+        XCTAssertTrue(word.waitForExistence(timeout: 10))
+        for _ in 0..<40 where word.exists && word.isHittable { word.tap() }
+        XCTAssertTrue(app.waitForLabel("mini.title", "It is only a few letters"))
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.justSound"))
+    }
+
+    @MainActor
+    func test66_theListGoesToSleepAndComesBackInTheMorning() {
+        let app = launch(["-seed", "listReady"])
+        app.tapElement("home.waiting")
+        app.tapElement("mini.tomorrow.task")
+        XCTAssertTrue(app.waitForLabel("mini.title", "buy bread"))
+        app.tapElement("mini.tomorrow.go")
+        XCTAssertTrue(app.waitFor("mini.next"))
+        app.tapElement("mini.done")
+
+        app.openMiniList()
+        app.tapElement("mini.waiting.item")
+        app.tapElement("mini.tomorrow.throw")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.tomorrow"))
+        XCTAssertFalse(app.node("mini.waiting.item").exists)
+
+        app.tapElement("mini.row.tomorrow")
+        type("9:00 parcel", into: "mini.tomorrow.text", app)
+        app.tapElement("mini.tomorrow.add")
+        app.tapElement("mini.tomorrow.example")
+        app.tapElement("mini.tomorrow.enough")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Everything is asleep. You can be too."))
         app.tapElement("mini.remind.no")
         XCTAssertTrue(app.waitFor("mini.waiting.item"))
     }

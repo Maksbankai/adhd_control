@@ -2,3 +2,5 @@
 "CFBundleDisplayName" = "Steady Lab";
 /* Face ID permission prompt. */
 "NSFaceIDUsageDescription" = "Steady uses Face ID to keep your journal and plans private.";
+/* Microphone permission prompt. */
+"NSMicrophoneUsageDescription" = "Steady records only when you press the button. The recording stays on this phone and is erased when you leave the activity.";

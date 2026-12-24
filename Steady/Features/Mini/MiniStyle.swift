@@ -31,6 +31,9 @@ enum MiniPaint {
     static let string = hex(0xE0A100)
     static let stringTrail = hex(0x3E8F7F)
     static let ink = hex(0x2B2416)
+    static let nightTop = hex(0x1A1F40)
+    static let nightBottom = hex(0x0D1024)
+    static let moonlight = hex(0xFFE9C4)
     static let leafGreen = hex(0x5B8560)
     static let leafDark = hex(0x3B5B45)
     /// Where a hot background arrives after cooling down.
@@ -48,6 +51,7 @@ struct MiniScreen<Object: View, Footer: View>: View {
     @ViewBuilder var footer: () -> Footer
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.miniInk) private var ink
     @State private var contentHeight: CGFloat = 0
 
     /// Words above and buttons below, on a normal text size.
@@ -60,7 +64,7 @@ struct MiniScreen<Object: View, Footer: View>: View {
                     VStack(spacing: Spacing.s) {
                         Text(title)
                             .textRole(.screenTitle)
-                            .foregroundStyle(Color.steady.textPrimary)
+                            .foregroundStyle(ink)
                             .contentTransition(.opacity)
                             .calmAnimation(Motion.gentle, value: title)
                             .accessibilityAddTraits(.isHeader)
@@ -68,7 +72,7 @@ struct MiniScreen<Object: View, Footer: View>: View {
                         if let subtitle {
                             Text(subtitle)
                                 .font(TextRole.nunito(.medium, 17, .body))
-                                .foregroundStyle(Color.steady.textPrimary.opacity(0.82))
+                                .foregroundStyle(ink.opacity(0.82))
                                 .contentTransition(.opacity)
                                 .calmAnimation(Motion.gentle, value: subtitle)
                         }
@@ -103,6 +107,8 @@ struct MiniScreen<Object: View, Footer: View>: View {
 extension EnvironmentValues {
     /// Room left for the object of the activity, so drawings fit a small phone too.
     @Entry var miniObjectHeight: CGFloat = 400
+    /// Words written straight on the background: dark, or light at night.
+    @Entry var miniInk: Color = Color.steady.textPrimary
 }
 
 /// Sound or vibration of an activity, on or off.
@@ -276,6 +282,7 @@ struct MiniPaper: View {
 
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    var capitalizedFirst: String { self.prefix(1).uppercased() + dropFirst() }
 }
 
 /// "today at 14:35", in the app language.

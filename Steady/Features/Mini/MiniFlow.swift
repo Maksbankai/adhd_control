@@ -58,6 +58,8 @@ final class MiniFlow: Identifiable {
     var suggestion: MiniGameID?
     /// Help on top of the activity; the activity keeps waiting underneath.
     var help: MiniHelp?
+    /// A dark screen for the time right before sleep.
+    var isNight = false
     /// 0–1: how far the background has cooled down.
     var cooling = 0.0
 
@@ -132,6 +134,7 @@ final class MiniFlow: Identifiable {
         draftAtRisk = false
         suggestion = nil
         help = nil
+        isNight = false
         cooling = 0
         phase = .playing(game)
         MiniStore.markPlayed(game, context)

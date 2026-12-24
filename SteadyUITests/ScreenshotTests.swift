@@ -282,4 +282,84 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("mini.repair.remind")
         shot("naprawa-kiedy", settle: 1.2)
     }
+
+    @MainActor
+    func testJ_weekVoiceName() {
+        part = "j"
+        let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
+        app.openMiniGame("weekAhead")
+        shot("tydzien-co", settle: 1.2)
+        app.tapElement("mini.week.walk")
+        app.tapElement("mini.week.forest")
+        app.tapElement("mini.week.time.day")
+        app.tapElement("mini.week.wind")
+        shot("tydzien-pokusa", settle: 1.2)
+        app.tapElement("mini.week.buy")
+        shot("tydzien-pytanie", settle: 1.2)
+        app.tapElement("mini.week.later")
+        shot("tydzien-czeka", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("voiceNote")
+        shot("glosowka", settle: 1.2)
+        app.tapElement("mini.voice.record")
+        shot("glosowka-nagrywa", settle: 3)
+        app.tapElement("mini.voice.record")
+        shot("glosowka-wrocila", settle: 1.2)
+        app.tapElement("mini.voice.next")
+        shot("glosowka-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("byName")
+        type("Alex", into: "mini.name.field", app)
+        app.tapElement("mini.name.next")
+        shot("imie-czuje", settle: 2)
+        app.tapElement("mini.name.sadness")
+        shot("imie-potrzebuje", settle: 2)
+        app.tapElement("mini.name.sleep")
+        shot("imie-zrobi", settle: 2)
+        app.tapElement("mini.name.water")
+        shot("imie-koniec", settle: 1.2)
+    }
+
+    @MainActor
+    func testK_boxWordTomorrow() {
+        part = "k"
+        let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
+        app.openMiniGame("worryBox")
+        shot("pudelko-puste", settle: 1.2)
+        type("A co, jesli mnie zwolnia?", into: "mini.box.text", app)
+        app.tapElement("mini.box.next")
+        shot("pudelko-teraz", settle: 1.2)
+        app.tapElement("mini.box.now.no")
+        shot("pudelko-godzina", settle: 1.2)
+        app.tapElement("mini.box.hour")
+        shot("pudelko-zamkniete", settle: 2)
+        app.tapElement("mini.remind.no")
+        app.tapElement("mini.waiting.item")
+        app.tapElement("mini.box.open")
+        shot("pudelko-wrocilo", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("justSound")
+        shot("slowo-wybor", settle: 1.2)
+        app.tapElement("mini.sound.word.failure")
+        shot("slowo-start", settle: 1.2)
+        let word = app.node("mini.sound.word")
+        for _ in 0..<14 { word.tap() }
+        shot("slowo-rozpada", settle: 0.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("tomorrow")
+        shot("jutro-start", settle: 1.5)
+        app.tapElement("mini.tomorrow.example")
+        app.tapElement("mini.tomorrow.example")
+        shot("jutro-okna", settle: 1.5)
+        app.tapElement("mini.tomorrow.enough")
+        shot("jutro-spi", settle: 1.5)
+        app.tapElement("mini.remind.no")
+        app.tapElement("mini.waiting.item")
+        app.tapElement("mini.tomorrow.show")
+        shot("jutro-lista", settle: 1.5)
+    }
 }

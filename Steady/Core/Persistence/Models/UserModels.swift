@@ -24,6 +24,8 @@ final class UserProfile {
     var reminderShowsName: Bool = false
     /// "Do not ask me about food", chosen inside an activity.
     var skipsFoodQuestions: Bool = false
+    /// How the person wants to be called in "Po imieniu". Asked once, only there.
+    var calledName: String = ""
     var onboardingCompleted: Bool = false
     var createdAt: Date = Date()
 
@@ -45,6 +47,7 @@ final class UserProfile {
         journalPromptEnabled = true
         reminderShowsName = false
         skipsFoodQuestions = false
+        calledName = ""
         onboardingCompleted = false
         createdAt = Date()
     }
