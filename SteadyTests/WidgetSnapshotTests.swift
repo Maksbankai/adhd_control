@@ -77,7 +77,8 @@ struct WidgetSnapshotTests {
         #expect(snapshot.minis.map(\.id) == ["humming", "makesSense", "cutting"])
         #expect(snapshot.minis.first?.icon == "soundwave")
         for mini in snapshot.minis {
-            #expect(DeepLink(url: try #require(URL(string: "\(AppLink.scheme)://mini/\(mini.id)"))) != nil)
+            let url = try #require(URL(string: "\(AppLink.scheme)://mini/\(mini.id)"))
+            #expect(DeepLink(url: url) != nil)
         }
     }
 
@@ -95,7 +96,7 @@ struct WidgetSnapshotTests {
         snapshot.waiting = [try day(23, 18)]
         #expect(snapshot.waitingText(at: try day(23, 9), calendar: calendar) == "dziś o 18:00")
         #expect(snapshot.waitingText(at: try day(22, 23), calendar: calendar) == "jutro o 18:00")
-        #expect(snapshot.waitingText(at: try day(20, 9), calendar: calendar) == "23 gru o 18:00")
+        #expect(snapshot.waitingText(at: try day(20, 9), calendar: calendar) == "23 grudnia o 18:00")
         #expect(snapshot.waitingText(at: try day(23, 18), calendar: calendar) == "Już można")
         #expect(snapshot.waitingChanges(from: try day(20, 9), calendar: calendar)
             == [try day(20, 9), try day(22, 0), try day(23, 0), try day(23, 18)])

@@ -18,7 +18,7 @@ struct BookmarkView: View {
     @Environment(\.sensoryMode) private var sensoryMode
     @State private var step: Step
     @State private var place: String
-    @State private var move: String
+    @State private var firstMove: String
     @State private var draft = ""
     @State private var pull: CGFloat = 0
     @State private var isShut = false
@@ -32,7 +32,7 @@ struct BookmarkView: View {
         let lines = item.map { TextLines.split($0.text) } ?? []
         _itemID = State(initialValue: item?.id)
         _place = State(initialValue: lines.first ?? "")
-        _move = State(initialValue: lines.count > 1 ? lines[1] : "")
+        _firstMove = State(initialValue: lines.count > 1 ? lines[1] : "")
         _step = State(initialValue: item == nil ? .place : .back)
     }
 
@@ -40,7 +40,7 @@ struct BookmarkView: View {
         MiniSteps(step: stage) { stage in
             switch stage {
             case .place: ask("place", Self.places) { place = $0; step = .move }
-            case .move: ask("move", Self.moves) { move = $0; step = .pull }
+            case .move: ask("move", Self.moves) { firstMove = $0; step = .pull }
             // The same book is pulled and shut, so it stays in place.
             case .pull, .go: shut
             case .back: back
@@ -135,7 +135,7 @@ struct BookmarkView: View {
             isShut = true
             pull = 1
         }
-        itemID = MiniStore.putAside(nil, .bookmark, text: TextLines.join([place, move]), dueAt: Date(), context)
+        itemID = MiniStore.putAside(nil, .bookmark, text: TextLines.join([place, firstMove]), dueAt: Date(), context)
         flow.itemID = itemID
         Task {
             try? await Task.sleep(for: .milliseconds(calm ? 250 : 800))
@@ -156,8 +156,8 @@ struct BookmarkView: View {
     // MARK: Back
 
     private var back: some View {
-        MiniScreen(title: move.isEmpty ? place : L10n.f("mini.mark.back", move),
-                   subtitle: move.isEmpty ? nil : L10n.f("mini.mark.back.sub", place)) {
+        MiniScreen(title: firstMove.isEmpty ? place : L10n.f("mini.mark.back", firstMove),
+                   subtitle: firstMove.isEmpty ? nil : L10n.f("mini.mark.back.sub", place)) {
             BookView().frame(height: 250)
         } footer: {
             Button(L10n.tr("mini.mark.do")) {
@@ -165,7 +165,7 @@ struct BookmarkView: View {
                 itemID = nil
                 flow.itemID = nil
                 env.reminders.sync(context)
-                flow.finish(L10n.tr("mini.mark.end"), move.isEmpty ? place : move.capitalizedFirst, asks: false)
+                flow.finish(L10n.tr("mini.mark.end"), firstMove.isEmpty ? place : firstMove.capitalizedFirst, asks: false)
             }
             .buttonStyle(PillButtonStyle(kind: .primary))
             .accessibilityIdentifier("mini.mark.do")
@@ -236,7 +236,8 @@ struct BookView: View, Animatable {
             // Right half: cover, page, a few lines up to the place where the reading stopped.
             box(CGRect(x: 0, y: -112, width: 166, height: 232), 14, cover, context)
             box(CGRect(x: 0, y: -104, width: 158, height: 212), 8, page, context)
-            for (row, width) in [112.0, 96, 60].enumerated() {
+            let widths: [CGFloat] = [112, 96, 60]
+            for (row, width) in widths.enumerated() {
                 box(CGRect(x: 22, y: -76 + CGFloat(row) * 28, width: width, height: 7), 3.5, line, context)
             }
             // The left half turns around the spine: narrower and narrower, then its cover over the right half.

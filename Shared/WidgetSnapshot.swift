@@ -150,7 +150,7 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
         case 1: return String(format: strings.tomorrow, time)
         default:
             let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
-                .day().month(.abbreviated)
+                .day().month(.wide)
             return String(format: strings.otherDay, next.formatted(style), time)
         }
     }

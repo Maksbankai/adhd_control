@@ -20,12 +20,12 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
-  # A job that finds no free Mac within 15 minutes is cancelled. Apple silicon is the scarce kind, so at most
-  # two jobs ask for it at a time: the .ipa and the unit tests use Intel (same Xcode), screenshots come last.
+  # A job that finds no free Mac within 15 minutes is cancelled. Apple silicon is the scarce kind, so one
+  # job asks for it at a time: the others use Intel (same Xcode, slower), screenshots come last.
   test:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}  # pinned; macos-latest will move to macOS 27
-    timeout-minutes: 75
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +46,7 @@ jobs:
               -only-testing:SteadyUITests/MiniOrderUITests
           - name: Mini activities
             slug: mini
-            runner: macos-26
+            runner: macos-26-intel
             only: -only-testing:SteadyUITests/MiniUITests
     steps:
       - uses: actions/checkout@v7

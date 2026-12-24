@@ -46,7 +46,7 @@ struct MiniPickerTests {
                          .cutting, .onlyOne, .howLong, .bookmark, .rehearsal, .exactWord, .stayGood, .niceGuess])
         #expect(!calm.contains(.tomorrow))
         #expect(MiniPicker.candidates(.init(intensity: 1, hour: 23)).map(\.id).contains(.tomorrow))
-        #expect(MiniPicker.candidates(.init()).count == MiniCatalog.all.count)
+        #expect(MiniPicker.candidates(.init(hour: 22)).count == MiniCatalog.all.count)
     }
 
     private let three = [MiniGameID.slowerRhythm, .waitingRoom, .cutting].map(MiniCatalog.game)
@@ -67,10 +67,10 @@ struct MiniPickerTests {
         for _ in 0..<100 {
             var shown: [MiniGameID] = []
             for _ in MiniCatalog.all {
-                if let id = MiniPicker.pick(.init(), shown: shown, using: &rng) { shown.append(id) }
+                if let id = MiniPicker.pick(.init(hour: 22), shown: shown, using: &rng) { shown.append(id) }
             }
             #expect(Set(shown).count == MiniCatalog.all.count)
-            #expect(MiniPicker.pick(.init(), shown: shown, using: &rng) != shown.last)
+            #expect(MiniPicker.pick(.init(hour: 22), shown: shown, using: &rng) != shown.last)
         }
     }
 
@@ -517,7 +517,8 @@ struct MiniHurtTests {
             UIColor.orange.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 2400, height: 1600))
         }
-        let small = try #require(PhotoShrinker.jpeg(from: try #require(big.pngData())))
+        let png = try #require(big.pngData())
+        let small = try #require(PhotoShrinker.jpeg(from: png))
         let image = try #require(UIImage(data: small))
         #expect(max(image.size.width, image.size.height) * image.scale <= 900)
         #expect(small.count < 300_000)
@@ -525,7 +526,6 @@ struct MiniHurtTests {
     }
 }
 
-@MainActor
 @Suite("Mini: order and a calm minute")
 @MainActor
 struct MiniOrderTests {
@@ -604,6 +604,7 @@ struct MiniOrderTests {
 }
 
 @Suite("Mini: store and flow", .serialized)
+@MainActor
 struct MiniStoreTests {
     /// The context does not keep its container alive, so tests hold on to it.
     private func makeContainer() throws -> ModelContainer { try PersistenceController.makeContainer(inMemory: true) }

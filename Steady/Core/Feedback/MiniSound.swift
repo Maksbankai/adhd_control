@@ -142,7 +142,9 @@ extension MiniSound {
             seed = seed &* 1_664_525 &+ 1_013_904_223
             let p = Double(i) / Double(count)
             smooth += (Double(seed) / Double(UInt32.max) * 2 - 1 - smooth) * 0.45
-            return Float(smooth * min(1, Double(i) / (0.004 * rate)) * (1 - p) * (1 - p) * 0.2)
+            let attack = min(1, Double(i) / (0.004 * rate))
+            let decay = (1 - p) * (1 - p)
+            return Float(smooth * attack * decay * 0.2)
         }
     }
 
