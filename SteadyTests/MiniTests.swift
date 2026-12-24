@@ -254,7 +254,8 @@ struct PuzzleEngineTests {
     @Test func piecesNeverOverlapOrStickOut() {
         var rng = SeededGenerator(state: 8)
         var engine = PuzzleEngine(using: &rng)
-        #expect(!engine.put(0, at: PuzzleCell(x: 5, y: 0)))
+        let isPlaced = engine.put(0, at: PuzzleCell(x: 5, y: 0))
+        #expect(!isPlaced)
         #expect(engine.pieces[0].place == nil)
         for _ in 0..<2000 {
             let id = Int.random(in: 0..<engine.pieces.count, using: &rng)
