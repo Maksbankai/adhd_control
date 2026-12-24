@@ -22,6 +22,12 @@ enum MiniPaint {
     static let pieces = [0xF2875B, 0xFFC93C, 0x6FA8DC, 0x86BB84, 0xB58ADB, 0xEE9BB5].map { hex($0) }
     /// Weights on the scale: white words on them read at 4.5:1 or more.
     static let weights = [0xC2502B, 0x4F5BD5, 0x1B72A8, 0xB5486E, 0x8F6A00, 0x3B7F54].map { hex($0) }
+    /// Other reasons on the circle, next to the dark one.
+    static let reasons = [0x4C8DF6, 0x7C5CE0, 0x22A699, 0xF2A23A, 0xE877AE, 0x8AB547].map { hex($0) }
+    /// Two paints that make a third one where they lie on each other.
+    static let truths = [hex(0xFFB48A), hex(0x9CC8F2)]
+    static let lens = hex(0x262335)
+    static let record = hex(0xFF5A4D)
     static let string = hex(0xE0A100)
     static let stringTrail = hex(0x3E8F7F)
     static let ink = hex(0x2B2416)
@@ -166,13 +172,23 @@ struct ChipLayout: Layout {
 }
 
 struct ChipStyle: ButtonStyle {
+    /// Colour of the same thing in the picture.
+    var dot: Color?
+    var isOn = false
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        HStack(spacing: 8) {
+            if let dot {
+                Circle().strokeBorder(dot, lineWidth: isOn ? 8 : 3).frame(width: 16, height: 16)
+            }
+            configuration.label
+        }
             .font(TextRole.nunito(.bold, 17, .body))
             .foregroundStyle(Color.steady.textPrimary)
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: 48)
             .background(Color.steady.surfacePrimary.opacity(0.9), in: Capsule())
+            .overlay { Capsule().strokeBorder(Color.steady.textPrimary, lineWidth: isOn ? 2 : 0) }
             .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .calmAnimation(Motion.quick, value: configuration.isPressed)

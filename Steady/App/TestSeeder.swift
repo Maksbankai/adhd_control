@@ -43,6 +43,15 @@ enum TestSeeder {
         if launch.seed.contains("letterWaiting") {
             context.insert(ReturnItem(gameID: .waitingRoom, text: "Seeded letter", dueAt: Date().addingTimeInterval(3600)))
         }
+        for (seed, game, text) in [("noReplyReady", MiniGameID.noReply, ""), ("repairReady", .repair, "Today I will call")]
+        where launch.seed.contains(seed) {
+            context.insert(ReturnItem(gameID: game, text: text, dueAt: Date().addingTimeInterval(-60),
+                                      now: Date().addingTimeInterval(-3660)))
+        }
+        if launch.seed.contains("keepsakes") {
+            context.insert(Keepsake(person: "Ola", words: "Fajnie, że jesteś. Bez ciebie byłoby pusto.", photo: nil))
+            context.insert(Keepsake(person: "Kuba", words: "Dobrze się z tobą gada.", photo: nil))
+        }
         if launch.seed.contains("miniFavourites") {
             for game in [MiniGameID.waitingRoom, .cutting] { MiniStore.toggleFavourite(game, context) }
         }

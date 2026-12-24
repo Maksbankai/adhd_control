@@ -5,6 +5,8 @@ struct ResolvedCrisisInfo: Sendable, Equatable {
     var emergency: [CrisisDirectory.Number]
     /// Active lines with status verified or directory. Paused and unverified are never shown.
     var lines: [CrisisDirectory.Line]
+    /// Lines for violence at home. Only officially verified ones.
+    var violence: [CrisisDirectory.Line] = []
     /// findahelpline.com, always shown as the last option.
     var directoryURL: URL
     var isFallback: Bool
@@ -44,6 +46,7 @@ struct CrisisResolver: Sendable {
                 sources: country.sources,
                 note: hasVerified ? nil : directory.fallback.note)
             if !hasVerified { info.notePl = directory.fallback.notePl }
+            info.violence = (country.violence ?? []).filter { $0.active && $0.status == .verified }
             return info
         }
         var info = ResolvedCrisisInfo(region: code,

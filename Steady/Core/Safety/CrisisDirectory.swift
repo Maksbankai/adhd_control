@@ -48,6 +48,8 @@ struct CrisisDirectory: Codable, Sendable, Equatable {
         let lines: [Line]
         let sources: [String]
         let verifiedOn: String
+        /// Lines for people hurt by somebody close. Shown only where a person says so.
+        var violence: [Line]? = nil
     }
 
     struct Fallback: Codable, Sendable, Equatable {

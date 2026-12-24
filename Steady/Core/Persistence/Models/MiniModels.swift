@@ -123,6 +123,26 @@ enum MiniStore {
         waiting(context).first { $0.id == id }
     }
 
+    /// Puts something aside, or gives the same thing a new time. Returns its id.
+    static func putAside(_ id: UUID?, _ game: MiniGameID, text: String, dueAt: Date, now: Date = Date(),
+                         _ context: ModelContext) -> UUID {
+        let item: ReturnItem
+        if let id, let existing = self.item(id, context) {
+            item = existing
+            item.dueAt = dueAt
+            item.createdAt = now
+        } else {
+            item = ReturnItem(gameID: game, text: text, dueAt: dueAt, now: now)
+            context.insert(item)
+        }
+        try? context.save()
+        return item.id
+    }
+
+    static func forget(_ id: UUID?, _ context: ModelContext) {
+        if let id, let item = item(id, context) { remove(item, context) }
+    }
+
     static func remove(_ item: ReturnItem, _ context: ModelContext) {
         context.delete(item)
         try? context.save()
@@ -149,11 +169,18 @@ enum MiniStore {
         return ratings.max { $0.date < $1.date }?.value
     }
 
+    /// An empty album on a bad day would say "nobody" out loud, so the pearl leaves it out.
+    static func unavailable(_ context: ModelContext) -> Set<MiniGameID> {
+        let photos = (try? context.fetchCount(FetchDescriptor<Keepsake>(predicate: #Predicate { !$0.isHidden }))) ?? 0
+        return photos == 0 ? [.myPeople] : []
+    }
+
     static func pickerContext(_ context: ModelContext, strongOnly: Bool = false, now: Date = Date()) -> MiniPicker.Context {
         MiniPicker.Context(intensity: recentIntensity(context, now: now),
                            hour: Calendar.current.component(.hour, from: now),
                            recent: recent(context),
                            favourites: Set(favourites(context)),
+                           unavailable: unavailable(context),
                            strongOnly: strongOnly)
     }
 }

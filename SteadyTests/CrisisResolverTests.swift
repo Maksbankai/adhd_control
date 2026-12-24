@@ -29,6 +29,19 @@ struct CrisisResolverTests {
         #expect(shout?.textBody == "SHOUT")
     }
 
+    /// Checked on the operators' own pages on 2026-12-24.
+    @Test func violenceLinesStandApartFromTheCrisisLines() {
+        let numbers = ["PL": "800 120 002", "US": "800 799 7233", "GB": "0808 2000 247"]
+        for (region, number) in numbers {
+            let info = resolver.resolve(regionOverride: region, regionCode: nil)
+            #expect(info.violence.map(\.call) == [number])
+            #expect(info.violence.allSatisfy { $0.status == .verified })
+            #expect(!info.lines.contains { $0.call == number })
+        }
+        #expect(resolver.resolve(regionOverride: "UA", regionCode: nil).violence.isEmpty)
+        #expect(resolver.resolve(regionOverride: nil, regionCode: "ZZ").violence.isEmpty)
+    }
+
     @Test func ukraineHidesPausedLifelineAndFallsBackToDirectory() {
         let info = resolver.resolve(regionOverride: "UA", regionCode: nil)
         #expect(info.emergency.first?.number == "112")

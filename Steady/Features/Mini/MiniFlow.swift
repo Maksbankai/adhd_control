@@ -56,6 +56,8 @@ final class MiniFlow: Identifiable {
     var draftAtRisk = false
     /// Another activity that fits what came out of this one. Offered at the end instead of "once more".
     var suggestion: MiniGameID?
+    /// Help on top of the activity; the activity keeps waiting underneath.
+    var help: MiniHelp?
     /// 0–1: how far the background has cooled down.
     var cooling = 0.0
 
@@ -129,6 +131,7 @@ final class MiniFlow: Identifiable {
         last = game
         draftAtRisk = false
         suggestion = nil
+        help = nil
         cooling = 0
         phase = .playing(game)
         MiniStore.markPlayed(game, context)

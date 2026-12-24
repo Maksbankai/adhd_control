@@ -201,4 +201,85 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("mini.word.done")
         shot("slowo-koniec", settle: 1.2)
     }
+
+    @MainActor
+    private func type(_ words: String, into id: String, _ app: XCUIApplication) {
+        let field = app.node(id)
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "\(id) is missing")
+        field.tap()
+        field.typeText(words)
+    }
+
+    @MainActor
+    func testH_silenceCameraTruths() {
+        part = "h"
+        let app = launch(["-region", "PL", "-timeScale", "1"], language: nil)
+        app.openMiniGame("noReply")
+        shot("cisza-strach", settle: 1.2)
+        for reason in ["busy", "words", "forgot"] { app.tapElement("mini.silent.\(reason)") }
+        shot("cisza-powody", settle: 1.2)
+        app.tapElement("mini.silent.next")
+        shot("cisza-kiedy", settle: 1.2)
+        app.tapElement("mini.wait.when.hour")
+        shot("cisza-telefon", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("camera")
+        shot("kamera-pusta", settle: 1.2)
+        type("Wyszła bez słowa. Ma mnie dość. Trzasnęły drzwi.", into: "mini.camera.text", app)
+        app.tapElement("mini.camera.start")
+        shot("kamera-zdanie", settle: 1.5)
+        for answer in ["fact", "head", "fact"] {
+            app.tapElement("mini.camera.\(answer)")
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+        shot("kamera-film", settle: 1.2)
+        app.tapElement("mini.camera.done")
+        shot("kamera-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("twoTruths")
+        shot("prawdy-wybor", settle: 1.2)
+        app.tapElement("mini.truths.1")
+        shot("prawdy-ale", settle: 1.2)
+        app.tapElement("mini.truths.join")
+        shot("prawdy-i", settle: 1.2)
+        app.tapElement("mini.harm.link")
+        shot("pomoc-przemoc", settle: 1.2)
+        app.tapElement("mini.help.back")
+        app.tapElement("mini.truths.join")
+        XCTAssertTrue(app.waitFor("mini.rate.lighter"))
+        shot("prawdy-koniec", settle: 1.2)
+    }
+
+    @MainActor
+    func testI_peopleSentenceRepair() {
+        part = "i"
+        let app = launch(["-region", "PL", "-timeScale", "1", "-seed", "keepsakes"], language: nil)
+        app.openMiniGame("myPeople")
+        shot("ludzie-zdjecie", settle: 1.2)
+        app.tapElement("mini.people.photo")
+        shot("ludzie-slowa", settle: 1.5)
+        app.tapElement("mini.people.enough")
+        shot("ludzie-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("oneSentence")
+        shot("zdanie-kola", settle: 1.2)
+        app.tapElement("mini.sentence.this")
+        shot("zdanie-gotowe", settle: 1.2)
+        app.tapElement("mini.sentence.good")
+        shot("zdanie-koniec", settle: 1.2)
+        app.tapElement("mini.close")
+
+        app.openMiniGame("repair")
+        shot("naprawa-co", settle: 1.2)
+        app.tapElement("mini.repair.what.1")
+        shot("naprawa-moje", settle: 1.2)
+        app.tapElement("mini.repair.mine.1")
+        app.tapElement("mini.repair.fix.1")
+        shot("naprawa-cala", settle: 2.5)
+        app.tapElement("mini.repair.remind")
+        shot("naprawa-kiedy", settle: 1.2)
+    }
 }

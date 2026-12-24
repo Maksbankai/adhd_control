@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "2026-12-10",
+  "dataVersion": "2026-12-24",
   "fallback": {
     "emergency": [
       {
@@ -37,7 +37,21 @@
           "status": "verified"
         }
       ],
+      "violence": [
+        {
+          "name": "National Domestic Violence Hotline",
+          "call": "800 799 7233",
+          "text": "88788",
+          "textBody": "START",
+          "hours": "24/7",
+          "note": "Free and confidential",
+          "notePl": "Bezpłatnie i poufnie",
+          "active": true,
+          "status": "verified"
+        }
+      ],
       "sources": [
+        "https://www.thehotline.org/",
         "https://www.nimh.nih.gov/health/find-help"
       ],
       "verifiedOn": "2026-12-09"
@@ -121,7 +135,21 @@
           "notePl": "Wyślij SMS o treści SHOUT na 85258. Bezpłatnie"
         }
       ],
+      "violence": [
+        {
+          "name": "National Domestic Abuse Helpline (Refuge)",
+          "call": "0808 2000 247",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free. For women",
+          "notePl": "Bezpłatnie. Dla kobiet",
+          "active": true,
+          "status": "verified"
+        }
+      ],
       "sources": [
+        "https://www.nationaldahelpline.org.uk/",
         "https://www.samaritans.org/how-we-can-help/contact-samaritan/",
         "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
         "https://giveusashout.org/"
@@ -571,7 +599,22 @@
           "notePl": "Dla osób dorosłych. Bezpłatnie. Prowadzi Fundacja ITAKA."
         }
       ],
+      "violence": [
+        {
+          "name": "Niebieska Linia, helpline for people experiencing violence at home",
+          "namePl": "Niebieska Linia, dla osób doznających przemocy w domu",
+          "call": "800 120 002",
+          "text": null,
+          "textBody": null,
+          "hours": "24/7",
+          "note": "Free",
+          "notePl": "Bezpłatnie",
+          "active": true,
+          "status": "verified"
+        }
+      ],
       "sources": [
+        "https://niebieskalinia.info/",
         "https://www.gov.pl/web/numer-alarmowy-112",
         "https://www.gov.pl/web/zdrowie/gdzie-uzyskac-pomoc-psychologiczna-i-psychiatryczna",
         "https://www.gov.pl/web/cyfryzacja/dwie-linie-pomocy-jeden-cel-rusza-ogolnopolska-kampania-ministerstwa-cyfryzacji",

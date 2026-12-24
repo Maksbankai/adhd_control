@@ -383,12 +383,193 @@ final class MiniUITests: SteadyUITestCase {
     func test48_everyActivityCanBeLeftAtOnceWithoutQuestions() {
         let app = launch()
         app.openMiniList()
-        for id in ["puzzle", "humming", "quietRoom", "colderWarmer", "extraWeight", "makesSense", "exactWord"] {
+        for id in ["puzzle", "humming", "quietRoom", "colderWarmer", "extraWeight", "makesSense", "exactWord",
+                   "noReply", "camera", "twoTruths", "myPeople", "oneSentence", "repair"] {
             app.tapElement("mini.row.\(id)")
             XCTAssertTrue(app.waitFor("mini.title"), "\(id) did not open")
             app.tapElement("mini.close")
             XCTAssertTrue(app.waitFor("mini.row.\(id)"), "\(id) did not close")
         }
+    }
+
+    @MainActor
+    private func type(_ words: String, into id: String, _ app: XCUIApplication) {
+        let field = app.node(id)
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "\(id) is missing")
+        field.tap()
+        field.typeText(words)
+    }
+
+    @MainActor
+    func test50_silenceGetsOtherReasonsAndATimeToLook() {
+        let app = launch()
+        app.openMiniGame("noReply")
+        XCTAssertFalse(app.node("mini.silent.next").isEnabled, "One reason is not enough to go on")
+        for reason in ["busy", "asleep", "forgot"] { app.tapElement("mini.silent.\(reason)") }
+        XCTAssertTrue(app.node("mini.silent.pie").label.contains("4"))
+        app.tapElement("mini.silent.forgot")
+        XCTAssertTrue(app.node("mini.silent.pie").label.contains("3"), "A reason cannot be taken back")
+        app.tapElement("mini.silent.next")
+        app.tapElement("mini.wait.when.hour")
+        app.tapElement("mini.remind.no")
+
+        app.tapElement("mini.waiting.item")
+        app.tapElement("mini.silent.now")
+        app.tapElement("mini.silent.answered")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.noReply"))
+        XCTAssertFalse(app.node("mini.waiting.item").exists, "It is still waiting")
+    }
+
+    @MainActor
+    func test51_stillSilentAndFearForSomebodysLife() {
+        let app = launch(["-seed", "noReplyReady"])
+        app.tapElement("home.waiting")
+        app.tapElement("mini.silent.still")
+        app.tapElement("mini.silent.stop")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("home.emergency"))
+        XCTAssertFalse(app.node("home.waiting").exists)
+
+        app.openMiniGame("noReply")
+        app.tapElement("mini.silent.busy")
+        app.tapElement("mini.silent.life")
+        XCTAssertTrue(app.waitFor("mini.help.emergency"))
+        app.tapElement("mini.help.back")
+        XCTAssertTrue(app.node("mini.silent.pie").label.contains("2"), "The choice was lost")
+    }
+
+    @MainActor
+    func test52_onlyWhatTheCameraSawStaysOnTheFilm() {
+        let app = launch()
+        app.openMiniGame("camera")
+        type("She left early. She hates me. She said nothing", into: "mini.camera.text", app)
+        app.tapElement("mini.camera.start")
+        let card = app.node("mini.camera.card")
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.6)
+        let from = card.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 170, dy: 0)))
+        XCTAssertTrue(app.waitForLabel("mini.title", "And this?"), "The card does not follow the finger")
+        Thread.sleep(forTimeInterval: 0.6)
+        app.tapElement("mini.camera.head")
+        Thread.sleep(forTimeInterval: 0.6)
+        app.tapElement("mini.camera.fact")
+        XCTAssertTrue(app.waitFor("mini.camera.done"))
+        XCTAssertTrue(app.staticTexts["She left early."].exists)
+        XCTAssertFalse(app.staticTexts["She hates me."].exists, "A thought got onto the film")
+        app.tapElement("mini.camera.done")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.camera"))
+    }
+
+    @MainActor
+    func test53_twoTruthsAreHeldTogether() {
+        let app = launch()
+        app.openMiniGame("twoTruths")
+        app.tapElement("mini.truths.1")
+        let circles = app.node("mini.truths.circles")
+        XCTAssertTrue(circles.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.6)
+        circles.tap()
+        XCTAssertTrue(app.waitForLabel("mini.title", "Now bring them together"))
+        circles.press(forDuration: 1)
+        XCTAssertFalse(app.node("mini.rate.lighter").exists, "A moment is not enough")
+        circles.press(forDuration: 4)
+        XCTAssertTrue(app.waitForLabel("mini.title", "I love this person and I am angry with them."))
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.twoTruths"))
+    }
+
+    @MainActor
+    func test54_beingHurtLeadsToHelpAndNothingIsLost() {
+        let app = launch(["-region", "PL"])
+        app.openMiniGame("twoTruths")
+        app.tapElement("mini.truths.own")
+        type("I miss him", into: "mini.truths.own.a", app)
+        type("I am afraid", into: "mini.truths.own.b", app)
+        app.tapElement("mini.harm.link")
+        XCTAssertTrue(app.waitFor("mini.help.emergency"))
+        XCTAssertTrue(app.waitFor("mini.help.violence"), "No line for violence at home")
+        app.tapElement("mini.help.back")
+        app.tapElement("mini.truths.next")
+        app.tapElement("mini.truths.join")
+        app.tapElement("mini.truths.join")
+        XCTAssertTrue(app.waitForLabel("mini.title", "I miss him and I am afraid."))
+    }
+
+    @MainActor
+    func test55_wordsAreKeptTurnedHiddenAndDeleted() {
+        let app = launch()
+        app.openMiniGame("myPeople")
+        app.tapElement("mini.people.add")
+        type("Sam", into: "mini.people.who", app)
+        type("You are easy to talk to", into: "mini.people.what", app)
+        app.tapElement("mini.people.save")
+        app.tapElement("mini.people.photo")
+        let photo = app.node("mini.people.photo")
+        XCTAssertTrue(photo.label.contains("easy to talk to"), "The photo does not turn")
+
+        app.tapElement("mini.people.more")
+        app.buttons["Put away for a while: Sam"].firstMatch.tap()
+        XCTAssertTrue(app.waitForLabel("mini.title", "All photos are put away now"))
+        app.tapElement("mini.people.showHidden")
+        XCTAssertTrue(app.waitFor("mini.people.photo"))
+
+        app.tapElement("mini.people.more")
+        app.buttons["Delete this photo and words"].firstMatch.tap()
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 10), "Deleted without asking")
+        delete.tap()
+        XCTAssertTrue(app.waitForLabel("mini.title", "Here you collect kind words from your people"))
+        XCTAssertFalse(app.node("mini.people.showHidden").exists)
+    }
+
+    @MainActor
+    func test56_threeWheelsMakeOneSentence() {
+        let app = launch()
+        app.openMiniGame("oneSentence")
+        let wheel = app.pickerWheels.element(boundBy: 0)
+        XCTAssertTrue(wheel.waitForExistence(timeout: 10))
+        wheel.adjust(toPickerWheelValue: "you see it differently")
+        app.tapElement("mini.sentence.this")
+        XCTAssertTrue(app.waitFor("mini.sentence.text"))
+        XCTAssertEqual(app.valueOf("mini.sentence.text"),
+                       "I understand that you see it differently, and those words hurt me. Can we talk this evening?")
+        app.tapElement("mini.copy")
+        XCTAssertTrue(app.waitForLabel("mini.copy", "Copied for 10 minutes"))
+        app.tapElement("mini.sentence.good")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.oneSentence"))
+    }
+
+    @MainActor
+    func test57_apologyIsPutTogetherAndThePromiseComesBack() {
+        let app = launch(["-seed", "repairReady"])
+        app.tapElement("home.waiting")
+        app.tapElement("mini.repair.kept")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("home.emergency"))
+        XCTAssertFalse(app.node("home.waiting").exists, "The promise is still waiting")
+
+        app.openMiniGame("repair")
+        app.tapElement("mini.repair.what.1")
+        app.tapElement("mini.repair.mine.2")
+        type("I will call today", into: "mini.repair.own", app)
+        app.tapElement("mini.repair.next")
+        XCTAssertTrue(app.waitFor("mini.repair.text"))
+        let words = app.valueOf("mini.repair.text") ?? ""
+        XCTAssertTrue(words.hasPrefix("Yesterday I lost my temper") && words.hasSuffix("I will call today."), words)
+        app.tapElement("mini.repair.remind")
+        app.tapElement("mini.wait.when.hour")
+        app.tapElement("mini.remind.no")
+        XCTAssertTrue(app.waitFor("mini.waiting.item"))
     }
 }
 

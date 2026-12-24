@@ -2,6 +2,7 @@ import Foundation
 import SwiftData
 import SwiftUI
 import Testing
+import UIKit
 @testable import Steady
 
 /// Reproducible randomness (SplitMix64).
@@ -41,7 +42,7 @@ struct MiniPickerTests {
 
     @Test func aKnownRatingLimitsToActivitiesMadeForIt() {
         let calm = MiniPicker.candidates(.init(intensity: 1)).map(\.id)
-        #expect(calm == [.cutting, .exactWord])
+        #expect(calm == [.noReply, .camera, .twoTruths, .oneSentence, .repair, .cutting, .exactWord])
         #expect(MiniPicker.candidates(.init()).count == MiniCatalog.all.count)
     }
 
@@ -335,6 +336,90 @@ struct MiniWordsTests {
     }
 }
 
+@Suite("Mini: people who hurt")
+@MainActor
+struct MiniHurtTests {
+
+    @Test func aStoryFallsIntoSentences() {
+        #expect(CameraStory.sentences(from: "He left. He hates me!") == ["He left.", "He hates me!"])
+        #expect(CameraStory.sentences(from: "  \n ").isEmpty)
+        #expect(CameraStory.sentences(from: String(repeating: "A b c. ", count: 30)).count <= 6)
+    }
+
+    @Test func butIsFoundOnlyAsAWord() {
+        #expect(RepairText.hasBut("Przepraszam, ale to przez ciebie"))
+        #expect(RepairText.hasBut("Sorry, but you started"))
+        #expect(!RepairText.hasBut("Dalej to naprawiam"))
+        #expect(!RepairText.hasBut("The button fell off"))
+    }
+
+    @Test func everyPartOfTheApologyIsASentence() {
+        #expect(RepairText.sentence("I shouted ") == "I shouted.")
+        #expect(RepairText.sentence("I shouted!") == "I shouted!")
+    }
+
+    @Test func eveningIsOfferedOnlyWhileItIsStillAhead() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Warsaw"))
+        func at(_ hour: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: hour)))
+        }
+        #expect(try WaitChoice.phone(at(12), calendar: calendar) == [.halfHour, .hour, .evening])
+        #expect(try WaitChoice.phone(at(21), calendar: calendar) == [.halfHour, .hour, .morning])
+        #expect(try WaitChoice.phone(at(1), calendar: calendar) == [.halfHour, .hour, .morning])
+        #expect(try WaitChoice.promise(at(12), calendar: calendar) == [.hour, .evening, .morning])
+        #expect(try WaitChoice.promise(at(19), calendar: calendar) == [.hour, .morning])
+        #expect(try WaitChoice.evening.date(from: at(12), calendar: calendar) == at(20))
+    }
+
+    @Test func everySentenceOnTheWheelsReadsWhole() {
+        for language in [AppLanguage.pl, .en] {
+            var all = Set<String>()
+            for you in 1...OneSentenceView.options {
+                for me in 1...OneSentenceView.options {
+                    for we in 1...OneSentenceView.options {
+                        let sentence = OneSentenceView.sentence([you, me, we], language)
+                        #expect(!sentence.contains("mini.") && !sentence.contains("%"))
+                        #expect(sentence.hasSuffix("?"))
+                        all.insert(sentence)
+                    }
+                }
+            }
+            #expect(all.count == 125)
+        }
+        #expect(OneSentenceView.sentence([1, 1, 1], .pl)
+                == "Rozumiem, że masz dużo na głowie, a mnie zabolały te słowa. Czy możemy pogadać wieczorem?")
+    }
+
+    @Test func textsPutTogetherFromPartsAllExist() {
+        var keys = NoReplyView.reasons.map { "mini.silent.\($0)" }
+        keys += (1...TwoTruthsView.pairs).flatMap { ["mini.truths.\($0).a", "mini.truths.\($0).b"] }
+        keys += RepairView.parts.flatMap { ["mini.repair.\($0)", "mini.repair.\($0).sub", "mini.repair.\($0).1", "mini.repair.\($0).2"] }
+        keys += WaitChoice.allCases.map { "mini.wait.when.\($0.rawValue)" }
+        for key in keys {
+            #expect(L10n.tr(key, .pl) != key && L10n.tr(key, .en) != key, "missing \(key)")
+        }
+        // The app's own apologies follow its own advice.
+        for part in RepairView.parts {
+            for number in 1...2 { #expect(!RepairText.hasBut(L10n.tr("mini.repair.\(part).\(number)", .pl))) }
+        }
+    }
+
+    @Test func aPhotoGetsSmallAndLosesItsPlace() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 2400, height: 1600), format: format).image { context in
+            UIColor.orange.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2400, height: 1600))
+        }
+        let small = try #require(PhotoShrinker.jpeg(from: try #require(big.pngData())))
+        let image = try #require(UIImage(data: small))
+        #expect(max(image.size.width, image.size.height) * image.scale <= 900)
+        #expect(small.count < 300_000)
+        #expect(PhotoShrinker.jpeg(from: Data([1, 2, 3])) == nil)
+    }
+}
+
 @MainActor
 @Suite("Mini: store and flow", .serialized)
 struct MiniStoreTests {
@@ -429,6 +514,38 @@ struct MiniStoreTests {
         #expect(flow.suggestion == nil)
     }
 
+    @Test func anEmptyAlbumIsNeverOffered() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        #expect(MiniStore.unavailable(context) == [.myPeople])
+        let keepsake = Keepsake(person: "Sam", words: "a", photo: nil)
+        context.insert(keepsake)
+        #expect(MiniStore.unavailable(context).isEmpty)
+        keepsake.isHidden = true
+        try context.save()
+        #expect(MiniStore.unavailable(context) == [.myPeople])
+    }
+
+    @Test func puttingTheSameThingAsideTwiceOnlyMovesItsTime() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let first = Date().addingTimeInterval(1800), later = Date().addingTimeInterval(3600)
+        let id = MiniStore.putAside(nil, .noReply, text: "", dueAt: first, context)
+        #expect(MiniStore.putAside(id, .noReply, text: "", dueAt: later, context) == id)
+        #expect(try context.fetch(FetchDescriptor<ReturnItem>()).map(\.dueAt) == [later])
+        MiniStore.forget(id, context)
+        MiniStore.forget(id, context)
+        #expect(try context.fetchCount(FetchDescriptor<ReturnItem>()) == 0)
+    }
+
+    @Test func helpClosesWithTheNextActivity() throws {
+        let container = try makeContainer()
+        let flow = MiniFlow(.game(.twoTruths), context: container.mainContext)
+        flow.help = .harm
+        flow.play(.humming)
+        #expect(flow.help == nil)
+    }
+
     @Test func veryStrongSkipsTheChoice() throws {
         let container = try makeContainer()
         let flow = MiniFlow(.draw, context: container.mainContext)
@@ -492,6 +609,7 @@ struct MiniStoreTests {
         let context = container.mainContext
         MiniStore.toggleFavourite(.cutting, context)
         _ = letter(context, due: Date())
+        context.insert(Keepsake(person: "Sam", words: "a", photo: Data([1])))
         context.insert(JournalEntry(intensity: 3))
         context.insert(TriggerItem(name: "a"))
         context.insert(ToolkitItem(kind: ToolkitItem.planKind))
@@ -522,7 +640,7 @@ struct MiniStoreTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("Steady.store")
-        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self]
+        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self]
         do {
             let older = Schema(PersistenceController.modelTypes.filter { type in !added.contains { $0 == type } })
             let container = try ModelContainer(for: older, configurations: ModelConfiguration("Steady", schema: older, url: url))

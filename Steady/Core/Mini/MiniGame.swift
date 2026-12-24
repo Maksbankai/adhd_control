@@ -11,6 +11,7 @@ enum MiniMoment: String, CaseIterable, Sendable {
 enum MiniGameID: String, CaseIterable, Codable, Sendable, Identifiable {
     case slowerRhythm, puzzle, humming, quietRoom, colderWarmer
     case waitingRoom, extraWeight
+    case noReply, camera, twoTruths, myPeople, oneSentence, repair
     case makesSense
     case cutting
     case exactWord
@@ -47,6 +48,12 @@ enum MiniCatalog {
         MiniGame(id: .colderWarmer, moment: .burst, range: 4...10, icon: "temperature", colours: (0xA9D8F4, 0xFFC69A)),
         MiniGame(id: .waitingRoom, moment: .urge, range: 3...6, icon: "letter", colours: (0xF7D6CF, 0xFBEAE2)),
         MiniGame(id: .extraWeight, moment: .urge, range: 2...6, icon: "justice-scale", colours: (0xCFE6C2, 0xEAF4E0)),
+        MiniGame(id: .noReply, moment: .hurt, range: 1...3, icon: "chat-round-dots", colours: (0xD9D5F2, 0xEEECFA)),
+        MiniGame(id: .camera, moment: .hurt, range: 1...3, icon: "videocamera-record", colours: (0xCFCBE2, 0xE9E6F3)),
+        MiniGame(id: .twoTruths, moment: .hurt, range: 1...5, icon: "infinity", colours: (0xFFE6D6, 0xE6F0FB)),
+        MiniGame(id: .myPeople, moment: .hurt, range: 3...6, icon: "gallery-favourite", colours: (0xF0DFC4, 0xF9F0E1)),
+        MiniGame(id: .oneSentence, moment: .hurt, range: 0...6, icon: "chat-round-quote", colours: (0xC4D8FB, 0xE4EDFD)),
+        MiniGame(id: .repair, moment: .hurt, range: 0...4, icon: "tea-cup", colours: (0xBFE0DB, 0xE4F3F0)),
         MiniGame(id: .makesSense, moment: .loop, range: 2...6, icon: "sticker-smile-circle", colours: (0xFBE08A, 0xFFF0BF)),
         MiniGame(id: .cutting, moment: .stuck, range: 0...5, icon: "scissors", colours: (0xFCE7C4, 0xFFF4DF)),
         MiniGame(id: .exactWord, moment: .calm, range: 0...6, icon: "compass", colours: (0xF3E4E8, 0xFAF1EE)),

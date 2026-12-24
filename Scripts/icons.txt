@@ -104,3 +104,10 @@ temperature-bold-duotone
 justice-scale-bold-duotone
 sticker-smile-circle-bold-duotone
 compass-bold-duotone
+chat-round-dots-bold-duotone
+videocamera-record-bold-duotone
+infinity-bold-duotone
+gallery-favourite-bold-duotone
+chat-round-quote-bold-duotone
+tea-cup-bold-duotone
+user-heart-bold-duotone

@@ -13,7 +13,7 @@ struct MiniHost: View {
     @State private var confirmClose = false
     @State private var savedHint = 0
 
-    private var paused: Bool { scenePhase != .active || env.router.cover != nil }
+    private var paused: Bool { scenePhase != .active || env.router.cover != nil || flow.help != nil }
 
     var body: some View {
         ZStack {
@@ -23,7 +23,15 @@ struct MiniHost: View {
                     // Steps of a game animate inside it; here only whole phases change.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .opacity(flow.help == nil ? 1 : 0)
+            .allowsHitTesting(flow.help == nil)
+            .accessibilityHidden(flow.help != nil)
+            if let help = flow.help {
+                MiniHelpView(help: help) { flow.help = nil }
+                    .transition(.opacity)
+            }
         }
+        .calmAnimation(Motion.gentle, value: flow.help)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .environment(flow)
         .environment(\.miniPaused, paused)
@@ -65,6 +73,12 @@ struct MiniHost: View {
             case .colderWarmer: ColderWarmerView()
             case .waitingRoom: WaitingRoomView(item: waitingItem)
             case .extraWeight: ExtraWeightView()
+            case .noReply: NoReplyView(item: waitingItem)
+            case .camera: CameraView()
+            case .twoTruths: TwoTruthsView()
+            case .myPeople: MyPeopleView()
+            case .oneSentence: OneSentenceView()
+            case .repair: RepairView(item: waitingItem)
             case .makesSense: MakesSenseView()
             case .cutting: CuttingView(item: waitingItem)
             case .exactWord: ExactWordView()
@@ -458,6 +472,12 @@ struct MiniKeepsake: View {
             case .quietRoom: RoomView(off: Set(RoomThing.allCases)).frame(width: 210)
             case .colderWarmer: ColderWarmerKeepsake()
             case .extraWeight: WeightScale().frame(height: 220)
+            case .noReply: PhoneFaceDown().frame(height: 210)
+            case .camera: Viewfinder().frame(width: 260)
+            case .twoTruths: TruthCircles(together: 1)
+            case .myPeople: Polaroid(keepsake: nil).frame(height: 230).rotationEffect(.degrees(-4))
+            case .oneSentence: SpeechKeepsake()
+            case .repair: BowlView().frame(height: 190)
             case .makesSense: MakesSenseKeepsake()
             case .waitingRoom: EnvelopeView(isOpen: true).frame(width: 220, height: 150)
             case .cutting: LoafView(cuts: 3, cutsBefore: 3).frame(height: 190)

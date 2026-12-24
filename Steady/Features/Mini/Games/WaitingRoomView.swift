@@ -1,7 +1,5 @@
 import SwiftData
 import SwiftUI
-import UIKit
-import UniformTypeIdentifiers
 
 /// 7. Poczekalnia. Write it as it is, let it wait, decide later. Nothing is ever sent from here.
 /// The letter is saved the moment it starts to wait and deleted as soon as the person decides.
@@ -99,19 +97,7 @@ struct WaitingRoomView: View {
         MiniScreen(title: L10n.tr("mini.wait.when")) {
             EnvelopeView().frame(width: 260, height: 176)
         } footer: {
-            ForEach(WaitChoice.allCases) { choice in
-                Button { wait(choice) } label: {
-                    HStack {
-                        Text(L10n.tr("mini.wait.when.\(choice.rawValue)"))
-                        Spacer()
-                        Text(MiniTime.when(choice.date(from: Date())))
-                            .font(TextRole.nunito(.medium, 15, .subheadline))
-                            .foregroundStyle(Color.steady.textPrimary.opacity(0.75))
-                    }
-                }
-                .buttonStyle(MiniRowStyle())
-                .accessibilityIdentifier("mini.wait.when.\(choice.rawValue)")
-            }
+            WaitChoiceRows(choices: WaitChoice.letter) { wait($0) }
         }
     }
 
@@ -119,15 +105,7 @@ struct WaitingRoomView: View {
         let now = Date()
         dueAt = choice.date(from: now)
         createdAt = now
-        if let itemID, let item = MiniStore.item(itemID, context) {
-            item.dueAt = dueAt
-            item.createdAt = now
-        } else {
-            let item = ReturnItem(gameID: .waitingRoom, text: text.trimmed, dueAt: dueAt, now: now)
-            context.insert(item)
-            itemID = item.id
-        }
-        try? context.save()
+        itemID = MiniStore.putAside(itemID, .waitingRoom, text: text.trimmed, dueAt: dueAt, now: now, context)
         flow.itemID = itemID
         step = .waiting
     }
@@ -164,7 +142,7 @@ struct WaitingRoomView: View {
                 step = .trash
             }
             row("mini.wait.copy") {
-                Self.copy(text)
+                MiniClipboard.copy(text)
                 forget()
                 flow.finish(L10n.tr("mini.wait.copied"), L10n.tr("mini.wait.copied.sub"))
             }
@@ -201,7 +179,7 @@ struct WaitingRoomView: View {
         } footer: {
             Button(L10n.tr("mini.wait.rewrite.copy")) {
                 focused = false
-                Self.copy(calmer.trimmed)
+                MiniClipboard.copy(calmer.trimmed)
                 forget()
                 flow.finish(L10n.tr("mini.wait.rewritten"), L10n.tr("mini.wait.rewritten.sub"))
             }
@@ -228,16 +206,32 @@ struct WaitingRoomView: View {
 
     /// The decision is made, so the words are not kept any longer.
     private func forget() {
-        if let itemID, let item = MiniStore.item(itemID, context) { MiniStore.remove(item, context) }
+        MiniStore.forget(itemID, context)
         itemID = nil
         flow.itemID = nil
         env.reminders.sync(context)
     }
+}
 
-    /// This phone only, and gone from the clipboard after ten minutes.
-    private static func copy(_ words: String) {
-        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: words]],
-                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(600)])
+/// When something should come back, each with its hour.
+struct WaitChoiceRows: View {
+    let choices: [WaitChoice]
+    let onPick: (WaitChoice) -> Void
+
+    var body: some View {
+        ForEach(choices) { choice in
+            Button { onPick(choice) } label: {
+                HStack {
+                    Text(L10n.tr("mini.wait.when.\(choice.rawValue)"))
+                    Spacer()
+                    Text(MiniTime.when(choice.date(from: Date())))
+                        .font(TextRole.nunito(.medium, 15, .subheadline))
+                        .foregroundStyle(Color.steady.textPrimary.opacity(0.75))
+                }
+            }
+            .buttonStyle(MiniRowStyle())
+            .accessibilityIdentifier("mini.wait.when.\(choice.rawValue)")
+        }
     }
 }
 
