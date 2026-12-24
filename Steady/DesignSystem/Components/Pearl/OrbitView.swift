@@ -45,6 +45,8 @@ struct OrbitView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
+    @Environment(\.ambientPaused) private var ambientPaused
+    @Environment(\.lowPower) private var lowPower
     @State private var offset: CGSize = .zero
     @State private var stretch: CGFloat = 0
     @State private var stretchAngle: Double = 0
@@ -56,13 +58,14 @@ struct OrbitView: View {
     @State private var center: CGPoint = .zero
 
     private var calm: Bool { reduceMotion || sensoryMode }
+    private var still: Bool { calm || ambientPaused || frozenAngle != nil || scattered || launchingIndex != nil }
     private var side: CGFloat { radius * 2 + 84 }
     private static let secondsPerTurn = 180.0
     private static let enterHot: CGFloat = 70
     private static let leaveHot: CGFloat = 100
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: calm || frozenAngle != nil || scattered || launchingIndex != nil)) { context in
+        TimelineView(.animation(minimumInterval: Motion.ambientFrame(lowPower: lowPower), paused: still)) { context in
             let angle = orbitAngle(at: context.date)
             let away = scattered || launchingIndex != nil
             ZStack {

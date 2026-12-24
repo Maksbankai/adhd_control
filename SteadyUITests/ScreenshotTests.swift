@@ -433,4 +433,11 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("mini.nice.that")
         shot("milo-wynik", settle: 2)
     }
+
+    @MainActor
+    func testN_widgets() {
+        part = "n"
+        _ = launch(["-widgetGallery", "-region", "PL", "-seed", "letterWaiting,miniFavourites"], language: nil)
+        shot("widzety", settle: 1.5)
+    }
 }

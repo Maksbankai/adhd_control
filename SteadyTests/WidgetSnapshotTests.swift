@@ -51,6 +51,66 @@ struct WidgetSnapshotTests {
         #expect(snapshot.strings.calmTitle == "I need to calm down")
     }
 
+    @Test func waitingShowsOnlyWhenNeverWhat() throws {
+        let container = try PersistenceController.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let soon = Date().addingTimeInterval(3600)
+        context.insert(ReturnItem(gameID: .worryBox, text: "PRIVATE WORRY", dueAt: soon.addingTimeInterval(7200)))
+        context.insert(ReturnItem(gameID: .waitingRoom, text: "PRIVATE LETTER", dueAt: soon))
+        try context.save()
+
+        let snapshot = WidgetSnapshotWriter.makeSnapshot(context: context, language: .pl)
+        #expect(snapshot.waiting == [soon])
+        let json = String(decoding: try snapshot.encoded(), as: UTF8.self)
+        #expect(!json.contains("PRIVATE"))
+        #expect(!json.contains("waitingRoom"))
+    }
+
+    @Test func firstThreeFavouriteActivitiesInOrder() throws {
+        let container = try PersistenceController.makeContainer(inMemory: true)
+        let context = container.mainContext
+        for id in [MiniGameID.cutting, .puzzle, .humming, .makesSense] { MiniStore.toggleFavourite(id, context) }
+        let order: [MiniGameID] = [.humming, .makesSense, .cutting, .puzzle]
+        MiniStore.reorderFavourites(order, context)
+
+        let snapshot = WidgetSnapshotWriter.makeSnapshot(context: context, language: .pl)
+        #expect(snapshot.minis.map(\.id) == ["humming", "makesSense", "cutting"])
+        #expect(snapshot.minis.first?.icon == "soundwave")
+        for mini in snapshot.minis {
+            #expect(DeepLink(url: try #require(URL(string: "\(AppLink.scheme)://mini/\(mini.id)"))) != nil)
+        }
+    }
+
+    /// The widget turns "tomorrow" into "today" and then "ready" without the app.
+    @Test func waitingTextFollowsTheClock() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Warsaw"))
+        func day(_ day: Int, _ hour: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)))
+        }
+        var snapshot = WidgetSnapshot.fallback(languageCode: "pl")
+        #expect(snapshot.waitingText(at: try day(20, 9), calendar: calendar) == nil)
+        #expect(snapshot.waitingChanges(from: try day(20, 9), calendar: calendar).count == 1)
+
+        snapshot.waiting = [try day(23, 18)]
+        #expect(snapshot.waitingText(at: try day(23, 9), calendar: calendar) == "dziś o 18:00")
+        #expect(snapshot.waitingText(at: try day(22, 23), calendar: calendar) == "jutro o 18:00")
+        #expect(snapshot.waitingText(at: try day(20, 9), calendar: calendar) == "23 gru o 18:00")
+        #expect(snapshot.waitingText(at: try day(23, 18), calendar: calendar) == "Już można")
+        #expect(snapshot.waitingChanges(from: try day(20, 9), calendar: calendar)
+            == [try day(20, 9), try day(22, 0), try day(23, 0), try day(23, 18)])
+        #expect(snapshot.waitingChanges(from: try day(24, 9), calendar: calendar) == [try day(24, 9)])
+    }
+
+    /// The app writes the strings and the widget has its own copy for the first minutes: they must match.
+    @Test func fallbackStringsMatchTheApp() throws {
+        let context = try PersistenceController.makeContainer(inMemory: true).mainContext
+        for language in [AppLanguage.pl, .en] {
+            let written = WidgetSnapshotWriter.makeSnapshot(context: context, language: language).strings
+            #expect(written == WidgetSnapshot.fallback(languageCode: language.rawValue).strings)
+        }
+    }
+
     @Test func readsAppGroupsFromProvisioningProfile() {
         let xml = """
         <?xml version="1.0" encoding="UTF-8"?>

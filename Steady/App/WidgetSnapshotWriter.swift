@@ -16,13 +16,29 @@ enum WidgetSnapshotWriter {
                 return WidgetSnapshot.Shortcut(id: id.rawValue, title: exercise.name(language),
                                                symbol: HomeView.symbol(for: exercise.kind))
             }
+        let minis = MiniStore.favourites(context).prefix(WidgetShared.maxShortcuts).map { id -> WidgetSnapshot.Mini in
+            let game = MiniCatalog.game(id)
+            return WidgetSnapshot.Mini(id: id.rawValue, title: L10n.tr("mini.\(id.rawValue).name", language),
+                                       icon: game.icon, colour: game.colours.top)
+        }
+        let waiting = MiniStore.waiting(context).filter { $0.gameID != nil }.map(\.dueAt).sorted()
         let strings = WidgetSnapshot.Strings(
             calmTitle: L10n.tr("home.emergency.label", language),
             calmSubtitle: L10n.tr("widget.calm.subtitle", language),
             toolkitTitle: L10n.tr("home.toolkit.title", language),
             openToolkit: L10n.tr("widget.toolkit.open", language),
-            noFavourites: L10n.tr("widget.toolkit.empty", language))
-        return WidgetSnapshot(languageCode: language.rawValue, strings: strings, shortcuts: Array(shortcuts))
+            noFavourites: L10n.tr("widget.toolkit.empty", language),
+            pearlTitle: L10n.tr("widget.pearl.title", language),
+            miniTitle: L10n.tr("widget.mini.title", language),
+            noMini: L10n.tr("widget.mini.empty", language),
+            waitingTitle: L10n.tr("mini.waiting.title", language),
+            waitingReady: L10n.tr("mini.waiting.ready", language),
+            waitingNone: L10n.tr("widget.waiting.none", language),
+            today: L10n.tr("mini.when.today", language),
+            tomorrow: L10n.tr("mini.when.tomorrow", language),
+            otherDay: L10n.tr("mini.when.day", language))
+        return WidgetSnapshot(languageCode: language.rawValue, strings: strings, shortcuts: Array(shortcuts),
+                              minis: Array(minis), waiting: Array(waiting.prefix(1)))
     }
 
     /// Writes the snapshot if it changed and asks WidgetKit to refresh.

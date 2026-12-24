@@ -15,6 +15,7 @@ struct HummingView: View {
     @Environment(\.miniObjectHeight) private var height
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
+    @Environment(\.lowPower) private var lowPower
     @AppStorage("mini.hum.sound") private var soundOn = true
     @AppStorage("mini.hum.vibration") private var vibrationOn = true
 
@@ -85,7 +86,7 @@ struct HummingView: View {
     }
 
     private var wave: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: calm || resting)) { timeline in
+        TimelineView(.animation(minimumInterval: Motion.liveFrame(lowPower: lowPower), paused: calm || resting)) { timeline in
             HumString(level: level(at: timeline.date), time: timeline.date.timeIntervalSinceReferenceDate,
                       traces: hums.map { min(0.95, 0.25 + $0 / 12) }, still: calm)
         }

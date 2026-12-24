@@ -75,6 +75,7 @@ final class AppEnvironment {
         system?.onSnooze = { [weak self] ids in
             guard let self else { return }
             self.reminders.snooze(ids, context: self.container.mainContext)
+            self.refreshWidgets()
         }
         system?.isShowing = { [weak self] ids in
             guard let shown = self?.router.mini?.itemID else { return false }

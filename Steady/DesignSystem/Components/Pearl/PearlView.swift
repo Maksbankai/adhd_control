@@ -11,6 +11,8 @@ struct PearlView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
+    @Environment(\.ambientPaused) private var ambientPaused
+    @Environment(\.lowPower) private var lowPower
     @SwiftUI.State private var floating = false
 
     private var calm: Bool { reduceMotion || sensoryMode }
@@ -42,6 +44,7 @@ struct PearlView: View {
             .offset(y: floating ? -3 : 0)
             .onAppear(perform: startFloating)
             .onChange(of: calm) { _, _ in startFloating() }
+            .onChange(of: ambientPaused) { _, _ in startFloating() }
             .accessibilityHidden(true)
     }
 
@@ -81,7 +84,7 @@ struct PearlView: View {
         if calm {
             Circle().fill(gradient).blendMode(.softLight)
         } else {
-            TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+            TimelineView(.animation(minimumInterval: Motion.ambientFrame(lowPower: lowPower), paused: ambientPaused)) { context in
                 let t = context.date.timeIntervalSinceReferenceDate
                 Circle().fill(gradient)
                     .rotationEffect(.degrees((t / 14).truncatingRemainder(dividingBy: 1) * 360))
@@ -91,7 +94,7 @@ struct PearlView: View {
     }
 
     private func startFloating() {
-        guard !calm else {
+        guard !calm, !ambientPaused else {
             withAnimation(nil) { floating = false }
             return
         }

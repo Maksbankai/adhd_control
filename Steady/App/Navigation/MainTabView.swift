@@ -30,6 +30,7 @@ struct MainTabView: View {
         @Bindable var router = env.router
         return TabView(selection: $router.selectedTab) {
             HomeView()
+                .environment(\.ambientPaused, router.selectedTab != .home || router.mini != nil || router.cover != nil)
                 .tabItem { Label { Text(L10n.tr(AppTab.home.titleKey)) } icon: { Image.solar(AppTab.home.solarIcon) } }
                 .tag(AppTab.home)
 

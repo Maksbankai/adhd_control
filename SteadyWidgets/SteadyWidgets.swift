@@ -1,14 +1,6 @@
 import SwiftUI
 import WidgetKit
 
-@main
-struct SteadyWidgetsBundle: WidgetBundle {
-    var body: some Widget {
-        QuickCalmWidget()
-        MyToolkitWidget()
-    }
-}
-
 // MARK: - Timeline
 
 struct SnapshotEntry: TimelineEntry {
@@ -41,6 +33,11 @@ struct SnapshotProvider: TimelineProvider {
 enum WidgetLinks {
     static let emergency = URL(string: "\(AppLink.scheme)://emergency")!
     static let toolkit = URL(string: "\(AppLink.scheme)://toolkit")!
+    static let random = URL(string: "\(AppLink.scheme)://mini/random")!
+    static let waiting = URL(string: "\(AppLink.scheme)://waiting")!
+    static func mini(_ id: String) -> URL {
+        URL(string: "\(AppLink.scheme)://mini/\(id)") ?? random
+    }
     static func exercise(_ id: String) -> URL {
         URL(string: "\(AppLink.scheme)://exercise/\(id)") ?? toolkit
     }

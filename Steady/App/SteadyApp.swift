@@ -22,9 +22,14 @@ struct SteadyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(env)
-                .modelContainer(env.container)
+            if env.launch.showsWidgetGallery {
+                WidgetGallery()
+                    .modelContainer(env.container)
+            } else {
+                RootView()
+                    .environment(env)
+                    .modelContainer(env.container)
+            }
         }
     }
 }
@@ -34,6 +39,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     @Query private var profiles: [UserProfile]
+    @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
 
     private var inOnboarding: Bool {
         if let profile = profiles.first { return !profile.onboardingCompleted }
@@ -61,6 +67,10 @@ struct RootView: View {
         // Steady 3 ships a light theme only for now.
         .preferredColorScheme(.light)
         .environment(\.sensoryMode, profiles.first?.sensoryMode ?? false)
+        .environment(\.lowPower, lowPower)
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: RunLoop.main)) { _ in
+            lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
         // Reading the store here makes the whole tree follow the in-app language.
         .environment(\.locale, LanguageStore.shared.language.locale)
         // The only place that presents Emergency Mode and the crisis screen for the app shell.

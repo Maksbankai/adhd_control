@@ -88,6 +88,7 @@ private struct SayView: View {
     @Environment(\.miniPaused) private var paused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
+    @Environment(\.lowPower) private var lowPower
     @State private var count = 0
     @State private var active = 0.0
     @State private var echoes: [Echo] = []
@@ -105,7 +106,7 @@ private struct SayView: View {
     var body: some View {
         MiniScreen(title: title, fixed: true) {
             Button(action: tap) {
-                TimelineView(.animation(minimumInterval: 1 / 60, paused: calm || paused || count == 0)) { timeline in
+                TimelineView(.animation(minimumInterval: Motion.liveFrame(lowPower: lowPower), paused: calm || paused || count == 0)) { timeline in
                     LooseWord(word: word, progress: progress, now: timeline.date, start: start, lastTap: lastTap,
                               echoes: calm ? [] : echoes, calm: calm)
                 }

@@ -39,6 +39,13 @@ targets:
         buildPhase: resources
       # Code shared with the widget extension (colour tokens, spacing, widget snapshot).
       - path: Shared
+      # The widget views, so that a debug launch can show them all for screenshots.
+      - path: SteadyWidgets
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
+          - "Assets.xcassets"
+          - "SteadyWidgetsBundle.swift"
     dependencies:
       - target: SteadyWidgets
     entitlements:

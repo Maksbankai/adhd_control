@@ -13,6 +13,7 @@ import Foundation
 /// -region US|GB|UA|ZZ   crisis region override
 /// -seed ifThenPlan,trustedContact,worseBreathing,journal,letterReady,letterWaiting,miniFavourites
 /// -timeScale N          speed-up for timed exercises
+/// -widgetGallery        show the widgets side by side instead of the app
 /// -autoAdvance          allow auto-advance under -uiTesting
 struct LaunchConfig: Equatable {
     var isUITesting = false
@@ -28,6 +29,8 @@ struct LaunchConfig: Equatable {
     var timeScale = 1.0
     var autoAdvanceAllowed = true
 
+    var showsWidgetGallery = false
+
     var useInMemoryStore: Bool { isUITesting || isUnitTesting }
 
     static func parse(_ args: [String], environment: [String: String] = [:]) -> LaunchConfig {
@@ -40,6 +43,7 @@ struct LaunchConfig: Equatable {
         }
         c.isUITesting = args.contains("-uiTesting")
         c.resetData = args.contains("-resetData")
+        c.showsWidgetGallery = args.contains("-widgetGallery")
         c.showOnboarding = args.contains("-showOnboarding")
         c.skipOnboarding = args.contains("-skipOnboarding")
         c.profile = value("-profile").flatMap(ProfileKind.init(rawValue:))

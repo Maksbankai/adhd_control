@@ -29791,6 +29791,57 @@
         }
       }
     },
+    "widget.mini.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the heart in an activity to see it here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknij serduszka w aktywności, a pojawi się tutaj."
+          }
+        }
+      }
+    },
+    "widget.mini.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mini"
+          }
+        }
+      }
+    },
+    "widget.pearl.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something small for now"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coś małego na teraz"
+          }
+        }
+      }
+    },
     "widget.toolkit.empty" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29821,6 +29872,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otwórz zestaw"
+          }
+        }
+      }
+    },
+    "widget.waiting.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is waiting"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie czeka"
           }
         }
       }
