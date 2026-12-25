@@ -328,7 +328,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.checks.outputs.arm) }}
-    steps:
+    steps: &fast-steps
       - uses: actions/checkout@v7
 
       - name: Select Xcode
@@ -356,10 +356,23 @@ jobs:
           leave: ${{ matrix.leave }}
           minutes: "100"
 
+  # No fast Mac came: ask once more. On Intel these tests fail for no reason, so they do not go there.
+  activities-fast-again:
+    name: Activities (${{ matrix.slug }}, second try)
+    needs: [checks, gate, build-intel, activities-fast]
+    if: ${{ !cancelled() && needs.activities-fast.result == 'cancelled' && needs.gate.result == 'success' }}
+    runs-on: ${{ needs.gate.result == 'success' && 'macos-26' || 'macos-26-intel' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.checks.outputs.arm) }}
+    steps: *fast-steps
+
   # Remembers on the commit that its activities are all right: the next push is compared with it.
   activities-result:
     name: Result of the activities
-    needs: [checks, activities, activities-fast]
+    needs: [checks, activities, activities-fast, activities-fast-again]
     if: ${{ !cancelled() && needs.checks.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -370,7 +383,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SLOW: ${{ needs.activities.result }}
-          FAST: ${{ needs.activities-fast.result }}
+          FAST: ${{ needs.activities-fast.result == 'cancelled' && needs.activities-fast-again.result || needs.activities-fast.result }}
           NO_FAST: ${{ needs.checks.outputs.arm == '[]' }}
         run: |
           STATE=failure
@@ -384,7 +397,7 @@ jobs:
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
     name: Screenshots
-    needs: [gate, build-intel, activities, activities-fast]
+    needs: [gate, build-intel, activities, activities-fast, activities-fast-again]
     if: >-
       ${{ !cancelled() && startsWith(github.ref_name, 'claude/experimental-')
       && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.build-intel.result == 'success')) }}

@@ -1,0 +1,49 @@
+# Temporary: times the way without a fast Mac. Deleted before the merge.
+name: Timing on Intel
+on:
+  push:
+    paths: [.github/workflows/tmp-intel-timing.yml]
+permissions:
+  contents: read
+env:
+  XCODE_VERSION: "26.6"            # default on the macos-26 image (checked 2026-12-09)
+  PROJECT: Steady.xcodeproj
+  SCHEME: Steady
+jobs:
+  gate-intel:
+    name: Logic, SOS and touches on Intel (no fast Mac)
+    permissions:
+      contents: read
+      actions: read
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: bash Scripts/ci-select-xcode.sh
+
+      - name: Pick and boot simulator
+        run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+
+      - name: Get the built tests
+        uses: actions/download-artifact@v8
+        with:
+          name: products-x86_64
+          run-id: 51803159285
+          github-token: ${{ github.token }}
+          path: build
+
+      - name: Unpack them
+        run: tar -xf build/products.tar -C build && rm build/products.tar
+
+      - uses: ./.github/actions/run-ui-tests
+        with:
+          slug: gate-intel
+          only: >-
+            -only-testing:SteadyTests -only-testing:SteadyUITests/EmergencyScenarioTests -only-testing:SteadyUITests/MiniTimingUITests/test30_pearlOffersASituationAndSOSGivesItBack
+            -only-testing:SteadyUITests/TouchUITests
+
