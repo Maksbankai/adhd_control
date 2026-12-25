@@ -153,33 +153,15 @@ jobs:
         run: |
           set -o pipefail
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          bash Scripts/watch-for-hangs.sh &
-          WATCH=$!
-          trap 'kill $WATCH' EXIT
-          ONLY="-only-testing:SteadyUITests/TouchUITests -only-testing:SteadyUITests/MiniThoughtsUITests -retry-tests-on-failure -test-iterations 2"
-          # "[hunt]" repeats the tests that once got no answer from the app for a minute.
-          if [ "${{ contains(github.event.head_commit.message, '[hunt]') }}" = true ]; then
-            ONLY="-only-testing:SteadyUITests/TouchUITests/testEveryThingInTheRoomAnswers"
-            ONLY="$ONLY -only-testing:SteadyUITests/MiniUITests/test48_activitiesCanBeLeftAtOnceWithoutQuestions"
-            ONLY="$ONLY -only-testing:SteadyUITests/MiniThoughtsUITests/test64_atItsHourEveryWorryGetsAnAnswer -test-iterations 9"
-          fi
           xcodebuild test \
             -project "$PROJECT" -scheme "$SCHEME" \
             -destination "id=$SIM_UDID" \
             -derivedDataPath build/DerivedData \
-            $ONLY \
+            -only-testing:SteadyUITests/TouchUITests \
+            -only-testing:SteadyUITests/MiniThoughtsUITests \
             -parallel-testing-enabled NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
             | $FMT
-
-      - name: Where the app was stuck
-        if: always()
-        run: |
-          cat build/hangs/cpu.txt || true
-          for f in build/hangs/sample-*.txt; do
-            [ -f "$f" ] || continue
-            echo "=== $f"; sed -n '/Call graph/,/Total number/p' "$f" | cut -c1-220 | head -150
-          done
 
   # Pictures of every screen in Polish: normal and very large text (the app is light only). They go to the
   # "experimental" release so that a design review does not need a Mac.
