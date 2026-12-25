@@ -71,7 +71,7 @@ struct StayGoodView: View {
 
     private var canvas: some View {
         MiniScreen(title: title, subtitle: subtitle, fixed: true) {
-            MomentView(picture: picture, showsPlaces: step == .look, held: held, gauge: gauge) { place in
+            MomentView(picture: picture, showsPlaces: step == .look, isAsking: true, held: held, gauge: gauge) { place in
                 guard place != held, place == nil || step == .look else { return }
                 withAnimation(calm ? nil : .easeOut(duration: 0.2)) { gauge = 0 }
                 held = place
@@ -184,6 +184,8 @@ struct MomentView: View {
     let picture: MomentPicture
     /// Bright places for the questions still to come.
     var showsPlaces = false
+    /// A kept moment has no more questions: places without an answer stay empty.
+    var isAsking = false
     var held: Int?
     var gauge: CGFloat = 0
     var onHold: (Int?) -> Void = { _ in }
@@ -205,7 +207,7 @@ struct MomentView: View {
                     if let answer = picture.chosen[index] {
                         MomentPart(question: index, answer: answer)
                             .transition(arrival(index))
-                    } else {
+                    } else if isAsking {
                         place(index)
                     }
                 }

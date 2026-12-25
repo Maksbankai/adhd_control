@@ -127,7 +127,7 @@ struct RepairView: View {
         MiniScreen(title: L10n.tr("mini.repair.when"), subtitle: L10n.f("common.quoted", promise)) {
             BowlView(mended: 3, glued: 1).frame(height: 190)
         } footer: {
-            WaitChoiceRows(choices: WaitChoice.promise()) { choice in
+            WaitChoiceRows(choices: WaitChoice.promise(), wording: "at") { choice in
                 dueAt = choice.date(from: Date())
                 itemID = MiniStore.putAside(itemID, .repair, text: promise, dueAt: dueAt, context)
                 flow.itemID = itemID

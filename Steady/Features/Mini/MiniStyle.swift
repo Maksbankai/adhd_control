@@ -158,19 +158,18 @@ struct MiniToggle: View {
 struct ChipLayout: Layout {
     var spacing: CGFloat = 8
 
-    private func rows(_ width: CGFloat, _ subviews: Subviews) -> [(items: [(index: Int, size: CGSize)], size: CGSize)] {
-        var rows: [(items: [(index: Int, size: CGSize)], size: CGSize)] = []
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> [(items: [(index: Int, size: CGSize, fits: Bool)], size: CGSize)] {
+        var rows: [(items: [(index: Int, size: CGSize, fits: Bool)], size: CGSize)] = []
         for (index, view) in subviews.enumerated() {
-            // Rounded up: a hair too little width would cut the last letters off.
-            let exact = view.sizeThatFits(.unspecified)
-            let ideal = CGSize(width: exact.width.rounded(.up) + 1, height: exact.height)
-            let size = ideal.width > width ? view.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+            let ideal = view.sizeThatFits(.unspecified)
+            let fits = ideal.width <= width
+            let size = fits ? ideal : view.sizeThatFits(ProposedViewSize(width: width, height: nil))
             if let last = rows.last, last.size.width + spacing + size.width <= width {
-                rows[rows.count - 1].items.append((index, size))
+                rows[rows.count - 1].items.append((index, size, fits))
                 rows[rows.count - 1].size.width += spacing + size.width
                 rows[rows.count - 1].size.height = max(last.size.height, size.height)
             } else {
-                rows.append(([(index, size)], size))
+                rows.append(([(index, size, fits)], size))
             }
         }
         return rows
@@ -187,7 +186,9 @@ struct ChipLayout: Layout {
         for row in rows(bounds.width, subviews) {
             var x = bounds.midX - row.size.width / 2
             for item in row.items {
-                subviews[item.index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(item.size))
+                // One that fits is not told its width: some words need a hair more than they say and would lose
+                // their last letter to a second line.
+                subviews[item.index].place(at: CGPoint(x: x, y: y), proposal: item.fits ? .unspecified : ProposedViewSize(item.size))
                 x += item.size.width + spacing
             }
             y += row.size.height + spacing

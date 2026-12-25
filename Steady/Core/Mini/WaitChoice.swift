@@ -34,7 +34,8 @@ enum WaitChoice: String, CaseIterable, Identifiable {
         case .evening:
             return calendar.nextDate(after: now, matching: DateComponents(hour: Self.eveningHour, minute: 0, second: 0),
                                      matchingPolicy: .nextTime) ?? now.addingTimeInterval(3600)
-        case .morning: return ReminderPlanner.nextMorning(after: now, calendar: calendar)
+        // At seven in the morning it means the next day, not in an hour.
+        case .morning: return ReminderPlanner.nextMorning(after: now.addingTimeInterval(2 * 3600), calendar: calendar)
         }
     }
 }

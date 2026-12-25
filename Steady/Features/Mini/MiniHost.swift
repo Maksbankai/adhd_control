@@ -33,6 +33,8 @@ struct MiniHost: View {
         }
         .calmAnimation(Motion.gentle, value: flow.help)
         .overlay(alignment: .topLeading) { feedbackCount }
+        // Its dark digits cannot be read on the night sky, and nobody needs the hour there.
+        .statusBarHidden(flow.isNight)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .environment(flow)
         .environment(\.miniPaused, paused)

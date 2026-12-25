@@ -200,6 +200,7 @@ struct ReminderPlannerTests {
     @Test func untilMorningIsTheNextEightOClock() {
         #expect(WaitChoice.morning.date(from: date(23, 22), calendar: calendar) == date(24, 8))
         #expect(WaitChoice.morning.date(from: date(24, 1), calendar: calendar) == date(24, 8))
+        #expect(WaitChoice.morning.date(from: date(24, 7), calendar: calendar) == date(25, 8))
         #expect(WaitChoice.tenMinutes.date(from: date(23, 22), calendar: calendar) == date(23, 22, 10))
     }
 
@@ -501,6 +502,7 @@ struct MiniHurtTests {
         keys += (1...TwoTruthsView.pairs).flatMap { ["mini.truths.\($0).a", "mini.truths.\($0).b"] }
         keys += RepairView.parts.flatMap { ["mini.repair.\($0)", "mini.repair.\($0).sub", "mini.repair.\($0).1", "mini.repair.\($0).2"] }
         keys += WaitChoice.allCases.map { "mini.wait.when.\($0.rawValue)" }
+        keys += ["halfHour", "hour", "evening", "morning"].map { "mini.wait.at.\($0)" }
         for key in keys {
             #expect(L10n.tr(key, .pl) != key && L10n.tr(key, .en) != key, "missing \(key)")
         }
@@ -563,6 +565,8 @@ struct MiniOrderTests {
         #expect(try DrawerTime.options(at(24, 20), calendar: calendar) == [.tomorrow, .week, .never])
         #expect(try DrawerTime.today.date(from: at(24, 12), calendar: calendar) == at(24, 15))
         #expect(try DrawerTime.tomorrow.date(from: at(24, 20), calendar: calendar) == at(25, 10))
+        #expect(try DrawerTime.tomorrow.date(from: at(24, 7), calendar: calendar) == at(25, 10))
+        #expect(try DrawerTime.tomorrow.date(from: at(25, 1), calendar: calendar) == at(25, 10))
         #expect(try DrawerTime.week.date(from: at(24, 20), calendar: calendar) == at(28, 10))
         #expect(try DrawerTime.never.date(from: at(24, 12), calendar: calendar) == nil)
     }

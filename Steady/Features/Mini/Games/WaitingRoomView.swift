@@ -211,13 +211,15 @@ struct WaitingRoomView: View {
 /// When something should come back, each with its hour.
 struct WaitChoiceRows: View {
     let choices: [WaitChoice]
+    /// "when": how long, "an hour". "at": at what time, "in an hour".
+    var wording = "when"
     let onPick: (WaitChoice) -> Void
 
     var body: some View {
         ForEach(choices) { choice in
             Button { onPick(choice) } label: {
                 HStack {
-                    Text(L10n.tr("mini.wait.when.\(choice.rawValue)"))
+                    Text(L10n.tr("mini.wait.\(wording).\(choice.rawValue)"))
                     Spacer()
                     Text(MiniTime.when(choice.date(from: Date())))
                         .font(TextRole.nunito(.medium, 15, .subheadline))

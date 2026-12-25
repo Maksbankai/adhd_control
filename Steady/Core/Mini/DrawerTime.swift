@@ -14,8 +14,8 @@ enum DrawerTime: String, CaseIterable, Identifiable {
 
     /// nil: it does not come back at all.
     func date(from now: Date = Date(), calendar: Calendar = .current) -> Date? {
-        // Ten in the morning, not right after waking up.
-        let next = ReminderPlanner.nextMorning(after: now, calendar: calendar).addingTimeInterval(2 * 3600)
+        // Ten in the morning, not right after waking up. From four on "tomorrow" is the next day.
+        let next = ReminderPlanner.nextMorning(after: now.addingTimeInterval(4 * 3600), calendar: calendar).addingTimeInterval(2 * 3600)
         switch self {
         case .today: return now.addingTimeInterval(3 * 3600)
         case .tomorrow: return next

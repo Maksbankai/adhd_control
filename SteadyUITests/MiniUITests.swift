@@ -308,12 +308,22 @@ final class MiniUITests: SteadyUITestCase {
     }
 
     @MainActor
-    func test48_everyActivityCanBeLeftAtOnceWithoutQuestions() {
+    func test48_activitiesCanBeLeftAtOnceWithoutQuestions() {
+        leaveAtOnce(["puzzle", "humming", "quietRoom", "colderWarmer", "extraWeight", "makesSense", "exactWord",
+                     "noReply", "camera"])
+    }
+
+    @MainActor
+    func test49_theOthersCanBeLeftAtOnceWithoutQuestions() {
+        leaveAtOnce(["twoTruths", "myPeople", "oneSentence", "repair", "weekAhead", "voiceNote", "byName",
+                     "worryBox", "justSound", "tomorrow"])
+    }
+
+    @MainActor
+    private func leaveAtOnce(_ games: [String]) {
         let app = launch()
         app.openMiniList()
-        for id in ["puzzle", "humming", "quietRoom", "colderWarmer", "extraWeight", "makesSense", "exactWord",
-                   "noReply", "camera", "twoTruths", "myPeople", "oneSentence", "repair",
-                   "weekAhead", "voiceNote", "byName", "worryBox", "justSound", "tomorrow"] {
+        for id in games {
             app.tapElement("mini.row.\(id)")
             XCTAssertTrue(app.waitFor("mini.title"), "\(id) did not open")
             app.tapElement("mini.close")

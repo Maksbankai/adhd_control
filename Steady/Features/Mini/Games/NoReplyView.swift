@@ -3,7 +3,7 @@ import SwiftUI
 /// 10. Nie odpisuje. The worst reason takes the whole circle until others stand next to it. It is not argued
 /// away: it keeps its share. Then the person decides when to look at the phone, instead of every minute.
 struct NoReplyView: View {
-    static let reasons = ["busy", "asleep", "battery", "words", "badDay", "forgot"]
+    static let reasons = ["busy", "forgot", "words", "asleep", "battery", "badDay"]
 
     private enum Step: Hashable {
         case reasons, when, waiting, early, back, silence
@@ -89,7 +89,7 @@ struct NoReplyView: View {
         MiniScreen(title: L10n.tr("mini.silent.when"), subtitle: L10n.tr("mini.silent.when.sub")) {
             ReasonPie(chosen: chosen).frame(width: 180, height: 180)
         } footer: {
-            WaitChoiceRows(choices: WaitChoice.phone()) { choice in
+            WaitChoiceRows(choices: WaitChoice.phone(), wording: "at") { choice in
                 dueAt = choice.date(from: Date())
                 itemID = MiniStore.putAside(itemID, .noReply, text: "", dueAt: dueAt, context)
                 flow.itemID = itemID

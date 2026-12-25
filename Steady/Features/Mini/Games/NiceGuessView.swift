@@ -109,6 +109,7 @@ struct NiceGuessView: View {
         HStack(spacing: Spacing.s) {
             Button(L10n.tr("mini.nice.less")) { level.wrappedValue = max(0, level.wrappedValue - 1) }
                 .buttonStyle(ChipStyle())
+                .fixedSize()
                 .accessibilityIdentifier("mini.nice.less")
             Text(verbatim: "\(level.wrappedValue)")
                 .font(TextRole.pally(.bold, 32, .title))
@@ -118,6 +119,7 @@ struct NiceGuessView: View {
                 .accessibilityIdentifier("mini.nice.value")
             Button(L10n.tr("mini.nice.more")) { level.wrappedValue = min(10, level.wrappedValue + 1) }
                 .buttonStyle(ChipStyle())
+                .fixedSize()
                 .accessibilityIdentifier("mini.nice.more")
         }
     }
@@ -288,7 +290,7 @@ private struct GlassDrawing: View, Animatable {
                 line.move(to: CGPoint(x: -half - 26, y: y))
                 line.addLine(to: CGPoint(x: half + 26, y: y))
                 context.stroke(line, with: .color(MiniPaint.ink), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [1, 11]))
-                context.draw(Text(label).font(.custom("Nunito-Bold", fixedSize: 14)).foregroundStyle(MiniPaint.ink),
+                context.draw(Text(label).font(.custom("Nunito-Bold", fixedSize: max(16, 14 / scale))).foregroundStyle(MiniPaint.ink),
                              at: CGPoint(x: half + 20, y: y - 13), anchor: .leading)
             }
         }
