@@ -105,7 +105,9 @@ struct WidgetSnapshotTests {
 
     /// The app writes the strings and the widget has its own copy for the first minutes: they must match.
     @Test func fallbackStringsMatchTheApp() throws {
-        let context = try PersistenceController.makeContainer(inMemory: true).mainContext
+        // The container has to stay: a context without it crashes.
+        let container = try PersistenceController.makeContainer(inMemory: true)
+        let context = container.mainContext
         for language in [AppLanguage.pl, .en] {
             let written = WidgetSnapshotWriter.makeSnapshot(context: context, language: language).strings
             #expect(written == WidgetSnapshot.fallback(languageCode: language.rawValue).strings)

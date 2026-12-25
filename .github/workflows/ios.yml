@@ -24,6 +24,7 @@ jobs:
   # job asks for it at a time: the others use Intel (same Xcode, slower), screenshots come last.
   test:
     name: ${{ matrix.name }}
+    if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
     runs-on: ${{ matrix.runner }}  # pinned; macos-latest will move to macOS 27
     timeout-minutes: 150
     strategy:
@@ -47,7 +48,9 @@ jobs:
           - name: Mini activities
             slug: mini
             runner: macos-26-intel
-            only: -only-testing:SteadyUITests/MiniUITests
+            only: >-
+              -only-testing:SteadyUITests/MiniUITests
+              -only-testing:SteadyUITests/TouchUITests
     steps:
       - uses: actions/checkout@v7
 
@@ -115,6 +118,39 @@ jobs:
           path: build/results/
           if-no-files-found: warn
           retention-days: 14
+
+  # The phone may be on a newer iOS than the SDK of the app, and touches are what changes most between them.
+  # "[touch only]" in the commit message runs nothing but this.
+  touch-new-ios:
+    name: Touch on iOS 27
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      XCODE_VERSION: "27.2"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare Xcode project
+        run: bash Scripts/ci-prepare.sh
+
+      - name: Pick and boot simulator
+        run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > /dev/null 2>&1 &
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild test \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:SteadyUITests/TouchUITests \
+            -parallel-testing-enabled NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            | $FMT
 
   # Pictures of every screen in Polish: normal and very large text (the app is light only). They go to the
   # "experimental" release so that a design review does not need a Mac.
@@ -184,8 +220,9 @@ jobs:
 
   device-ipa:
     name: Device .ipa (unsigned, for sideloading)
+    if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 

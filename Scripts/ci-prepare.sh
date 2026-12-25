@@ -12,5 +12,12 @@ fi
 xcodebuild -version
 
 bash Scripts/fetch-fonts.sh
-brew install xcodegen
-xcodegen generate --spec project.yml
+# The release build, not Homebrew: on Intel Macs that compiles XcodeGen from source for ten minutes.
+XCODEGEN_VERSION=2.49.1
+XCODEGEN_SHA=85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+TOOLS="$(mktemp -d)"
+curl -fsSL --retry 4 -o "$TOOLS/xcodegen.zip" \
+  "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+echo "$XCODEGEN_SHA  $TOOLS/xcodegen.zip" | shasum -a 256 -c -
+unzip -q "$TOOLS/xcodegen.zip" -d "$TOOLS"
+"$TOOLS/xcodegen/bin/xcodegen" generate --spec project.yml
