@@ -59,10 +59,13 @@ struct MiniHost: View {
             GeometryReader { geo in
                 let frame = geo.frame(in: .global)
                 PearlView(size: place.size)
-                    // Only UI tests look for it; VoiceOver has nothing to say about it.
-                    .accessibilityElement()
-                    .accessibilityHidden(!env.launch.countsFeedback)
-                    .accessibilityIdentifier("test.endingPearl")
+                    // Only UI tests look for its place, without the floating; VoiceOver has nothing to say about it.
+                    .overlay {
+                        Color.clear
+                            .accessibilityElement()
+                            .accessibilityHidden(!env.launch.countsFeedback)
+                            .accessibilityIdentifier("test.endingPearl")
+                    }
                     .position(x: place.center.x - frame.minX, y: place.center.y - frame.minY)
             }
             .ignoresSafeArea()
