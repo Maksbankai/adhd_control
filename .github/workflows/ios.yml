@@ -45,12 +45,18 @@ jobs:
             only: >-
               -only-testing:SteadyUITests/EmergencyScenarioTests
               -only-testing:SteadyUITests/MiniOrderUITests
-          - name: Mini activities
-            slug: mini
+          # An Intel Mac needs two to three minutes for each activity, so they are split.
+          - name: Mini activities, first half
+            slug: mini1
+            runner: macos-26-intel
+            only: -only-testing:SteadyUITests/MiniUITests
+          - name: Mini activities, second half
+            slug: mini2
             runner: macos-26-intel
             only: >-
-              -only-testing:SteadyUITests/MiniUITests
               -only-testing:SteadyUITests/TouchUITests
+              -only-testing:SteadyUITests/MiniHurtUITests
+              -only-testing:SteadyUITests/MiniThoughtsUITests
     steps:
       - uses: actions/checkout@v7
 
@@ -88,7 +94,9 @@ jobs:
           xcrun simctl bootstatus "$SIM_UDID" -b
           cat "$RUNNER_TEMP/sim-boot.log" || true
 
+      # Shorter than the job, so that the log is kept when it runs out of time.
       - name: Tests
+        timeout-minutes: 120
         run: |
           set -o pipefail
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"

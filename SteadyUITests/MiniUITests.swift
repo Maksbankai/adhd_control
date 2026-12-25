@@ -392,7 +392,10 @@ final class MiniUITests: SteadyUITestCase {
             XCTAssertTrue(app.waitFor("mini.row.\(id)"), "\(id) did not close")
         }
     }
+}
 
+/// The same for the activities about people who hurt.
+final class MiniHurtUITests: SteadyUITestCase {
     @MainActor
     func test50_silenceGetsOtherReasonsAndATimeToLook() {
         let app = launch()
@@ -564,7 +567,10 @@ final class MiniUITests: SteadyUITestCase {
         app.tapElement("mini.remind.no")
         XCTAssertTrue(app.waitFor("mini.waiting.item"))
     }
+}
 
+/// The same for thoughts that go round.
+final class MiniThoughtsUITests: SteadyUITestCase {
     @MainActor
     func test60_aPostcardFromTheWeekAsksTheQuestion() {
         let app = launch(["-seed", "postcardReady"])
