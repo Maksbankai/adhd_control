@@ -161,8 +161,9 @@ extension MiniSound {
 
 @MainActor
 final class NoopMiniSound: MiniSounding {
+    private(set) var played = 0
     func prepare() {}
-    func play(_ tone: MiniTone) {}
+    func play(_ tone: MiniTone) { played += 1 }
     func hum(_ on: Bool) {}
     func stop() {}
 }

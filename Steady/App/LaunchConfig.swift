@@ -13,6 +13,7 @@ import Foundation
 /// -region US|GB|UA|ZZ   crisis region override
 /// -seed ifThenPlan,trustedContact,worseBreathing,journal,letterReady,letterWaiting,miniFavourites
 /// -timeScale N          speed-up for timed exercises
+/// -countFeedback        shows UI tests how many sounds and vibrations were played in a mini activity
 /// -widgetGallery        show the widgets side by side instead of the app
 /// -autoAdvance          allow auto-advance under -uiTesting
 struct LaunchConfig: Equatable {
@@ -30,6 +31,7 @@ struct LaunchConfig: Equatable {
     var autoAdvanceAllowed = true
 
     var showsWidgetGallery = false
+    var countsFeedback = false
 
     var useInMemoryStore: Bool { isUITesting || isUnitTesting }
 
@@ -43,6 +45,7 @@ struct LaunchConfig: Equatable {
         }
         c.isUITesting = args.contains("-uiTesting")
         c.resetData = args.contains("-resetData")
+        c.countsFeedback = args.contains("-countFeedback")
         c.showsWidgetGallery = args.contains("-widgetGallery")
         c.showOnboarding = args.contains("-showOnboarding")
         c.skipOnboarding = args.contains("-skipOnboarding")

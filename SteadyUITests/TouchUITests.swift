@@ -47,17 +47,40 @@ final class TouchUITests: SteadyUITestCase {
                 Thread.sleep(forTimeInterval: 0.6)
                 XCTAssertEqual(app.valueOf(id), before, "\(id) does not switch back")
             }
-            if game == "slowerRhythm" {
-                // The same while the drum is beating.
-                app.tapElement("mini.rhythm.lead")
-                Thread.sleep(forTimeInterval: 2)
-                let before = app.valueOf("mini.rhythm.sound")
-                app.node("mini.rhythm.sound").tap()
-                Thread.sleep(forTimeInterval: 0.6)
-                XCTAssertNotEqual(app.valueOf("mini.rhythm.sound"), before, "Sound does not react while it beats")
-                app.node("mini.rhythm.sound").tap()
-            }
             app.tapElement("mini.close")
         }
+    }
+
+    /// A switch has to silence the drum that already beats, not just change its picture. The finger rests on it
+    /// for a moment, as a real one does.
+    @MainActor
+    func testABeatingDrumGoesSilentAndStill() {
+        let app = launch(["-timeScale", "1", "-countFeedback"])
+        app.openMiniGame("slowerRhythm")
+        app.tapElement("mini.rhythm.lead")
+        func played() -> (sound: Int, vibration: Int) {
+            let parts = app.node("test.feedback").label.split(separator: ",").compactMap { Int($0) }
+            return parts.count == 2 ? (parts[0], parts[1]) : (-1, -1)
+        }
+        func grows() -> (sound: Bool, vibration: Bool) {
+            Thread.sleep(forTimeInterval: 1)
+            let first = played()
+            Thread.sleep(forTimeInterval: 3)
+            let second = played()
+            return (second.sound > first.sound, second.vibration > first.vibration)
+        }
+        var now = grows()
+        XCTAssertTrue(now.sound && now.vibration, "The drum does not play")
+        app.node("mini.rhythm.sound").press(forDuration: 0.2)
+        now = grows()
+        XCTAssertFalse(now.sound, "Still sounds")
+        XCTAssertTrue(now.vibration)
+        app.node("mini.rhythm.vibration").press(forDuration: 0.2)
+        now = grows()
+        XCTAssertFalse(now.sound || now.vibration, "Still plays")
+        app.node("mini.rhythm.sound").press(forDuration: 0.2)
+        app.node("mini.rhythm.vibration").press(forDuration: 0.2)
+        now = grows()
+        XCTAssertTrue(now.sound && now.vibration, "Does not come back")
     }
 }

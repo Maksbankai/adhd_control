@@ -8,9 +8,7 @@ struct SlowerRhythmView: View {
     @Environment(\.miniPaused) private var paused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
-    // No dots in the names: with them a change is not always noticed.
-    @AppStorage("miniRhythmSound") private var soundOn = true
-    @AppStorage("miniRhythmVibration") private var vibrationOn = true
+    @State private var switches = FeedbackSwitches("Rhythm")
 
     @State private var engine = RhythmEngine()
     /// Seconds led so far. Counted in beats, so a pause does not move the tempo.
@@ -26,9 +24,9 @@ struct SlowerRhythmView: View {
             VStack(spacing: Spacing.l) {
                 drum
                 HStack(spacing: Spacing.m) {
-                    MiniToggle.sound($soundOn, identifier: "mini.rhythm.sound")
+                    MiniToggle.sound($switches.sound, identifier: "mini.rhythm.sound")
                     if env.haptics.enabled {
-                        MiniToggle.vibration($vibrationOn, identifier: "mini.rhythm.vibration")
+                        MiniToggle.vibration($switches.vibration, identifier: "mini.rhythm.vibration")
                     }
                 }
             }
@@ -44,7 +42,10 @@ struct SlowerRhythmView: View {
                 .accessibilityHidden(engine.isLeading)
                 .accessibilityIdentifier("mini.rhythm.lead")
         }
-        .onAppear { if soundOn { env.sound.prepare() } }
+        .onAppear { if switches.sound { env.sound.prepare() } }
+        // Off means now, also for a beat that still rings.
+        .onChange(of: switches.sound) { _, on in if on { env.sound.prepare() } else { env.sound.stop() } }
+        .onChange(of: switches.vibration) { _, on in if !on { env.haptics.stop() } }
         .keepsScreenAwake(!paused)
         .task(id: engine.isLeading && !paused) {
             guard engine.isLeading, !paused else { return }
@@ -107,8 +108,8 @@ struct SlowerRhythmView: View {
 
     private func beat() {
         beats += 1
-        if soundOn { env.sound.play(.thump) }
-        if vibrationOn { env.haptics.play(.beat) }
+        if switches.sound { env.sound.play(.thump) }
+        if switches.vibration { env.haptics.play(.beat) }
     }
 
     private func lead() async {

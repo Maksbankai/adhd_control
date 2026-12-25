@@ -16,8 +16,7 @@ struct HummingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
     @Environment(\.lowPower) private var lowPower
-    @AppStorage("miniHumSound") private var soundOn = true
-    @AppStorage("miniHumVibration") private var vibrationOn = true
+    @State private var switches = FeedbackSwitches("Hum")
 
     @GestureState private var touching = false
     @State private var since: Date?
@@ -36,7 +35,7 @@ struct HummingView: View {
         MiniSteps(step: dizzy) { dizzy in
             if dizzy { stop } else { string }
         }
-        .onAppear { if soundOn { env.sound.prepare() } }
+        .onAppear { if switches.sound { env.sound.prepare() } }
         .onDisappear { silence() }
         .onChange(of: paused) { _, paused in if paused { cancel() } }
         .keepsScreenAwake(!paused)
@@ -49,7 +48,7 @@ struct HummingView: View {
             VStack(spacing: Spacing.m) {
                 wave
                 HStack(spacing: Spacing.m) {
-                    MiniToggle.sound($soundOn, identifier: "mini.hum.sound")
+                    MiniToggle.sound($switches.sound, identifier: "mini.hum.sound")
                     // The same thing without holding.
                     Button { isOn ? release() : press() } label: {
                         roundIcon(isOn ? "pause-linear" : "play-linear", size: 22)
@@ -58,12 +57,12 @@ struct HummingView: View {
                     .accessibilityLabel(L10n.tr(isOn ? "mini.hum.stop" : "mini.hum.start"))
                     .accessibilityIdentifier("mini.hum.button")
                     if env.haptics.enabled {
-                        MiniToggle.vibration($vibrationOn, identifier: "mini.hum.vibration")
+                        MiniToggle.vibration($switches.vibration, identifier: "mini.hum.vibration")
                     }
                 }
             }
-            .onChange(of: soundOn) { _, on in if isOn { env.sound.hum(on) } }
-            .onChange(of: vibrationOn) { _, on in
+            .onChange(of: switches.sound) { _, on in if isOn { env.sound.hum(on) } }
+            .onChange(of: switches.vibration) { _, on in
                 guard isOn else { return }
                 if on { env.haptics.play(.hum) } else { env.haptics.stop() }
             }
@@ -117,8 +116,8 @@ struct HummingView: View {
         guard !isOn, hums.count < Self.times else { return }
         tooShort = false
         since = Date()
-        if soundOn { env.sound.hum(true) }
-        if vibrationOn { env.haptics.play(.hum) }
+        if switches.sound { env.sound.hum(true) }
+        if switches.vibration { env.haptics.play(.hum) }
     }
 
     private func release() {

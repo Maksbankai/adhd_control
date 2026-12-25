@@ -129,7 +129,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # The phone may be on a newer iOS than the SDK of the app: touches there and on the old layout, once.
+  # The phone may be on a newer iOS than the SDK of the app: touches there.
   # "[touch only]" in the commit message runs nothing but this.
   touch-new-ios:
     name: Touch on iOS 27
@@ -152,24 +152,6 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          xcodebuild test \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/DerivedData \
-            -only-testing:SteadyUITests/TouchUITests \
-            -parallel-testing-enabled NO \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            | $FMT
-
-      # Once, to be sure what was wrong: the same touches on the layout before the fix.
-      - name: The same on the old layout
-        if: always()
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          git fetch -q --depth 1 origin 6efab69b8b1a81b20817f0a909a728be22876c6a
-          git checkout -q FETCH_HEAD -- Steady SteadyUITests
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
           xcodebuild test \
             -project "$PROJECT" -scheme "$SCHEME" \

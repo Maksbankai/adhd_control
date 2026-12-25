@@ -32,6 +32,7 @@ struct MiniHost: View {
             }
         }
         .calmAnimation(Motion.gentle, value: flow.help)
+        .overlay(alignment: .topLeading) { feedbackCount }
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .environment(flow)
         .environment(\.miniPaused, paused)
@@ -46,6 +47,19 @@ struct MiniHost: View {
         }
         .task { await env.reminders.refreshPermission() }
         .onDisappear { env.sound.stop() }
+    }
+
+    /// Only for UI tests: a switch has to silence the phone, not just change its picture.
+    @ViewBuilder private var feedbackCount: some View {
+        if env.launch.countsFeedback, let sound = env.sound as? NoopMiniSound, let haptics = env.haptics as? NoopHaptics {
+            TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+                Text(verbatim: "\(sound.played),\(haptics.played.count)")
+                    .font(.caption2)
+                    .opacity(0.02)
+                    .accessibilityIdentifier("test.feedback")
+            }
+            .allowsHitTesting(false)
+        }
     }
 
     /// `round` makes "once more" a new screen.
