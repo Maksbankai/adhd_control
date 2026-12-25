@@ -8920,6 +8920,142 @@
         }
       }
     },
+    "mini.away.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już po"
+          }
+        }
+      }
+    },
+    "mini.away.door" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to another room and come back."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do innego pokoju i wróć."
+          }
+        }
+      }
+    },
+    "mini.away.door.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the phone. I will wait here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez telefonu. Poczekam tutaj."
+          }
+        }
+      }
+    },
+    "mini.away.here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I would rather do something here"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolę coś tutaj"
+          }
+        }
+      }
+    },
+    "mini.away.water" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the phone for three sips of water."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaw telefon na trzy łyki wody."
+          }
+        }
+      }
+    },
+    "mini.away.water.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real ones, from a real glass. I will wait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawdziwe, z prawdziwej szklanki. Poczekam."
+          }
+        }
+      }
+    },
+    "mini.away.window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a window and stay there for a moment."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz okno i zostań przy nim chwilę."
+          }
+        }
+      }
+    },
+    "mini.away.window.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The phone can lie here. I will wait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon może tu poleżeć. Poczekam."
+          }
+        }
+      }
+    },
     "mini.bookmark.duration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9069,23 +9205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jutro o tej samej porze"
-          }
-        }
-      }
-    },
-    "mini.box.end.tomorrow.sub" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If it comes back every day, it is worth talking to someone about it."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli wraca codziennie, warto o tym z kimś pogadać."
           }
         }
       }
@@ -9691,13 +9810,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My head added it"
+            "value" : "Filled in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopisała głowa"
+            "value" : "Dopowiedziane"
           }
         }
       }
@@ -12224,13 +12343,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is your own ruler. Next time add %@ to spare."
+            "value" : "Almost everyone guesses too short. Your ruler for things like this: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To twoja miarka. Następnym razem dolicz %@ zapasu."
+            "value" : "Prawie każdy zgaduje za krótko. Twoja miarka na takie rzeczy: %@."
           }
         }
       }
@@ -12241,13 +12360,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is your own ruler. This time it came out almost the same."
+            "value" : "This time it came out almost the same."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To twoja miarka. Tym razem wyszło prawie tyle samo."
+            "value" : "Tym razem wyszło prawie tyle samo."
           }
         }
       }
@@ -12258,13 +12377,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is your own ruler. It went faster than your head said."
+            "value" : "It went faster than it looked."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To twoja miarka. Poszło szybciej, niż mówiła głowa."
+            "value" : "Poszło szybciej, niż się zapowiadało."
           }
         }
       }
@@ -12428,13 +12547,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How long did it really take?"
+            "value" : "How long did it take?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ile to trwało naprawdę?"
+            "value" : "Ile to trwało?"
           }
         }
       }
@@ -12445,13 +12564,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "guessed"
+            "value" : "rough guess"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zgadywane"
+            "value" : "na oko"
           }
         }
       }
@@ -12513,13 +12632,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The time you guessed has passed."
+            "value" : "No rush, I am still counting."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czas z twojej oceny minął."
+            "value" : "Spokojnie, liczę dalej."
           }
         }
       }
@@ -12530,13 +12649,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was going to be %@. No rush, I am still counting."
+            "value" : "%@ so far."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miało być %@. Spokojnie, liczę dalej."
+            "value" : "Minęło już %@."
           }
         }
       }
@@ -12547,13 +12666,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "really"
+            "value" : "on the clock"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "naprawdę"
+            "value" : "na zegarze"
           }
         }
       }
@@ -12581,13 +12700,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was going to be %1$@. It took %2$@."
+            "value" : "Done. That was %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miało być %1$@. Wyszło %2$@."
+            "value" : "Zrobione. To było %@."
           }
         }
       }
@@ -12615,13 +12734,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guessed: %@. You can close the app."
+            "value" : "Rough guess: %@. You can close the app."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgadywane: %@. Można zamknąć aplikację."
+            "value" : "Na oko: %@. Można zamknąć aplikację."
           }
         }
       }
@@ -12649,13 +12768,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A guess like this usually turns into about %@ for you."
+            "value" : "Things like this usually take you about %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z takiej oceny wychodzi ci zwykle około %@."
+            "value" : "Takie rzeczy zajmują ci zwykle około %@."
           }
         }
       }
@@ -13771,13 +13890,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And how was it really?"
+            "value" : "So how was it?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A jak było naprawdę?"
+            "value" : "I jak było?"
           }
         }
       }
@@ -13788,13 +13907,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dots show the guess."
+            "value" : "The dots show how much you poured at the start."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kropki pokazują, ile było zgadywane."
+            "value" : "Kropki pokazują, ile było nalane na początku."
           }
         }
       }
@@ -14179,13 +14298,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was nicer than your head said."
+            "value" : "It was nicer than it looked."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Było milej, niż mówiła głowa."
+            "value" : "Było milej, niż się zapowiadało."
           }
         }
       }
@@ -14196,13 +14315,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I will remind you when it says again that nothing helps."
+            "value" : "I will remind you when it feels empty again."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przypomnę ci o tym, kiedy znowu powie, że nic nie pomoże."
+            "value" : "Przypomnę ci o tym, kiedy znowu będzie pusto."
           }
         }
       }
@@ -14230,13 +14349,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It does not mean it will always be like this. If it has been like this for weeks, it is worth telling a doctor."
+            "value" : "Days like this happen. Five minutes for yourself still count."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To nie znaczy, że zawsze tak będzie. Jeśli tak jest od tygodni, warto powiedzieć o tym lekarzowi."
+            "value" : "Takie dni się zdarzają. Pięć minut dla ciebie i tak się liczy."
           }
         }
       }
@@ -14247,13 +14366,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It came out just as guessed."
+            "value" : "It came out just as it looked."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyszło tak, jak w zgadywaniu."
+            "value" : "Wyszło tak, jak się zapowiadało."
           }
         }
       }
@@ -14315,13 +14434,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last time this was nicer than your head said: %@."
+            "value" : "Last time this was nicer than it looked: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnio było milej, niż mówiła głowa: %@."
+            "value" : "Ostatnio było milej, niż się zapowiadało: %@."
           }
         }
       }
@@ -17437,36 +17556,155 @@
         }
       }
     },
-    "mini.same.subtitle" : {
+    "mini.sack.again" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can try something else."
+            "value" : "Reach in again"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz spróbować czegoś innego."
+            "value" : "Sięgnij jeszcze raz"
           }
         }
       }
     },
-    "mini.same.title" : {
+    "mini.sack.reach" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It happens. It does not mean you are doing something wrong."
+            "value" : "Reach in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tak bywa. To nie znaczy, że robisz coś źle."
+            "value" : "Sięgnij"
+          }
+        }
+      }
+    },
+    "mini.sack.take" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will take it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biorę"
+          }
+        }
+      }
+    },
+    "mini.same.sack.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is all right. Let the sack decide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nic. Zdajmy się na worek."
+          }
+        }
+      }
+    },
+    "mini.same.sack.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No choosing. The sack will choose."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez wybierania. Worek wybierze."
+          }
+        }
+      }
+    },
+    "mini.same.sack.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reach inside without looking."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sięgnij do środka, nie patrząc."
+          }
+        }
+      }
+    },
+    "mini.same.things.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is all right. Let us take something else."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nic. Weźmy coś innego."
+          }
+        }
+      }
+    },
+    "mini.same.things.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No harm done. Let us switch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie szkodzi. Zmieńmy zabawkę."
+          }
+        }
+      }
+    },
+    "mini.same.things.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which one pulls you more?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co cię bardziej ciągnie?"
           }
         }
       }
@@ -25274,19 +25512,36 @@
         }
       }
     },
-    "mini.worse.title" : {
+    "mini.worse.title.1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I am glad you said it. The method did not work. It is not you."
+            "value" : "I am glad you said it. Let us change the way."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze, że mówisz. To sposób nie zadziałał, nie ty."
+            "value" : "Dobrze, że mówisz. Zmieńmy sposób."
+          }
+        }
+      }
+    },
+    "mini.worse.title.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am glad you said it. Let us take something simpler."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze, że mówisz. Weźmy coś prostszego."
           }
         }
       }
@@ -29184,13 +29439,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facts are what a camera would see. The story is what your mind adds. A few words is enough. No need to go over details. Both are optional."
+            "value" : "Facts are what a camera would see. The story is guesses and worries. A few words is enough. No need to go over details. Both are optional."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fakty to to, co nagrałaby kamera. Opowieść to to, co dopowiada głowa. Wystarczy kilka słów. Bez wracania do szczegółów. Oba pola są opcjonalne."
+            "value" : "Fakty to to, co nagrałaby kamera. Opowieść to domysły i obawy. Wystarczy kilka słów. Bez wracania do szczegółów. Oba pola są opcjonalne."
           }
         }
       }
@@ -29440,13 +29695,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What my mind is telling me"
+            "value" : "My guesses and worries"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co podpowiada mi głowa"
+            "value" : "Moje domysły i obawy"
           }
         }
       }

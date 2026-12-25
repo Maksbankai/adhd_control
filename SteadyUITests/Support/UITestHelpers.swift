@@ -103,6 +103,8 @@ class SteadyUITestCase: XCTestCase {
     func launch(_ extra: [String] = [], language: String? = "en") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting"] + (language.map { ["-appLanguage", $0] } ?? []) + extra
+        // The same way to offer something else in every test, unless the test asks for another one.
+        if !extra.contains("-miniOtherTurn") { app.launchArguments += ["-miniOtherTurn", "0"] }
         app.launch()
         return app
     }

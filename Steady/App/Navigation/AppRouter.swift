@@ -114,6 +114,12 @@ enum DeepLink: Equatable {
     }
 }
 
+/// A pearl on the screen: its centre in global coordinates and its diameter.
+struct PearlPlace: Equatable {
+    let center: CGPoint
+    let size: CGFloat
+}
+
 @MainActor
 @Observable
 final class AppRouter {
@@ -126,8 +132,15 @@ final class AppRouter {
     var pendingLink: DeepLink?
     /// The open mini activity, drawn over the tabs. The crisis cover can still open on top of it.
     var mini: MiniFlow?
+    /// Where the pearl rests on Start, in global coordinates. Nil when Start shows the list instead of the orbit.
+    var homePearl: PearlPlace?
     /// Where a tapped notification leads; RootView picks it up.
     var incoming: DeepLink?
+
+    /// The pearl that comes into view when a mini activity closes, so the last screen can hold its own in the same place.
+    var pearlBelow: PearlPlace? {
+        selectedTab == .home && homePath.isEmpty ? homePearl : nil
+    }
 
     func present(_ newCover: RootCover) {
         cover = newCover

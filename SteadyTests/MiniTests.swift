@@ -683,12 +683,35 @@ struct MiniStoreTests {
         flow.rate(.worse)
         #expect(flow.phase == .other(worse: true))
         #expect(flow.offers.count == 2)
-        for offer in flow.offers {
-            switch offer {
-            case .game(let id): #expect(MiniCatalog.game(id).moment == .burst)
-            case .exercise(let id): #expect(ExerciseCatalog.exercise(id).kind != .thinking)
+        #expect(Set(flow.offers).count == 2)
+        for offer in flow.offers { #expect(MiniCatalog.game(offer).moment == .burst) }
+        #expect(flow.otherLook == .things, "Nothing is hidden in a sack when it got worse")
+    }
+
+    @Test func theSameLooksDifferentEveryTime() throws {
+        let looks = (0..<6).map(MiniFlow.look)
+        for (one, next) in zip(looks, looks.dropFirst()) { #expect(one != next) }
+        #expect(Set(looks) == Set(MiniFlow.OtherLook.allCases))
+        #expect(Set((0..<9).map { MiniFlow.title($0, worse: false) }).count == 7)
+        for turn in 0..<12 {
+            for worse in [true, false] {
+                let key = MiniFlow.title(turn, worse: worse)
+                #expect(L10n.tr(key) != key, "\(key) has no text")
             }
         }
+        for thing in AwayThing.allCases {
+            #expect(L10n.tr("mini.away.\(thing).sub") != "mini.away.\(thing).sub")
+        }
+    }
+
+    @Test func theSackGoesThroughEverythingBeforeRepeating() throws {
+        let container = try makeContainer()
+        let flow = MiniFlow(.game(.cutting), context: container.mainContext)
+        flow.finish("Done")
+        flow.rate(.same)
+        let burst = MiniCatalog.all.filter { $0.moment == .burst }.count
+        let drawn = flow.offers + (2..<burst).map { _ in flow.nextOffer() }
+        #expect(Set(drawn).count == burst)
     }
 
     @Test func aSuggestionIsForgottenWithTheNextActivity() throws {

@@ -84,7 +84,7 @@ final class MiniOrderUITests: SteadyUITestCase {
     func test73_theClockRunsWhileTheAppIsClosed() {
         let app = launch(["-seed", "clockRunning"])
         app.tapElement("home.waiting")
-        XCTAssertTrue(app.waitForLabel("mini.title", "The time you guessed has passed."))
+        XCTAssertTrue(app.waitForLabel("mini.title", "No rush, I am still counting."))
         app.tapElement("mini.long.done")
         XCTAssertTrue(app.waitFor("mini.notAGrade"))
         app.tapElement("mini.done")
@@ -173,13 +173,13 @@ final class MiniOrderUITests: SteadyUITestCase {
         app.tapElement("mini.nice.back")
         app.node("mini.nice.glass").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
         app.tapElement("mini.nice.that")
-        XCTAssertTrue(app.waitForLabel("mini.title", "It was nicer than your head said."))
+        XCTAssertTrue(app.waitForLabel("mini.title", "It was nicer than it looked."))
         XCTAssertTrue(app.waitFor("mini.notAGrade"))
         app.tapElement("mini.done")
 
         app.tapElement("mini.row.niceGuess")
         XCTAssertTrue(app.waitFor("mini.nice.idea.tea"))
-        XCTAssertTrue(app.hasStaticText(containing: "nicer than your head said: tea"), "The good surprise is forgotten")
+        XCTAssertTrue(app.hasStaticText(containing: "nicer than it looked: tea"), "The good surprise is forgotten")
         app.tapElement("mini.close")
         XCTAssertFalse(app.node("mini.waiting.item").exists)
     }

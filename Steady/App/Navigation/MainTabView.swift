@@ -19,11 +19,20 @@ struct MainTabView: View {
             if let flow = env.router.mini {
                 MiniHost(flow: flow)
                     .id(flow.id)
-                    .transition(calm ? .opacity : .pearlReveal(center: flow.origin, startDiameter: flow.originSize))
+                    .transition(reveal(flow))
                     .zIndex(1)
             }
         }
         .animation(calm ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.65), value: env.router.mini?.id)
+    }
+
+    /// Out of the pearl and back into it. From elsewhere it grows out of the middle of the screen.
+    private func reveal(_ flow: MiniFlow) -> AnyTransition {
+        if calm { return .opacity }
+        if let pearl = env.router.pearlBelow {
+            return .pearlReveal(center: pearl.center, startDiameter: pearl.size, hasPearl: true)
+        }
+        return .pearlReveal(center: flow.origin, startDiameter: flow.originSize)
     }
 
     private var tabs: some View {

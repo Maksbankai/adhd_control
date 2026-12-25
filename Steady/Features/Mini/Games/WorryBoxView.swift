@@ -205,7 +205,7 @@ struct WorryBoxView: View {
         env.reminders.sync(context)
         if index + 1 < worries.count { return step = .review(index + 1) }
         if !kept.isEmpty {
-            flow.finish(L10n.tr("mini.box.end.tomorrow"), L10n.tr("mini.box.end.tomorrow.sub"), asks: false)
+            flow.finish(L10n.tr("mini.box.end.tomorrow"), asks: false)
         } else if let lastPlan {
             flow.finish(L10n.tr("mini.box.end.step"), lastPlan, asks: false)
         } else {

@@ -442,4 +442,32 @@ final class ScreenshotTests: SteadyUITestCase {
         _ = launch(["-widgetGallery", "-region", "PL", "-seed", "letterWaiting,miniFavourites"], language: nil)
         shot("widzety", settle: 1.5)
     }
+
+    /// What comes after "the same", in all its three looks, and the last pearl next to the one on Start.
+    @MainActor
+    func testO_somethingElse() {
+        part = "o"
+        for turn in ["0", "1", "2"] {
+            let app = launch(["-region", "PL", "-timeScale", "20", "-openMini", "slowerRhythm", "-miniOtherTurn", turn], language: nil)
+            app.tapElement("mini.rhythm.lead")
+            Thread.sleep(forTimeInterval: 8)
+            app.tapElement("mini.rhythm.enough")
+            app.tapElement("mini.rate.same")
+            switch turn {
+            case "0":
+                shot("inne-rzeczy", settle: 1.8)
+            case "1":
+                shot("inne-worek", settle: 1.5)
+                app.tapElement("mini.sack.reach")
+                shot("inne-z-worka", settle: 1.5)
+            default:
+                shot("inne-bez-telefonu", settle: 1.5)
+                app.tapElement("mini.away.done")
+                shot("koniec", settle: 2)
+                app.tapElement("mini.done")
+                shot("start-po-koncu", settle: 2)
+            }
+            app.terminate()
+        }
+    }
 }

@@ -14,6 +14,7 @@ import Foundation
 /// -seed ifThenPlan,trustedContact,worseBreathing,journal,letterReady,letterWaiting,miniFavourites
 /// -timeScale N          speed-up for timed exercises
 /// -countFeedback        shows UI tests how many sounds and vibrations were played in a mini activity
+/// -openMini <id>        start with this mini activity open over Start
 /// -widgetGallery        show the widgets side by side instead of the app
 /// -autoAdvance          allow auto-advance under -uiTesting
 struct LaunchConfig: Equatable {
@@ -32,6 +33,7 @@ struct LaunchConfig: Equatable {
 
     var showsWidgetGallery = false
     var countsFeedback = false
+    var mini: MiniGameID?
 
     var useInMemoryStore: Bool { isUITesting || isUnitTesting }
 
@@ -46,6 +48,7 @@ struct LaunchConfig: Equatable {
         c.isUITesting = args.contains("-uiTesting")
         c.resetData = args.contains("-resetData")
         c.countsFeedback = args.contains("-countFeedback")
+        c.mini = value("-openMini").flatMap(MiniGameID.init(rawValue:))
         c.showsWidgetGallery = args.contains("-widgetGallery")
         c.showOnboarding = args.contains("-showOnboarding")
         c.skipOnboarding = args.contains("-skipOnboarding")
