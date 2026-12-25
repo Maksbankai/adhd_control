@@ -13,7 +13,9 @@ RUNTIME="$(xcrun simctl list runtimes available -j | jq -r --arg sdk "$SDK_VERSI
   [ .runtimes[]
     | select((.platform // "iOS") == "iOS" and .isAvailable == true)
     | select(.identifier | contains("iOS"))
-    | select((.version | v) <= ($sdk | v)) ]
+    | select((.version | v) <= ($sdk | v))
+    # The foldable has a runtime of its own and no tab bar at the bottom.
+    | select([.supportedDeviceTypes[]?.name] | (length == 0) or any(. == "iPhone 17")) ]
   | sort_by(.version | v) | last | .identifier // empty')"
 
 if [ -z "$RUNTIME" ]; then

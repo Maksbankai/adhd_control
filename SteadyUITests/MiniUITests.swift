@@ -601,14 +601,15 @@ final class MiniThoughtsUITests: SteadyUITestCase {
 
     @MainActor
     func test61_theMessageToAFriendComesBack() {
-        let app = launch()
+        // At the usual speed of tests the whole minute is over before a slow Mac makes the second tap.
+        let app = launch(["-timeScale", "3"])
         app.openMiniGame("voiceNote")
         app.tapElement("mini.voice.record")
         XCTAssertTrue(app.waitForLabel("mini.voice.record", "Done"))
         Thread.sleep(forTimeInterval: 1)
         app.tapElement("mini.voice.record")
         app.tapElement("mini.voice.play")
-        XCTAssertTrue(app.waitForLabel("mini.voice.play", "Listen", timeout: 20))
+        XCTAssertTrue(app.waitForLabel("mini.voice.play", "Listen", timeout: 40))
         app.tapElement("mini.voice.next")
         app.tapElement("mini.rate.lighter")
         app.tapElement("mini.done")

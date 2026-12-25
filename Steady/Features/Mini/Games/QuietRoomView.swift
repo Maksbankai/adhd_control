@@ -70,13 +70,17 @@ struct QuietRoomView: View {
         let scale = min(353, tall * RoomView.size.width / RoomView.size.height) / RoomView.size.width
         return RoomView(off: off)
             .overlay(alignment: .topLeading) {
-                ForEach(RoomThing.allCases) { thing in
-                    Button { toggle(thing) } label: { Color.clear.contentShape(Rectangle()) }
-                        .frame(width: thing.area.width * scale, height: thing.area.height * scale)
-                        .offset(x: thing.area.minX * scale, y: thing.area.minY * scale)
-                        .accessibilityLabel(thing.name)
-                        .accessibilityValue(L10n.tr(off.contains(thing) ? "mini.off" : "mini.on"))
-                        .accessibilityIdentifier("mini.room.\(thing.rawValue)")
+                // A stack of its own: the overlay centres things of different sizes on each other, so the small
+                // ones answered beside their picture.
+                ZStack(alignment: .topLeading) {
+                    ForEach(RoomThing.allCases) { thing in
+                        Button { toggle(thing) } label: { Color.clear.contentShape(Rectangle()) }
+                            .frame(width: thing.area.width * scale, height: thing.area.height * scale)
+                            .offset(x: thing.area.minX * scale, y: thing.area.minY * scale)
+                            .accessibilityLabel(thing.name)
+                            .accessibilityValue(L10n.tr(off.contains(thing) ? "mini.off" : "mini.on"))
+                            .accessibilityIdentifier("mini.room.\(thing.rawValue)")
+                    }
                 }
             }
             .frame(width: RoomView.size.width * scale, height: RoomView.size.height * scale)
