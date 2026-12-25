@@ -132,15 +132,43 @@ jobs:
           compression-level: 1
           overwrite: true
 
+  # The spare way, for when no fast Mac came. "[try intel]" in the commit message runs it anyway, to test it.
   gate-intel:
-    name: Logic, SOS and touches on Intel (no fast Mac)
-    needs: [gate, touch-new-ios, build-intel]
+    name: Logic and SOS on Intel (${{ matrix.slug }})
+    needs: [gate, build-intel]
     if: >-
       ${{ !cancelled() && needs.build-intel.result == 'success'
-      && (needs.gate.result == 'cancelled' || needs.touch-new-ios.result == 'cancelled') }}
+      && (needs.gate.result == 'cancelled' || contains(github.event.head_commit.message, '[try intel]')) }}
     runs-on: macos-26-intel
     timeout-minutes: 90
-    steps:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Two halves, because an Intel Mac needs about an hour for all of it. The second half is "everything but the
+        # first", so that a new test cannot be forgotten.
+        include:
+          - slug: sos1
+            only: >-
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test01_suddenAnger
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test02_adhdShortFlow
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test03_bpdInterpersonal
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test04_breathingUncomfortable
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test05_stopExercise
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test06_offlineFullFlow
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test07_madeWorse
+          - slug: sos2
+            only: >-
+              -only-testing:SteadyTests
+              -only-testing:SteadyUITests/EmergencyScenarioTests
+              -only-testing:SteadyUITests/MiniTimingUITests/test30_pearlOffersASituationAndSOSGivesItBack
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test01_suddenAnger
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test02_adhdShortFlow
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test03_bpdInterpersonal
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test04_breathingUncomfortable
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test05_stopExercise
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test06_offlineFullFlow
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test07_madeWorse
+    steps: &intel-steps
       - uses: actions/checkout@v7
 
       - name: Select Xcode
@@ -163,10 +191,23 @@ jobs:
 
       - uses: ./.github/actions/run-ui-tests
         with:
-          slug: gate-intel
-          only: >-
-            ${{ needs.gate.result == 'cancelled' && '-only-testing:SteadyTests -only-testing:SteadyUITests/EmergencyScenarioTests -only-testing:SteadyUITests/MiniTimingUITests/test30_pearlOffersASituationAndSOSGivesItBack' || '' }}
-            ${{ needs.touch-new-ios.result == 'cancelled' && '-only-testing:SteadyUITests/TouchUITests' || '' }}
+          slug: ${{ matrix.slug }}
+          only: ${{ matrix.only }}
+
+  touch-intel:
+    name: Touches on Intel (${{ matrix.slug }})
+    needs: [touch-new-ios, build-intel]
+    if: >-
+      ${{ !cancelled() && needs.build-intel.result == 'success'
+      && (needs.touch-new-ios.result == 'cancelled' || contains(github.event.head_commit.message, '[try intel]')) }}
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        include:
+          - slug: touch
+            only: -only-testing:SteadyUITests/TouchUITests
+    steps: *intel-steps
 
   # The phone may be on a newer iOS than the SDK of the app: touches there.
   # "[touch only]" in the commit message runs nothing but this.
@@ -464,13 +505,13 @@ jobs:
   # https://github.com/Maksbankai/adhd_control/releases/download/experimental/Steady.ipa
   publish-ipa:
     name: Publish .ipa
-    needs: [checks, gate, gate-intel, touch-new-ios, device-ipa]
+    needs: [checks, gate, gate-intel, touch-new-ios, touch-intel, device-ipa]
     if: >-
       ${{ !cancelled() && github.event_name == 'push'
       && (github.ref_name == 'main' || startsWith(github.ref_name, 'claude/experimental-'))
       && needs.checks.result == 'success' && needs.device-ipa.result == 'success'
       && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.gate-intel.result == 'success'))
-      && (needs.touch-new-ios.result == 'success' || (needs.touch-new-ios.result == 'cancelled' && needs.gate-intel.result == 'success')) }}
+      && (needs.touch-new-ios.result == 'success' || (needs.touch-new-ios.result == 'cancelled' && needs.touch-intel.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

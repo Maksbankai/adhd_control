@@ -38,16 +38,29 @@ runs:
         ( sleep $((MINUTES * 60)) > /dev/null 2>&1; echo "::error::Out of time after $MINUTES minutes"; pkill -INT xcodebuild ) &
         WATCH=$!
         trap 'kill $WATCH 2>/dev/null || true' EXIT
-        # $ONLY is a list of arguments, so it is not quoted.
-        xcodebuild test-without-building \
-          -testProductsPath build/Steady.xctestproducts \
-          -destination "id=$SIM_UDID" \
-          $ONLY \
-          -parallel-testing-enabled NO \
-          -enableCodeCoverage NO \
-          -retry-tests-on-failure -test-iterations 2 \
-          -resultBundlePath "build/results/$SLUG.xcresult" \
-          | $FMT
+        run() {
+          # $ONLY is a list of arguments, so it is not quoted.
+          xcodebuild test-without-building \
+            -testProductsPath build/Steady.xctestproducts \
+            -destination "id=$SIM_UDID" \
+            $ONLY \
+            -parallel-testing-enabled NO \
+            -enableCodeCoverage NO \
+            -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath "build/results/$SLUG-$1.xcresult" \
+            2>&1 | tee "$RUNNER_TEMP/tests-$1.log" | $FMT
+        }
+        run 1 && exit 0
+        # A tired simulator may refuse before the first test. That says nothing about the app: restart it, once.
+        if grep -q "failed to initialize for UI testing" "$RUNNER_TEMP/tests-1.log" \
+            && ! grep -qE "Test Case .* (passed|failed)" "$RUNNER_TEMP/tests-1.log"; then
+          echo "::warning::The simulator was not ready for UI tests; restarting it"
+          xcrun simctl shutdown "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          run 2
+        else
+          exit 1
+        fi
 
     - name: Test summary
       if: always()
