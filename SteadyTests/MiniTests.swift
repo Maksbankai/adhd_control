@@ -968,18 +968,18 @@ struct MiniLayoutTests {
 
 /// Sound and vibration of an activity.
 @MainActor
-final class FeedbackSwitchesTests: XCTestCase {
-    func testTheChoiceIsRememberedForEachActivity() throws {
+struct FeedbackSwitchesTests {
+    @Test func theChoiceIsRememberedForEachActivity() throws {
         let name = "FeedbackSwitchesTests"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        let defaults = try #require(UserDefaults(suiteName: name))
         defaults.removePersistentDomain(forName: name)
         let first = FeedbackSwitches("Rhythm", defaults: defaults)
-        XCTAssertTrue(first.sound && first.vibration)
+        #expect(first.sound && first.vibration)
         first.sound = false
         let again = FeedbackSwitches("Rhythm", defaults: defaults)
-        XCTAssertFalse(again.sound)
-        XCTAssertTrue(again.vibration)
-        XCTAssertTrue(FeedbackSwitches("Hum", defaults: defaults).sound)
+        #expect(!again.sound)
+        #expect(again.vibration)
+        #expect(FeedbackSwitches("Hum", defaults: defaults).sound)
         defaults.removePersistentDomain(forName: name)
     }
 }
