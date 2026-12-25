@@ -23,8 +23,10 @@ env:
 # Two levels. The link (.ipa) waits for what must never break: the build, the logic, SOS and touches.
 # The activities and the other screens are tested beside it and after it, and only the activities that changed.
 #
-# A job that finds no free Mac within 15 minutes is cancelled by GitHub. Apple silicon is the scarce kind, Intel
-# (same Xcode, slower) has always been there. So whatever the link needs has a second way on Intel.
+# A job that finds no free Mac within 15 minutes is given up by GitHub: the page says "cancelled", but
+# needs.<job>.result is "abandoned". Apple silicon is the scarce kind, Intel (same Xcode, much slower) has always been
+# there. So when SOS finds no fast Mac, it asks for one again and starts on Intel at the same time: the link takes
+# whichever is green first.
 # At most five Macs work at once on this plan.
 jobs:
   checks:
@@ -76,7 +78,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
     runs-on: macos-26  # pinned; macos-latest will move to macOS 27
     timeout-minutes: 75
-    steps:
+    steps: &gate-steps
       - uses: actions/checkout@v7
 
       - name: Prepare Xcode project
@@ -108,6 +110,14 @@ jobs:
           only: >-
             -only-testing:SteadyTests -only-testing:SteadyUITests/EmergencyScenarioTests -only-testing:SteadyUITests/MiniTimingUITests/test30_pearlOffersASituationAndSOSGivesItBack
 
+  gate-again:
+    name: Logic and SOS (second try)
+    needs: gate
+    if: ${{ !cancelled() && contains(fromJson('["abandoned", "cancelled"]'), needs.gate.result) }}
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps: *gate-steps
+
   # The same app for Intel: the activities are tested with it, and it is ready if a fast Mac never comes.
   build-intel:
     name: Build for the Intel Macs
@@ -138,14 +148,14 @@ jobs:
     needs: [gate, build-intel]
     if: >-
       ${{ !cancelled() && needs.build-intel.result == 'success'
-      && (needs.gate.result == 'cancelled' || contains(github.event.head_commit.message, '[try intel]')) }}
+      && (contains(fromJson('["abandoned", "cancelled"]'), needs.gate.result) || contains(github.event.head_commit.message, '[try intel]')) }}
     runs-on: macos-26-intel
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        # Two halves, because an Intel Mac needs about an hour for all of it. The second half is "everything but the
-        # first", so that a new test cannot be forgotten.
+        # In parts, because these take an Intel Mac well over an hour. The last part is "everything but the others",
+        # so that a new test cannot be forgotten.
         include:
           - slug: sos1
             only: >-
@@ -154,9 +164,14 @@ jobs:
               -only-testing:SteadyUITests/EmergencyScenarioTests/test03_bpdInterpersonal
               -only-testing:SteadyUITests/EmergencyScenarioTests/test04_breathingUncomfortable
               -only-testing:SteadyUITests/EmergencyScenarioTests/test05_stopExercise
+          - slug: sos2
+            only: >-
               -only-testing:SteadyUITests/EmergencyScenarioTests/test06_offlineFullFlow
               -only-testing:SteadyUITests/EmergencyScenarioTests/test07_madeWorse
-          - slug: sos2
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test07b_madeWorse_seeded
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test07c_feedbackMadeWorseOffersAlternative
+              -only-testing:SteadyUITests/EmergencyScenarioTests/test08_imminentDanger
+          - slug: sos3
             only: >-
               -only-testing:SteadyTests
               -only-testing:SteadyUITests/EmergencyScenarioTests
@@ -168,6 +183,9 @@ jobs:
               -skip-testing:SteadyUITests/EmergencyScenarioTests/test05_stopExercise
               -skip-testing:SteadyUITests/EmergencyScenarioTests/test06_offlineFullFlow
               -skip-testing:SteadyUITests/EmergencyScenarioTests/test07_madeWorse
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test07b_madeWorse_seeded
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test07c_feedbackMadeWorseOffersAlternative
+              -skip-testing:SteadyUITests/EmergencyScenarioTests/test08_imminentDanger
     steps: &intel-steps
       - uses: actions/checkout@v7
 
@@ -193,13 +211,14 @@ jobs:
         with:
           slug: ${{ matrix.slug }}
           only: ${{ matrix.only }}
+          minutes: "80"
 
   touch-intel:
     name: Touches on Intel (${{ matrix.slug }})
     needs: [touch-new-ios, build-intel]
     if: >-
       ${{ !cancelled() && needs.build-intel.result == 'success'
-      && (needs.touch-new-ios.result == 'cancelled' || contains(github.event.head_commit.message, '[try intel]')) }}
+      && (contains(fromJson('["abandoned", "cancelled"]'), needs.touch-new-ios.result) || contains(github.event.head_commit.message, '[try intel]')) }}
     runs-on: macos-26-intel
     timeout-minutes: 90
     strategy:
@@ -356,15 +375,16 @@ jobs:
           leave: ${{ matrix.leave }}
           minutes: "100"
 
-  # The activities that depend on time want a fast Mac. If there was none for SOS either, Intel has to do.
+  # The activities that depend on time want a fast Mac; on Intel they fail for no reason. If there is none, they stay
+  # untested, the status of the commit says so, and the next push runs them again.
   activities-fast:
     name: Activities (${{ matrix.slug }})
-    needs: [checks, gate, build-intel]
+    needs: [checks, gate, gate-again]
     if: >-
       ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.arm != '[]'
-      && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.build-intel.result == 'success')) }}
-    runs-on: ${{ needs.gate.result == 'success' && 'macos-26' || 'macos-26-intel' }}
-    timeout-minutes: 120
+      && (needs.gate.result == 'success' || needs.gate-again.result == 'success') }}
+    runs-on: macos-26
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -384,7 +404,7 @@ jobs:
       - name: Get the built tests
         uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.gate.result == 'success' && 'products-arm64' || 'products-x86_64' }}
+          name: products-arm64
           path: build
 
       - name: Unpack them
@@ -397,13 +417,12 @@ jobs:
           leave: ${{ matrix.leave }}
           minutes: "100"
 
-  # No fast Mac came: ask once more. On Intel these tests fail for no reason, so they do not go there.
   activities-fast-again:
     name: Activities (${{ matrix.slug }}, second try)
-    needs: [checks, gate, build-intel, activities-fast]
-    if: ${{ !cancelled() && needs.activities-fast.result == 'cancelled' && needs.gate.result == 'success' }}
-    runs-on: ${{ needs.gate.result == 'success' && 'macos-26' || 'macos-26-intel' }}
-    timeout-minutes: 120
+    needs: [checks, activities-fast]
+    if: ${{ !cancelled() && contains(fromJson('["abandoned", "cancelled"]'), needs.activities-fast.result) }}
+    runs-on: macos-26
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -424,7 +443,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SLOW: ${{ needs.activities.result }}
-          FAST: ${{ needs.activities-fast.result == 'cancelled' && needs.activities-fast-again.result || needs.activities-fast.result }}
+          FAST: ${{ contains(fromJson('["abandoned", "cancelled"]'), needs.activities-fast.result) && needs.activities-fast-again.result || needs.activities-fast.result }}
           NO_FAST: ${{ needs.checks.outputs.arm == '[]' }}
         run: |
           STATE=failure
@@ -438,11 +457,11 @@ jobs:
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
     name: Screenshots
-    needs: [gate, build-intel, activities, activities-fast, activities-fast-again]
+    needs: [gate, gate-again, activities, activities-fast, activities-fast-again]
     if: >-
       ${{ !cancelled() && startsWith(github.ref_name, 'claude/experimental-')
-      && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.build-intel.result == 'success')) }}
-    runs-on: ${{ needs.gate.result == 'success' && 'macos-26' || 'macos-26-intel' }}
+      && (needs.gate.result == 'success' || needs.gate-again.result == 'success') }}
+    runs-on: macos-26
     timeout-minutes: 120
     permissions:
       contents: write
@@ -461,7 +480,7 @@ jobs:
       - name: Get the built tests
         uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.gate.result == 'success' && 'products-arm64' || 'products-x86_64' }}
+          name: products-arm64
           path: build
 
       - name: Unpack them
@@ -505,13 +524,14 @@ jobs:
   # https://github.com/Maksbankai/adhd_control/releases/download/experimental/Steady.ipa
   publish-ipa:
     name: Publish .ipa
-    needs: [checks, gate, gate-intel, touch-new-ios, touch-intel, device-ipa]
+    needs: [checks, gate, gate-again, touch-new-ios, touch-intel, device-ipa]
     if: >-
       ${{ !cancelled() && github.event_name == 'push'
       && (github.ref_name == 'main' || startsWith(github.ref_name, 'claude/experimental-'))
       && needs.checks.result == 'success' && needs.device-ipa.result == 'success'
-      && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.gate-intel.result == 'success'))
-      && (needs.touch-new-ios.result == 'success' || (needs.touch-new-ios.result == 'cancelled' && needs.touch-intel.result == 'success')) }}
+      && (needs.touch-new-ios.result == 'success'
+      || (contains(fromJson('["abandoned", "cancelled"]'), needs.touch-new-ios.result) && needs.touch-intel.result == 'success'))
+      && (needs.gate.result == 'success' || needs.gate-again.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -520,7 +540,7 @@ jobs:
     concurrency:
       group: publish-latest-ipa
       cancel-in-progress: false
-    steps:
+    steps: &publish-steps
       - uses: actions/checkout@v7
 
       - name: Download the .ipa built in this run
@@ -546,3 +566,25 @@ jobs:
             gh release create "$TAG" --prerelease --title "Steady ${TAG} build (${SHORT})" --notes "$NOTES" --verify-tag
           fi
           gh release upload "$TAG" dist/Steady.ipa --clobber
+
+  # The same, when only Intel has tested SOS. A red test on a fast Mac still holds the link.
+  publish-ipa-intel:
+    name: Publish .ipa (SOS tested on Intel)
+    needs: [checks, gate, gate-again, gate-intel, touch-new-ios, touch-intel, device-ipa]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push'
+      && (github.ref_name == 'main' || startsWith(github.ref_name, 'claude/experimental-'))
+      && needs.checks.result == 'success' && needs.device-ipa.result == 'success'
+      && (needs.touch-new-ios.result == 'success'
+      || (contains(fromJson('["abandoned", "cancelled"]'), needs.touch-new-ios.result) && needs.touch-intel.result == 'success'))
+      && contains(fromJson('["abandoned", "cancelled"]'), needs.gate.result) && contains(fromJson('["abandoned", "cancelled"]'), needs.gate-again.result)
+      && needs.gate-intel.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: publish-latest-ipa
+      cancel-in-progress: false
+    steps: *publish-steps
