@@ -470,4 +470,119 @@ final class ScreenshotTests: SteadyUITestCase {
             app.terminate()
         }
     }
+    /// 32–38, each at its start, in the middle and at its end.
+    @MainActor
+    func testP_concepts() {
+        part = "p"
+        func open(_ game: String, _ extra: [String] = []) -> XCUIApplication {
+            let app = launch(["-region", "PL", "-openMini", game] + extra, language: nil)
+            XCTAssertTrue(app.waitFor("mini.title"))
+            return app
+        }
+        var app = open("spotlight")
+        shot("reflektor", settle: 1.5)
+        app.tapElement("mini.light.move")
+        shot("reflektor-widz", settle: 1.2)
+        for _ in 0..<3 { app.tapElement("mini.light.move") }
+        shot("reflektor-nikt", settle: 1.2)
+        app.tapElement("mini.light.off")
+        shot("reflektor-koniec", settle: 1.2)
+        app.terminate()
+
+        app = open("secondHalf")
+        shot("polowa", settle: 1.5)
+        app.tapElement("mini.half.tear")
+        shot("polowa-czysta", settle: 1.5)
+        app.tapElement("mini.half.option.0")
+        shot("polowa-start", settle: 1.2)
+        app.terminate()
+
+        app = open("sieve")
+        app.tapElement("mini.sieve.sample")
+        shot("sitko-tekst")
+        app.tapElement("mini.sieve.pour")
+        shot("sitko-pelne", settle: 1.2)
+        app.tapElement("mini.sieve.shake")
+        shot("sitko-ziarno", settle: 2.5)
+        app.tapElement("mini.sieve.next")
+        shot("sitko-odpowiedz", settle: 1.2)
+        app.terminate()
+
+        app = open("hanger")
+        for mask in ["smile", "hear", "still", "interrupt"] { app.tapElement("mini.hanger.mask.\(mask)") }
+        shot("wieszak-wybor")
+        app.tapElement("mini.hanger.have")
+        shot("wieszak-pelny", settle: 1.2)
+        app.tapElement("mini.hanger.hang")
+        shot("wieszak-jedno", settle: 1.5)
+        for _ in 0..<3 {
+            app.tapElement("mini.hanger.hang")
+            Thread.sleep(forTimeInterval: 0.9)
+        }
+        shot("wieszak-ty", settle: 1.2)
+        app.terminate()
+    }
+
+    @MainActor
+    func testQ_conceptsOfPeopleAndOneself() {
+        part = "q"
+        func open(_ game: String, _ extra: [String] = []) -> XCUIApplication {
+            let app = launch(["-region", "PL", "-openMini", game] + extra, language: nil)
+            XCTAssertTrue(app.waitFor("mini.title"))
+            return app
+        }
+        var app = open("knock")
+        shot("zapukaj", settle: 1.5)
+        app.tapElement("mini.knock.no")
+        shot("zapukaj-kartony", settle: 1.2)
+        for _ in 0..<3 {
+            app.tapElement("mini.knock.push")
+            Thread.sleep(forTimeInterval: 0.8)
+        }
+        shot("zapukaj-drzwi")
+        for _ in 0..<3 { app.tapElement("mini.knock.tap") }
+        shot("zapukaj-otwarte", settle: 2.5)
+        app.terminate()
+
+        app = open("doorChain")
+        shot("lancuszek-prosba", settle: 1.5)
+        app.tapElement("mini.chain.option.0")
+        shot("lancuszek-nie-dzis", settle: 1.2)
+        app.tapElement("mini.chain.place.2")
+        shot("lancuszek-troche", settle: 1.2)
+        app.tapElement("mini.chain.copy")
+        shot("lancuszek-koniec", settle: 1.2)
+        app.terminate()
+
+        app = open("thread")
+        shot("nic", settle: 1.5)
+        app.tapElement("mini.thread.option.1")
+        app.tapElement("mini.thread.option.0")
+        shot("nic-dwa", settle: 1.2)
+        app.tapElement("mini.thread.option.0")
+        app.tapElement("mini.thread.option.0")
+        shot("nic-cztery", settle: 1.2)
+        app.tapElement("mini.thread.pull")
+        shot("nic-trzyma", settle: 1.5)
+        app.tapElement("mini.thread.keep")
+        shot("nic-koniec", settle: 1.2)
+        app.terminate()
+
+        app = open("thread", ["-seed", "thread"])
+        shot("nic-zachowana", settle: 1.5)
+    }
+
+    /// The same in English: other words, other lengths.
+    @MainActor
+    func testR_conceptsInEnglish() {
+        part = "r"
+        for (game, steps) in [("secondHalf", ["mini.half.tear"]), ("sieve", ["mini.sieve.sample", "mini.sieve.pour", "mini.sieve.shake"]),
+                              ("hanger", ["mini.hanger.mask.interrupt", "mini.hanger.have"]), ("knock", ["mini.knock.no"]),
+                              ("doorChain", ["mini.chain.option.1"]), ("spotlight", ["mini.light.move"]), ("thread", ["mini.thread.option.0"])] {
+            let app = launch(["-region", "GB", "-openMini", game])
+            for step in steps { app.tapElement(step) }
+            shot(game, settle: 2.5)
+            app.terminate()
+        }
+    }
 }

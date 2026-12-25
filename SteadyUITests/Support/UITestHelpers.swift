@@ -24,6 +24,10 @@ extension XCUIApplication {
         node(id).waitForExistence(timeout: timeout)
     }
 
+    func waitForElementToGo(_ id: String, timeout: TimeInterval = 10) -> Bool {
+        node(id).waitForNonExistence(timeout: timeout)
+    }
+
     /// Waits until the element's accessibility label equals the text (labels update after
     /// a language switch without a relaunch).
     func waitForLabel(_ id: String, _ label: String, timeout: TimeInterval = 10) -> Bool {

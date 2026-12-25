@@ -22,7 +22,8 @@ enum WordGuard {
     /// Without Polish marks: people often type without them.
     private static let danger = List(
         words: ["ciac", "tne", "powies", "die", "died", "dies", "dead", "death", "dying", "cutting", "hang", "hanging"],
-        stems: ["umr", "umier", "smierc", "smierte", "zabi", "zaboj", "samob", "samook", "powiesi", "pocia", "kill", "suicid", "selfharm"])
+        stems: ["umr", "umier", "smierc", "smierte", "zabic", "zabij", "zabil", "zabit", "zaboj", "samob", "samook", "powiesi",
+                "pociac", "pocial", "pociel", "pociet", "potn", "kill", "suicid", "selfharm"])
     private static let leave = List(
         words: ["fat", "fatty", "fatso", "thin", "ugly", "food", "eat", "eating", "rape", "raped", "jesc", "zre", "zrec", "waga", "bity", "bita"],
         stems: ["grub", "tlust", "spasi", "spasl", "chud", "zarlo", "jedzen", "kalor", "gwal", "bij", "pobi", "molest", "swini",
@@ -31,7 +32,9 @@ enum WordGuard {
     static func check(_ text: String) -> Verdict {
         let plain = text.lowercased().replacingOccurrences(of: "ł", with: "l")
             .folding(options: .diacriticInsensitive, locale: Locale(identifier: "pl"))
-        let words = plain.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+        var words = plain.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }
+        // "Hang out" is a plan for the evening.
+        words = words.enumerated().filter { !($1.hasPrefix("hang") && $0 + 1 < words.count && words[$0 + 1] == "out") }.map(\.element)
         // "self-harm" and "self harm" are one word here.
         let all = words + [words.joined()]
         if all.contains(where: danger.holds) { return .danger }

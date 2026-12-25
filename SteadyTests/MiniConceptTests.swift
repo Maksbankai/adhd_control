@@ -69,8 +69,9 @@ struct MiniConceptTests {
         #expect(CriticismSieve.split(" ... !! ").isEmpty)
         #expect(CriticismSieve.split("a. b. c. d. e. f. g.").count == CriticismSieve.limit)
         #expect(CriticismSieve.split(String(repeating: "za długo ", count: 200)).allSatisfy { $0.words.count <= CriticismSieve.longest })
-        #expect(!CriticismSieve.split(L10n.tr("mini.sieve.sample.text", .pl)).filter { !$0.isDust }.isEmpty)
-        #expect(!CriticismSieve.split(L10n.tr("mini.sieve.sample.text", .en)).filter { !$0.isDust }.isEmpty)
+        for language in [AppLanguage.pl, .en] {
+            #expect(CriticismSieve.split(L10n.tr("mini.sieve.sample.text", language)).map(\.isDust) == [false, true, true])
+        }
     }
 
     // MARK: 37

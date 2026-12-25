@@ -371,12 +371,14 @@ struct MiniLoopTests {
         #expect(try WorryHour.tomorrow(like: at(20, 18), now: at(24, 18, 5), calendar: calendar) == at(25, 18))
     }
 
-    @Test(arguments: ["porażka", "leń", "dziwak", "za dużo", "śmieć", "żart", "loser", "father", "deadline", "studied", "powieść"])
+    @Test(arguments: ["porażka", "leń", "dziwak", "za dużo", "śmieć", "żart", "loser", "father", "deadline", "studied", "powieść",
+                      "zdążyć na pociąg", "zabierasz mi czas", "zabieg", "hang out with them"])
     func ordinaryWordsAreFine(word: String) {
         #expect(WordGuard.check(word) == .fine)
     }
 
-    @Test(arguments: ["śmierć", "Smierc", "zabić się", "umrzeć", "samobójca", "kill myself", "self-harm", "DEAD"])
+    @Test(arguments: ["śmierć", "Smierc", "zabić się", "umrzeć", "samobójca", "kill myself", "self-harm", "DEAD",
+                      "zabiję się", "chcę się pociąć", "pocięłam się", "hang myself"])
     func deathAndSelfHarmLeadToHelp(word: String) {
         #expect(WordGuard.check(word) == .danger)
     }

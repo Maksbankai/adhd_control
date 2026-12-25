@@ -58,6 +58,10 @@ jobs:
             only: >-
               -only-testing:SteadyUITests/TouchUITests
               -only-testing:SteadyUITests/MiniHurtUITests
+          - name: Mini activities, concepts
+            slug: mini3
+            runner: macos-26-intel
+            only: -only-testing:SteadyUITests/MiniConceptUITests
     steps:
       - uses: actions/checkout@v7
 
