@@ -8,8 +8,9 @@ struct SlowerRhythmView: View {
     @Environment(\.miniPaused) private var paused
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
-    @AppStorage("mini.rhythm.sound") private var soundOn = true
-    @AppStorage("mini.rhythm.vibration") private var vibrationOn = true
+    // No dots in the names: with them a change is not always noticed.
+    @AppStorage("miniRhythmSound") private var soundOn = true
+    @AppStorage("miniRhythmVibration") private var vibrationOn = true
 
     @State private var engine = RhythmEngine()
     /// Seconds led so far. Counted in beats, so a pause does not move the tempo.

@@ -16,8 +16,8 @@ struct HummingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.sensoryMode) private var sensoryMode
     @Environment(\.lowPower) private var lowPower
-    @AppStorage("mini.hum.sound") private var soundOn = true
-    @AppStorage("mini.hum.vibration") private var vibrationOn = true
+    @AppStorage("miniHumSound") private var soundOn = true
+    @AppStorage("miniHumVibration") private var vibrationOn = true
 
     @GestureState private var touching = false
     @State private var since: Date?

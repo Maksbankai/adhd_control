@@ -124,7 +124,7 @@ jobs:
   touch-new-ios:
     name: Touch on iOS 27
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       XCODE_VERSION: "27.2"
     steps:
@@ -142,6 +142,24 @@ jobs:
       - name: Tests
         run: |
           set -o pipefail
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          xcodebuild test \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/DerivedData \
+            -only-testing:SteadyUITests/TouchUITests \
+            -parallel-testing-enabled NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            | $FMT
+
+      # Once, to be sure what was wrong: the same touches on the layout before the fix.
+      - name: The same on the old layout
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          git fetch -q --depth 1 origin 6efab69b8b1a81b20817f0a909a728be22876c6a
+          git checkout -q FETCH_HEAD -- Steady SteadyUITests
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
           xcodebuild test \
             -project "$PROJECT" -scheme "$SCHEME" \
@@ -229,9 +247,17 @@ jobs:
       - name: Prepare Xcode project
         run: bash Scripts/ci-prepare.sh
 
+      # Usually four minutes. If it hangs, the log says in which step of the compiler.
       - name: Build (Release, iphoneos, unsigned)
+        timeout-minutes: 60
         run: |
           set -o pipefail
+          (for wait in 720 600; do
+            sleep $wait
+            ps axo pid,etime,time,%cpu,command | grep -v grep | grep "swift-frontend" | cut -c1-200 || true
+            PID="$(pgrep -n swift-frontend || true)"
+            if [ -n "$PID" ]; then sample "$PID" 5 -mayDie 2>/dev/null | head -150; fi
+          done) &
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
           xcodebuild build \
             -project "$PROJECT" -scheme "$SCHEME" \

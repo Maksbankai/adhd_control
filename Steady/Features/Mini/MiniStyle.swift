@@ -59,38 +59,51 @@ struct MiniScreen<Object: View, Footer: View>: View {
     /// Words above and buttons below, on a normal text size.
     private static var around: CGFloat { 132 + 2 * Spacing.m + 128 }
 
+    /// A screen under a finger is no scroll view, unless the words do not fit. iOS 27 shifts where a scroll view
+    /// below a bar feels touches: small things in it stopped answering.
+    private func scrolls(in room: CGFloat) -> Bool {
+        !fixed || typeSize.isAccessibilitySize || contentHeight > room + 1
+    }
+
     var body: some View {
         GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 0) {
-                    ZStack(alignment: .top) {
-                        if let longest { words(longest.title, longest.subtitle).hidden().accessibilityHidden(true) }
-                        words(title, subtitle)
-                    }
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, Spacing.m)
-                    // Words change under a fixed object: it must not move with them.
-                    .frame(minHeight: fixed ? 132 : nil, alignment: .top)
-
-                    Spacer(minLength: Spacing.m)
-                    object()
-                        .environment(\.miniObjectHeight, max(230, geo.size.height - Self.around))
-                    Spacer(minLength: Spacing.m)
-
-                    VStack(spacing: Spacing.s) { footer() }
-                }
-                .padding(.horizontal, Spacing.margin)
-                .padding(.bottom, Spacing.s)
-                .frame(maxWidth: .infinity, minHeight: geo.size.height)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            if scrolls(in: geo.size.height) {
+                ScrollView { column(geo.size.height) }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollDismissesKeyboard(.interactively)
+                    .scrollClipDisabled()
+                    .scrollEdgeEffectHidden(true, for: .all)
+            } else {
+                column(geo.size.height)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDisabled(fixed && !typeSize.isAccessibilitySize && contentHeight <= geo.size.height + 1)
-            .scrollDismissesKeyboard(.interactively)
-            .scrollClipDisabled()
         }
         .onAppear { AccessibilityNotification.ScreenChanged().post() }
+    }
+
+    private func column(_ height: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                if let longest { words(longest.title, longest.subtitle).hidden().accessibilityHidden(true) }
+                words(title, subtitle)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, Spacing.m)
+            // Words change under a fixed object: it must not move with them.
+            .frame(minHeight: fixed ? 132 : nil, alignment: .top)
+
+            Spacer(minLength: Spacing.m)
+            object()
+                .environment(\.miniObjectHeight, max(230, height - Self.around))
+            Spacer(minLength: Spacing.m)
+
+            VStack(spacing: Spacing.s) { footer() }
+        }
+        .padding(.horizontal, Spacing.margin)
+        .padding(.bottom, Spacing.s)
+        .frame(maxWidth: .infinity, minHeight: height)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
     }
 
     private func words(_ title: String, _ subtitle: String?) -> some View {

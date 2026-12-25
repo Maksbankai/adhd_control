@@ -17,8 +17,8 @@ enum RoomThing: String, CaseIterable, Identifiable {
         case .lamp: return CGRect(x: 254, y: 52, width: 116, height: 220)
         case .tv: return CGRect(x: 46, y: 256, width: 162, height: 124)
         case .sweater: return CGRect(x: 210, y: 274, width: 108, height: 126)
-        case .phone: return CGRect(x: 76, y: 392, width: 96, height: 70)
-        case .candle: return CGRect(x: 190, y: 402, width: 76, height: 66)
+        case .phone: return CGRect(x: 60, y: 382, width: 122, height: 88)
+        case .candle: return CGRect(x: 184, y: 401, width: 110, height: 69)
         }
     }
 }
