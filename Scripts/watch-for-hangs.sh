@@ -7,7 +7,7 @@ mkdir -p "$OUT"
 BUSY=0; LAST=""; SINCE=$(date +%s); SAMPLES=0; TAKEN=0
 while true; do
   sleep 10
-  PID="$(pgrep -f 'Steady.app/Steady$' | head -1)"
+  PID="$(pgrep -x Steady | head -1)"
   [ -n "$PID" ] || { BUSY=0; LAST=""; continue; }
   NOW=$(date +%s)
   if [ "$PID" != "$LAST" ]; then LAST="$PID"; SINCE=$NOW; BUSY=0; TAKEN=0; fi

@@ -350,7 +350,9 @@ final class ScreenshotTests: SteadyUITestCase {
         app.tapElement("mini.tomorrow.enough")
         shot("jutro-spi", settle: 1.5)
         app.tapElement("mini.remind.no")
-        app.tapElement("mini.waiting.item")
+        XCTAssertTrue(app.waitFor("mini.waiting.item"))
+        // The box from before waits for today, so it is the first one.
+        app.descendants(matching: .any).matching(identifier: "mini.waiting.item").element(boundBy: 1).tap()
         app.tapElement("mini.tomorrow.show")
         shot("jutro-lista", settle: 1.5)
     }
