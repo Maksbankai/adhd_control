@@ -83,3 +83,8 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
   в семь утра значило «сегодня», часы на ночном экране, пустой круг в сохранённой минуте.
 - CI: `xcode-27` это быстрый Mac с iOS 27; у «iPhone Duo» нет панели внизу, для тестов он не годится. На Intel каждая игра
   идёт 2–4 минуты, поэтому тесты разбиты на части.
+
+### 2026-12-25, released
+- `Steady.ipa` in release `experimental` is 3438929: all 28 activities and the widgets. Unit, crisis path, all activity tests and iOS 27 are green.
+- Open: a UI query times out about once in a hundred tests, in different places (also outside the activities). 27 runs with a sampler caught no hang. Cause unknown.
+- The release job moves a tag with the job's own token. GitHub refuses that when the branch head has another `ios.yml` than the finished run. So do not change the workflow while a run is about to publish.
