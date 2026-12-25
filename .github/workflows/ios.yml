@@ -21,7 +21,7 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 # Two levels. The link (.ipa) waits for what must never break: the build, the logic, SOS and touches.
-# The activities and the other screens are tested beside it and after it, and only the activities that changed.
+# The other screens and the activities are tested after it, and only the activities that changed.
 #
 # A job that finds no free Mac within 15 minutes is given up by GitHub: the page says "cancelled", but
 # needs.<job>.result is "abandoned". Apple silicon is the scarce kind, Intel (same Xcode, much slower) has always been
@@ -337,10 +337,11 @@ jobs:
           path: dist/*.ipa
           retention-days: 30
 
-  # Does not wait for the link: Intel Macs are free, and the app is built already.
+  # Starts when SOS has its answer: at most five Macs work at once, and the link comes first.
   activities:
     name: Activities and screens (${{ matrix.slug }})
-    needs: [checks, build-intel]
+    needs: [checks, build-intel, gate, gate-again]
+    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.build-intel.result == 'success' }}
     runs-on: macos-26-intel
     timeout-minutes: 120
     strategy:

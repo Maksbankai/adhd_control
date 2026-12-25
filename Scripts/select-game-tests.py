@@ -37,7 +37,7 @@ FAST_CLASSES = {"MiniTimingUITests", "MiniOrderUITests", "MiniThoughtsUITests"}
 ELSEWHERE = {"test30_pearlOffersASituationAndSOSGivesItBack"}
 LEAVE = re.compile(r"^test\d+_.*CanBeLeftAtOnce")
 
-INTEL_SHARDS = 3
+INTEL_SHARDS = 4  # Short ones: after an hour of work GitHub sometimes loses an Intel Mac.
 # Seconds on an Intel Mac (25 December 2026), to share the tests out evenly. The rest take about 130.
 SECONDS = {"test35": 250, "test45": 180, "test47": 240, "test48": 280, "test49": 490, "test50": 180, "test51": 210,
            "test52": 190, "test57": 320}
