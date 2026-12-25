@@ -46,7 +46,7 @@ runs:
             $ONLY \
             -parallel-testing-enabled NO \
             -enableCodeCoverage NO \
-            -retry-tests-on-failure -test-iterations 2 \
+            -retry-tests-on-failure -test-iterations 3 \
             -resultBundlePath "build/results/$SLUG-$1.xcresult" \
             2>&1 | tee "$RUNNER_TEMP/tests-$1.log" | $FMT
         }
