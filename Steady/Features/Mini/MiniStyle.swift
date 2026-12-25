@@ -55,9 +55,11 @@ struct MiniScreen<Object: View, Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.miniInk) private var ink
     @State private var contentHeight: CGFloat = 0
+    /// The tallest words so far. The object makes room for them once and does not grow back.
+    @State private var wordsHeight: CGFloat = 132
 
-    /// Words above and buttons below, on a normal text size.
-    private static var around: CGFloat { 132 + 2 * Spacing.m + 128 }
+    /// Buttons below and the gaps.
+    private static var around: CGFloat { 2 * Spacing.m + 128 }
 
     /// A screen under a finger is no scroll view, unless the words do not fit. iOS 27 shifts where a scroll view
     /// below a bar feels touches: small things in it stopped answering.
@@ -91,10 +93,13 @@ struct MiniScreen<Object: View, Footer: View>: View {
             .padding(.top, Spacing.m)
             // Words change under a fixed object: it must not move with them.
             .frame(minHeight: fixed ? 132 : nil, alignment: .top)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                if fixed, !typeSize.isAccessibilitySize { wordsHeight = max(wordsHeight, height) }
+            }
 
             Spacer(minLength: Spacing.m)
             object()
-                .environment(\.miniObjectHeight, max(230, height - Self.around))
+                .environment(\.miniObjectHeight, max(230, height - Self.around - wordsHeight))
             Spacer(minLength: Spacing.m)
 
             VStack(spacing: Spacing.s) { footer() }

@@ -4,26 +4,6 @@ import XCTest
 final class MiniUITests: SteadyUITestCase {
 
     @MainActor
-    func test30_pearlOffersASituationAndSOSGivesItBack() {
-        let app = launch(["-region", "US"])
-        app.tapElement("home.pearl")
-        XCTAssertTrue(app.waitFor("mini.draw.me"), "The pearl did not offer an activity")
-        app.tapElement("mini.draw.other")
-        app.tapElement("mini.inDanger")
-        XCTAssertEqual(app.valueOf("crisis.emergency.call"), "911")
-        app.tapElement("crisis.close")
-        app.tapElement("mini.draw.me")
-        app.tapElement("mini.favourite")
-        app.tapElement("mini.close")
-        XCTAssertTrue(app.waitFor("home.emergency"), "Did not return to Start")
-
-        app.openMiniList()
-        let saved = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "mini.favourite.")).firstMatch
-        XCTAssertTrue(saved.waitForExistence(timeout: 10), "The favourite is not in the list")
-    }
-
-    @MainActor
     func test31_veryStrongGoesStraightToAnActivity() {
         let app = launch()
         app.tapElement("home.pearl")
@@ -33,38 +13,6 @@ final class MiniUITests: SteadyUITestCase {
         let any = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN %@", objects)).firstMatch
         XCTAssertTrue(any.waitForExistence(timeout: 15), "Very strong did not start an activity")
         XCTAssertFalse(app.node("mini.draw.me").exists)
-    }
-
-    @MainActor
-    func test32_rhythmFollowsTheTapsAndSlowsDown() {
-        let app = launch()
-        app.openMiniGame("slowerRhythm")
-        let drum = app.node("mini.rhythm.drum")
-        XCTAssertTrue(drum.waitForExistence(timeout: 10))
-        let title = app.node("mini.title")
-        for _ in 0..<30 where title.label.hasPrefix("Tap") { drum.tap() }
-        XCTAssertFalse(title.label.hasPrefix("Tap"), "The drum did not react to taps")
-        XCTAssertTrue(app.waitForLabel("mini.title", "It is slower here.", timeout: 30))
-        app.tapElement("mini.rhythm.enough")
-        app.tapElement("mini.rate.lighter")
-        app.tapElement("mini.done")
-        XCTAssertTrue(app.waitFor("mini.row.slowerRhythm"))
-    }
-
-    @MainActor
-    func test33_drumLeadsWithoutTappingAndWorseOffersPeople() {
-        let app = launch(["-region", "US"])
-        app.openMiniGame("slowerRhythm")
-        app.tapElement("mini.rhythm.lead")
-        XCTAssertTrue(app.waitForLabel("mini.title", "It is slower here.", timeout: 30))
-        app.tapElement("mini.rhythm.enough")
-        app.tapElement("mini.rate.worse")
-        XCTAssertTrue(app.waitFor("mini.offer"))
-        app.tapElement("mini.enough")
-        app.tapElement("mini.talk")
-        app.tapElement("crisis.close")
-        app.tapElement("mini.plan")
-        XCTAssertTrue(app.waitFor("safety.inDanger"), "The safety plan did not open")
     }
 
     @MainActor
@@ -123,26 +71,6 @@ final class MiniUITests: SteadyUITestCase {
         app.tapElement("mini.row.waitingRoom")
         app.tapElement("mini.close")
         XCTAssertTrue(app.waitFor("mini.row.waitingRoom"), "An empty sheet needs no question")
-    }
-
-    @MainActor
-    func test37_loafIsCutByHandAndByButtonThenTwoMinutes() {
-        let app = launch()
-        app.openMiniGame("cutting")
-        app.tapElement("mini.cut.room")
-        let loaf = app.node("mini.cut.loaf")
-        XCTAssertTrue(loaf.waitForExistence(timeout: 10))
-        loaf.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
-            .press(forDuration: 0.05, thenDragTo: loaf.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
-        XCTAssertTrue(app.waitForLabel("mini.title", "Only the floor"), "The knife did not cut")
-        app.tapElement("mini.cut.cut")
-        XCTAssertTrue(app.waitForLabel("mini.title", "Pick the clothes up off the floor"))
-        app.tapElement("mini.cut.cut")
-        XCTAssertTrue(app.waitForLabel("mini.title", "Pick up one sock"))
-        app.tapElement("mini.cut.go")
-        XCTAssertTrue(app.waitForLabel("mini.title", "Started.", timeout: 20), "The two minutes did not end")
-        app.tapElement("mini.done")
-        XCTAssertFalse(app.node("mini.waiting.item").exists, "The finished timer is still listed")
     }
 
     @MainActor
@@ -391,6 +319,81 @@ final class MiniUITests: SteadyUITestCase {
             app.tapElement("mini.close")
             XCTAssertTrue(app.waitFor("mini.row.\(id)"), "\(id) did not close")
         }
+    }
+}
+
+/// The ones that depend on time: they need a fast Mac.
+final class MiniTimingUITests: SteadyUITestCase {
+    @MainActor
+    func test30_pearlOffersASituationAndSOSGivesItBack() {
+        let app = launch(["-region", "US"])
+        app.tapElement("home.pearl")
+        XCTAssertTrue(app.waitFor("mini.draw.me"), "The pearl did not offer an activity")
+        app.tapElement("mini.draw.other")
+        app.tapElement("mini.inDanger")
+        XCTAssertEqual(app.valueOf("crisis.emergency.call"), "911")
+        app.tapElement("crisis.close")
+        app.tapElement("mini.draw.me")
+        app.tapElement("mini.favourite")
+        app.tapElement("mini.close")
+        XCTAssertTrue(app.waitFor("home.emergency"), "Did not return to Start")
+
+        app.openMiniList()
+        let saved = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "mini.favourite.")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 10), "The favourite is not in the list")
+    }
+
+    @MainActor
+    func test32_rhythmFollowsTheTapsAndSlowsDown() {
+        let app = launch()
+        app.openMiniGame("slowerRhythm")
+        let drum = app.node("mini.rhythm.drum")
+        XCTAssertTrue(drum.waitForExistence(timeout: 10))
+        let title = app.node("mini.title")
+        for _ in 0..<30 where title.label.hasPrefix("Tap") { drum.tap() }
+        XCTAssertFalse(title.label.hasPrefix("Tap"), "The drum did not react to taps")
+        XCTAssertTrue(app.waitForLabel("mini.title", "It is slower here.", timeout: 30))
+        app.tapElement("mini.rhythm.enough")
+        app.tapElement("mini.rate.lighter")
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("mini.row.slowerRhythm"))
+    }
+
+    @MainActor
+    func test33_drumLeadsWithoutTappingAndWorseOffersPeople() {
+        let app = launch(["-region", "US"])
+        app.openMiniGame("slowerRhythm")
+        app.tapElement("mini.rhythm.lead")
+        XCTAssertTrue(app.waitForLabel("mini.title", "It is slower here.", timeout: 30))
+        app.tapElement("mini.rhythm.enough")
+        app.tapElement("mini.rate.worse")
+        XCTAssertTrue(app.waitFor("mini.offer"))
+        app.tapElement("mini.enough")
+        app.tapElement("mini.talk")
+        app.tapElement("crisis.close")
+        app.tapElement("mini.plan")
+        XCTAssertTrue(app.waitFor("safety.inDanger"), "The safety plan did not open")
+    }
+
+    @MainActor
+    func test37_loafIsCutByHandAndByButtonThenTwoMinutes() {
+        let app = launch()
+        app.openMiniGame("cutting")
+        app.tapElement("mini.cut.room")
+        let loaf = app.node("mini.cut.loaf")
+        XCTAssertTrue(loaf.waitForExistence(timeout: 10))
+        loaf.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+            .press(forDuration: 0.05, thenDragTo: loaf.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        XCTAssertTrue(app.waitForLabel("mini.title", "Only the floor"), "The knife did not cut")
+        app.tapElement("mini.cut.cut")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Pick the clothes up off the floor"))
+        app.tapElement("mini.cut.cut")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Pick up one sock"))
+        app.tapElement("mini.cut.go")
+        XCTAssertTrue(app.waitForLabel("mini.title", "Started.", timeout: 20), "The two minutes did not end")
+        app.tapElement("mini.done")
+        XCTAssertFalse(app.node("mini.waiting.item").exists, "The finished timer is still listed")
     }
 }
 

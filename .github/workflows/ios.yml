@@ -45,6 +45,7 @@ jobs:
             only: >-
               -only-testing:SteadyUITests/EmergencyScenarioTests
               -only-testing:SteadyUITests/MiniOrderUITests
+              -only-testing:SteadyUITests/MiniTimingUITests
           # An Intel Mac needs two to three minutes for each activity, so they are split.
           - name: Mini activities, first half
             slug: mini1

@@ -14,6 +14,8 @@ struct MainTabView: View {
         ZStack {
             tabs
                 .accessibilityHidden(env.router.mini != nil)
+                // The tabs are UIKit underneath: without this some touches on the activity fall through to them.
+                .allowsHitTesting(env.router.mini == nil)
             // An overlay, not a cover: it grows out of the pearl, and the crisis cover opens above it
             // and gives the same activity back when it closes.
             if let flow = env.router.mini {
