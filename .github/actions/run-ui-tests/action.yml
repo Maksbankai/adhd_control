@@ -1,0 +1,68 @@
+name: Run tests
+description: Runs tests from products that are already built, on a simulator that is already picked (SIM_UDID).
+
+inputs:
+  only:
+    description: -only-testing arguments
+    required: true
+  slug:
+    description: Name of the result bundle
+    required: true
+  leave:
+    description: The "leave at once" tests open only these activities; empty means all
+    default: ""
+  minutes:
+    description: Stop before the job does, so that the log is kept
+    default: "70"
+
+runs:
+  using: composite
+  steps:
+    - name: Wait for simulator
+      shell: bash
+      run: |
+        xcrun simctl bootstatus "$SIM_UDID" -b
+        cat "$RUNNER_TEMP/sim-boot.log" || true
+
+    - name: Tests
+      shell: bash
+      env:
+        ONLY: ${{ inputs.only }}
+        SLUG: ${{ inputs.slug }}
+        TEST_RUNNER_LEAVE_GAMES: ${{ inputs.leave }}
+        MINUTES: ${{ inputs.minutes }}
+      run: |
+        set -o pipefail
+        FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+        # macOS has no "timeout": stop xcodebuild by hand when it takes too long.
+        ( sleep $((MINUTES * 60)) > /dev/null 2>&1; echo "::error::Out of time after $MINUTES minutes"; pkill -INT xcodebuild ) &
+        WATCH=$!
+        trap 'kill $WATCH 2>/dev/null || true' EXIT
+        # $ONLY is a list of arguments, so it is not quoted.
+        xcodebuild test-without-building \
+          -testProductsPath build/Steady.xctestproducts \
+          -destination "id=$SIM_UDID" \
+          $ONLY \
+          -parallel-testing-enabled NO \
+          -enableCodeCoverage NO \
+          -retry-tests-on-failure -test-iterations 2 \
+          -resultBundlePath "build/results/$SLUG.xcresult" \
+          | $FMT
+
+    - name: Test summary
+      if: always()
+      shell: bash
+      run: |
+        for r in build/results/*.xcresult; do
+          [ -d "$r" ] || continue
+          xcrun xcresulttool get test-results summary --path "$r" 2>/dev/null || true
+        done
+
+    - name: Upload test results
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: xcresults-${{ inputs.slug }}-${{ github.run_number }}-${{ github.run_attempt }}
+        path: build/results/
+        if-no-files-found: warn
+        retention-days: 14

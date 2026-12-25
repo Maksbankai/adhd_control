@@ -20,46 +20,28 @@ env:
   HOMEBREW_NO_ANALYTICS: "1"
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
+# Two levels. The link (.ipa) waits for what must never break: the build, the logic, SOS and touches.
+# The activities and the other screens are tested beside it and after it, and only the activities that changed.
+#
+# A job that finds no free Mac within 15 minutes is cancelled by GitHub. Apple silicon is the scarce kind, Intel
+# (same Xcode, slower) has always been there. So whatever the link needs has a second way on Intel.
+# At most five Macs work at once on this plan.
 jobs:
-  # A job that finds no free Mac within 15 minutes is cancelled. Apple silicon is the scarce kind, so one
-  # job asks for it at a time: the others use Intel (same Xcode, slower), screenshots come last.
-  test:
-    name: ${{ matrix.name }}
+  checks:
+    name: Checks and choice of tests
     if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
-    runs-on: ${{ matrix.runner }}  # pinned; macos-latest will move to macOS 27
-    timeout-minutes: 150
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Unit tests + places
-            slug: unit
-            runner: macos-26-intel
-            only: >-
-              -only-testing:SteadyTests
-              -only-testing:SteadyUITests/NavigationUITests
-              -only-testing:SteadyUITests/LocalizationUITests
-              -only-testing:SteadyUITests/OnboardingNoDiagnosisTests
-          - name: Crisis path
-            slug: crisis
-            runner: macos-26
-            only: >-
-              -only-testing:SteadyUITests/EmergencyScenarioTests
-              -only-testing:SteadyUITests/MiniOrderUITests
-              -only-testing:SteadyUITests/MiniTimingUITests
-          # An Intel Mac needs two to three minutes for each activity, so they are split.
-          - name: Mini activities, basics
-            slug: mini1
-            runner: macos-26-intel
-            only: -only-testing:SteadyUITests/MiniUITests
-          - name: Mini activities, people and touch
-            slug: mini2
-            runner: macos-26-intel
-            only: >-
-              -only-testing:SteadyUITests/TouchUITests
-              -only-testing:SteadyUITests/MiniHurtUITests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: read
+    outputs:
+      intel: ${{ steps.select.outputs.intel }}
+      arm: ${{ steps.select.outputs.arm }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 200
 
       - name: Offline guard
         run: bash Scripts/check-no-network.sh
@@ -67,72 +49,129 @@ jobs:
       - name: Check generated tokens are fresh
         run: python3 Scripts/gen-tokens.py --check
 
+      - name: Every activity has a test
+        run: python3 Scripts/select-game-tests.py --check
+
+      # Compared with the last commit whose activities were all right, not with the last push: that one may have
+      # been cancelled or red. "[all games]" in the commit message and a manual run test everything.
+      - name: Choose the tests of the activities
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALL: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[all games]') }}
+        run: |
+          BASE=""
+          if [ "$ALL" != true ]; then
+            for SHA in $(git rev-list -60 HEAD); do
+              STATE="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" --jq '[.statuses[] | select(.context == "activities")][0].state // ""')"
+              if [ "$STATE" = success ]; then BASE="$SHA"; break; fi
+            done
+          fi
+          echo "Compared with: ${BASE:-nothing, so everything runs}"
+          if [ -n "$BASE" ]; then set -- --base "$BASE"; else set -- --all; fi
+          python3 Scripts/select-game-tests.py "$@" | tee -a "$GITHUB_OUTPUT"
+
+  gate:
+    name: Logic and SOS
+    if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
+    runs-on: macos-26  # pinned; macos-latest will move to macOS 27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Prepare Xcode project
         run: bash Scripts/ci-prepare.sh
 
-      - name: Pick simulator
-        run: bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
-
-      # First boot of a fresh simulator takes ~2 min (data migration). Start it in the
-      # background so it overlaps with the build, and wait for it just before testing.
-      - name: Start simulator boot (background)
+      # First boot of a fresh simulator takes ~2 min (data migration), so it overlaps with the build.
+      - name: Pick and boot simulator
         run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
           nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
 
       - name: Build for testing
-        run: |
-          set -o pipefail
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          xcodebuild build-for-testing \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/DerivedData \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            | $FMT
+        run: bash Scripts/ci-build-for-testing.sh
 
-      - name: Wait for simulator
-        run: |
-          xcrun simctl bootstatus "$SIM_UDID" -b
-          cat "$RUNNER_TEMP/sim-boot.log" || true
-
-      # Shorter than the job, so that the log is kept when it runs out of time.
-      - name: Tests
-        timeout-minutes: 120
-        run: |
-          set -o pipefail
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          xcodebuild test-without-building \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/DerivedData \
-            ${{ matrix.only }} \
-            -parallel-testing-enabled NO \
-            -retry-tests-on-failure -test-iterations 2 \
-            -resultBundlePath build/results/${{ matrix.slug }}.xcresult \
-            | $FMT
-
-      - name: Test summary
-        if: always()
-        run: |
-          for r in build/results/*.xcresult; do
-            [ -d "$r" ] || continue
-            xcrun xcresulttool get test-results summary --path "$r" 2>/dev/null || true
-          done
-
-      - name: Upload test results
-        if: failure()
+      - name: Keep the built tests for the other jobs
         uses: actions/upload-artifact@v7
         with:
-          name: xcresults-${{ matrix.slug }}-${{ github.run_number }}
-          path: build/results/
-          if-no-files-found: warn
-          retention-days: 14
+          name: products-arm64
+          path: ${{ runner.temp }}/products.tar
+          retention-days: 1
+          compression-level: 1
+          overwrite: true
 
-  # The phone may be on a newer iOS than the SDK of the app: touches there. The activities about thoughts are
-  # here too: they are the longest, and an old Intel Mac runs out of breath in the middle of them.
+      - uses: ./.github/actions/run-ui-tests
+        with:
+          slug: gate
+          minutes: "45"
+          only: >-
+            -only-testing:SteadyTests -only-testing:SteadyUITests/EmergencyScenarioTests -only-testing:SteadyUITests/MiniTimingUITests/test30_pearlOffersASituationAndSOSGivesItBack
+
+  # The same app for Intel: the activities are tested with it, and it is ready if a fast Mac never comes.
+  build-intel:
+    name: Build for the Intel Macs
+    if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare Xcode project
+        run: bash Scripts/ci-prepare.sh
+
+      - name: Build for testing
+        run: bash Scripts/ci-build-for-testing.sh
+
+      - name: Keep the built tests for the other jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: products-x86_64
+          path: ${{ runner.temp }}/products.tar
+          retention-days: 1
+          compression-level: 1
+          overwrite: true
+
+  gate-intel:
+    name: Logic, SOS and touches on Intel (no fast Mac)
+    needs: [gate, touch-new-ios, build-intel]
+    if: >-
+      ${{ !cancelled() && needs.build-intel.result == 'success'
+      && (needs.gate.result == 'cancelled' || needs.touch-new-ios.result == 'cancelled') }}
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: bash Scripts/ci-select-xcode.sh
+
+      - name: Pick and boot simulator
+        run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+
+      - name: Get the built tests
+        uses: actions/download-artifact@v8
+        with:
+          name: products-x86_64
+          path: build
+
+      - name: Unpack them
+        run: tar -xf build/products.tar -C build && rm build/products.tar
+
+      - uses: ./.github/actions/run-ui-tests
+        with:
+          slug: gate-intel
+          only: >-
+            ${{ needs.gate.result == 'cancelled' && '-only-testing:SteadyTests -only-testing:SteadyUITests/EmergencyScenarioTests -only-testing:SteadyUITests/MiniTimingUITests/test30_pearlOffersASituationAndSOSGivesItBack' || '' }}
+            ${{ needs.touch-new-ios.result == 'cancelled' && '-only-testing:SteadyUITests/TouchUITests' || '' }}
+
+  # The phone may be on a newer iOS than the SDK of the app: touches there.
   # "[touch only]" in the commit message runs nothing but this.
   touch-new-ios:
-    name: iOS 27, touch and thoughts
+    name: Touches on iOS 27
     runs-on: xcode-27
     timeout-minutes: 75
     env:
@@ -156,7 +195,7 @@ jobs:
           bash Scripts/watch-for-hangs.sh &
           WATCH=$!
           trap 'kill $WATCH' EXIT
-          ONLY="-only-testing:SteadyUITests/TouchUITests -only-testing:SteadyUITests/MiniThoughtsUITests -retry-tests-on-failure -test-iterations 2"
+          ONLY="-only-testing:SteadyUITests/TouchUITests -retry-tests-on-failure -test-iterations 2"
           # "[hunt]" repeats the tests that once got no answer from the app for a minute.
           if [ "${{ contains(github.event.head_commit.message, '[hunt]') }}" = true ]; then
             ONLY="-only-testing:SteadyUITests/TouchUITests/testEveryThingInTheRoomAnswers"
@@ -180,72 +219,6 @@ jobs:
             [ -f "$f" ] || continue
             echo "=== $f"; sed -n '/Call graph/,/Total number/p' "$f" | cut -c1-220 | head -150
           done
-
-  # Pictures of every screen in Polish: normal and very large text (the app is light only). They go to the
-  # "experimental" release so that a design review does not need a Mac.
-  screenshots:
-    name: Screenshots
-    needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' && startsWith(github.ref_name, 'claude/experimental-') }}
-    runs-on: macos-26
-    timeout-minutes: 75
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Prepare Xcode project
-        run: bash Scripts/ci-prepare.sh
-
-      - name: Pick and boot simulator
-        run: |
-          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
-          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
-          nohup xcrun simctl boot "$SIM_UDID" > /dev/null 2>&1 &
-
-      - name: Build for testing
-        run: |
-          set -o pipefail
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          xcodebuild build-for-testing \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/DerivedData \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            | $FMT
-
-      - name: Take screenshots
-        run: |
-          xcrun simctl bootstatus "$SIM_UDID" -b
-          xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          FAILED=0
-          for MODE in light large; do
-            xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
-            set -o pipefail
-            TEST_RUNNER_SHOT_MODE=$MODE xcodebuild test-without-building \
-              -project "$PROJECT" -scheme "$SCHEME" \
-              -destination "id=$SIM_UDID" \
-              -derivedDataPath build/DerivedData \
-              -only-testing:SteadyUITests/ScreenshotTests \
-              -parallel-testing-enabled NO \
-              | $FMT || FAILED=1
-          done
-          exit $FAILED
-
-      - name: Publish screenshots.zip
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd /tmp/steady-shots
-          find . -name '*.png' -exec sh -c 'sips -Z 1300 -s format jpeg -s formatOptions 80 "$1" --out "${1%.png}.jpg" >/dev/null && rm "$1"' _ {} \;
-          echo "$GITHUB_SHA" > commit.txt
-          zip -qry "$RUNNER_TEMP/screenshots.zip" .
-          gh release view experimental --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create experimental --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
-              --title "Steady experimental build" --notes "First build is on its way."
-          gh release upload experimental "$RUNNER_TEMP/screenshots.zip" --repo "$GITHUB_REPOSITORY" --clobber
 
   device-ipa:
     name: Device .ipa (unsigned, for sideloading)
@@ -304,13 +277,187 @@ jobs:
           path: dist/*.ipa
           retention-days: 30
 
-  # Every push that passes the tests replaces the .ipa on a rolling pre-release. Experimental
-  # branches have their own release, so "latest" keeps the stable app:
+  # Does not wait for the link: Intel Macs are free, and the app is built already.
+  activities:
+    name: Activities and screens (${{ matrix.slug }})
+    needs: [checks, build-intel]
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.checks.outputs.intel) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: bash Scripts/ci-select-xcode.sh
+
+      - name: Pick and boot simulator
+        run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+
+      - name: Get the built tests
+        uses: actions/download-artifact@v8
+        with:
+          name: products-x86_64
+          path: build
+
+      - name: Unpack them
+        run: tar -xf build/products.tar -C build && rm build/products.tar
+
+      - uses: ./.github/actions/run-ui-tests
+        with:
+          slug: ${{ matrix.slug }}
+          only: ${{ matrix.only }}
+          leave: ${{ matrix.leave }}
+          minutes: "100"
+
+  # The activities that depend on time want a fast Mac. If there was none for SOS either, Intel has to do.
+  activities-fast:
+    name: Activities (${{ matrix.slug }})
+    needs: [checks, gate, build-intel]
+    if: >-
+      ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.arm != '[]'
+      && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.build-intel.result == 'success')) }}
+    runs-on: ${{ needs.gate.result == 'success' && 'macos-26' || 'macos-26-intel' }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.checks.outputs.arm) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: bash Scripts/ci-select-xcode.sh
+
+      - name: Pick and boot simulator
+        run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+
+      - name: Get the built tests
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.gate.result == 'success' && 'products-arm64' || 'products-x86_64' }}
+          path: build
+
+      - name: Unpack them
+        run: tar -xf build/products.tar -C build && rm build/products.tar
+
+      - uses: ./.github/actions/run-ui-tests
+        with:
+          slug: ${{ matrix.slug }}
+          only: ${{ matrix.only }}
+          leave: ${{ matrix.leave }}
+          minutes: "100"
+
+  # Remembers on the commit that its activities are all right: the next push is compared with it.
+  activities-result:
+    name: Result of the activities
+    needs: [checks, activities, activities-fast]
+    if: ${{ !cancelled() && needs.checks.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Write it on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOW: ${{ needs.activities.result }}
+          FAST: ${{ needs.activities-fast.result }}
+          NO_FAST: ${{ needs.checks.outputs.arm == '[]' }}
+        run: |
+          STATE=failure
+          if [ "$SLOW" = success ] && { [ "$FAST" = success ] || [ "$NO_FAST" = true ]; }; then STATE=success; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context=activities \
+            -f description="Slow: $SLOW, fast: $FAST" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          echo "$STATE"
+
+  # Pictures of every screen in Polish: normal and very large text (the app is light only). They go to the
+  # "experimental" release so that a design review does not need a Mac.
+  screenshots:
+    name: Screenshots
+    needs: [gate, build-intel, activities, activities-fast]
+    if: >-
+      ${{ !cancelled() && startsWith(github.ref_name, 'claude/experimental-')
+      && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.build-intel.result == 'success')) }}
+    runs-on: ${{ needs.gate.result == 'success' && 'macos-26' || 'macos-26-intel' }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: bash Scripts/ci-select-xcode.sh
+
+      - name: Pick and boot simulator
+        run: |
+          bash Scripts/pick-simulator.sh >> "$GITHUB_ENV"
+          source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
+          nohup xcrun simctl boot "$SIM_UDID" > "$RUNNER_TEMP/sim-boot.log" 2>&1 &
+
+      - name: Get the built tests
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.gate.result == 'success' && 'products-arm64' || 'products-x86_64' }}
+          path: build
+
+      - name: Unpack them
+        run: tar -xf build/products.tar -C build && rm build/products.tar
+
+      - name: Take screenshots
+        run: |
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+          FAILED=0
+          for MODE in light large; do
+            xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
+            set -o pipefail
+            TEST_RUNNER_SHOT_MODE=$MODE xcodebuild test-without-building \
+              -testProductsPath build/Steady.xctestproducts \
+              -destination "id=$SIM_UDID" \
+              -enableCodeCoverage NO \
+              -only-testing:SteadyUITests/ScreenshotTests \
+              -parallel-testing-enabled NO \
+              | $FMT || FAILED=1
+          done
+          exit $FAILED
+
+      - name: Publish screenshots.zip
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/steady-shots
+          find . -name '*.png' -exec sh -c 'sips -Z 1300 -s format jpeg -s formatOptions 80 "$1" --out "${1%.png}.jpg" >/dev/null && rm "$1"' _ {} \;
+          echo "$GITHUB_SHA" > commit.txt
+          zip -qry "$RUNNER_TEMP/screenshots.zip" .
+          gh release view experimental --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create experimental --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "Steady experimental build" --notes "First build is on its way."
+          gh release upload experimental "$RUNNER_TEMP/screenshots.zip" --repo "$GITHUB_REPOSITORY" --clobber
+
+  # Every push that passes the first level replaces the .ipa on a rolling pre-release. Experimental
+  # branches have their own release, so "latest" keeps the stable app; other branches publish nothing:
   # https://github.com/Maksbankai/adhd_control/releases/download/experimental/Steady.ipa
   publish-ipa:
     name: Publish .ipa
-    needs: [test, touch-new-ios, device-ipa]
-    if: github.event_name == 'push'
+    needs: [checks, gate, gate-intel, touch-new-ios, device-ipa]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push'
+      && (github.ref_name == 'main' || startsWith(github.ref_name, 'claude/experimental-'))
+      && needs.checks.result == 'success' && needs.device-ipa.result == 'success'
+      && (needs.gate.result == 'success' || (needs.gate.result == 'cancelled' && needs.gate-intel.result == 'success'))
+      && (needs.touch-new-ios.result == 'success' || (needs.touch-new-ios.result == 'cancelled' && needs.gate-intel.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -336,7 +483,7 @@ jobs:
           SHORT="${GITHUB_SHA:0:7}"
           TAG=latest
           case "$GITHUB_REF_NAME" in claude/experimental-*) TAG=experimental ;; esac
-          NOTES="Unsigned build of \`${GITHUB_REF_NAME}\` at ${SHORT}, built $(date -u '+%Y-%m-%d %H:%M') UTC. Unit and UI tests passed. Install with SideStore (it re-signs the app with your Apple ID)."
+          NOTES="Unsigned build of \`${GITHUB_REF_NAME}\` at ${SHORT}, built $(date -u '+%Y-%m-%d %H:%M') UTC. Logic, SOS and touch tests passed; the activities are tested separately, see the \`activities\` status of the commit. Install with SideStore (it re-signs the app with your Apple ID)."
           git tag -f "$TAG" "$GITHUB_SHA"
           git push -f origin "refs/tags/$TAG"
           if gh release view "$TAG" >/dev/null 2>&1; then

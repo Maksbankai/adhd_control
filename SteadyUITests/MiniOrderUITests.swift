@@ -188,7 +188,7 @@ final class MiniOrderUITests: SteadyUITestCase {
     func test78_everyActivityCanBeLeftAtOnceWithoutQuestions() {
         let app = launch()
         app.openMiniList()
-        for id in ["onlyOne", "howLong", "bookmark", "rehearsal", "stayGood", "niceGuess"] {
+        for id in onlyAsked(["onlyOne", "howLong", "bookmark", "rehearsal", "stayGood", "niceGuess"]) {
             app.tapElement("mini.row.\(id)")
             XCTAssertTrue(app.waitFor("mini.title"), "\(id) did not open")
             app.tapElement("mini.close")
