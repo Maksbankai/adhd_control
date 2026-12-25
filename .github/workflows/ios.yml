@@ -48,17 +48,16 @@ jobs:
               -only-testing:SteadyUITests/MiniOrderUITests
               -only-testing:SteadyUITests/MiniTimingUITests
           # An Intel Mac needs two to three minutes for each activity, so they are split.
-          - name: Mini activities, first half
+          - name: Mini activities, basics
             slug: mini1
             runner: macos-26-intel
             only: -only-testing:SteadyUITests/MiniUITests
-          - name: Mini activities, second half
+          - name: Mini activities, people and touch
             slug: mini2
             runner: macos-26-intel
             only: >-
               -only-testing:SteadyUITests/TouchUITests
               -only-testing:SteadyUITests/MiniHurtUITests
-              -only-testing:SteadyUITests/MiniThoughtsUITests
     steps:
       - uses: actions/checkout@v7
 
@@ -129,10 +128,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # The phone may be on a newer iOS than the SDK of the app: touches there.
+  # The phone may be on a newer iOS than the SDK of the app: touches there. The activities about thoughts are
+  # here too: they are the longest, and an old Intel Mac runs out of breath in the middle of them.
   # "[touch only]" in the commit message runs nothing but this.
   touch-new-ios:
-    name: Touch on iOS 27
+    name: iOS 27, touch and thoughts
     runs-on: xcode-27
     timeout-minutes: 75
     env:
@@ -158,6 +158,7 @@ jobs:
             -destination "id=$SIM_UDID" \
             -derivedDataPath build/DerivedData \
             -only-testing:SteadyUITests/TouchUITests \
+            -only-testing:SteadyUITests/MiniThoughtsUITests \
             -parallel-testing-enabled NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
             | $FMT
@@ -290,7 +291,7 @@ jobs:
   # https://github.com/Maksbankai/adhd_control/releases/download/experimental/Steady.ipa
   publish-ipa:
     name: Publish .ipa
-    needs: [test, device-ipa]
+    needs: [test, touch-new-ios, device-ipa]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
