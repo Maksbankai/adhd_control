@@ -95,3 +95,7 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
 - После «Tak samo» больше нет списка: по очереди две вещи, мешок, маленькое дело без телефона. После «Gorzej» всегда две вещи.
 - Тексты: ни «mówiła głowa», ни «zgadywane», ни совета идти к врачу внутри игр. Тест ловит эти слова в обоих языках.
 - Maks взял 7 новых игр из HTML-беты (32–38), отказался от 31 Moneta и от игрушек без смысла.
+- Код семи игр: логика в `Core/Mini` (`Spotlight`, `DaySheet`, `CriticismSieve`, `DoorChain`, `BeadString`), экраны в `Features/Mini/Games`,
+  общий холст `MiniBoard`. Единственное, что хранится, это нить (`KeptThread`), и только по кнопке; «Usuń wszystko» чистит и её.
+- `WordGuard` больше не принимает «pociąg», «zabierasz» и «hang out» за слова о смерти: в новых играх люди пишут обычные просьбы.
+- Тесты: `MiniConceptTests` (логика, тексты) и `MiniConceptUITests` (каждая игра руками, боковые выходы, закрытие на середине).
