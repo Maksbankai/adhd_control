@@ -11,7 +11,7 @@ import Foundation
 /// -duration quick|standard|deep
 /// -breathing avoid|neutral|likes
 /// -region US|GB|UA|ZZ   crisis region override
-/// -seed ifThenPlan,trustedContact,worseBreathing,journal,letterReady,letterWaiting,miniFavourites
+/// -seed ifThenPlan,trustedContact,worseBreathing,journal,letterReady,letterWaiting,miniFavourites,thread
 /// -timeScale N          speed-up for timed exercises
 /// -countFeedback        shows UI tests how many sounds and vibrations were played in a mini activity
 /// -openMini <id>        start with this mini activity open over Start

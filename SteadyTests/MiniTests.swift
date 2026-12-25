@@ -42,8 +42,9 @@ struct MiniPickerTests {
 
     @Test func aKnownRatingLimitsToActivitiesMadeForIt() {
         let calm = MiniPicker.candidates(.init(intensity: 1)).map(\.id)
-        #expect(calm == [.weekAhead, .noReply, .camera, .twoTruths, .oneSentence, .repair, .voiceNote, .byName, .worryBox, .justSound,
-                         .cutting, .onlyOne, .howLong, .bookmark, .rehearsal, .exactWord, .stayGood, .niceGuess])
+        #expect(calm == [.weekAhead, .doorChain, .noReply, .camera, .twoTruths, .oneSentence, .repair, .spotlight, .sieve,
+                         .voiceNote, .byName, .worryBox, .justSound, .thread, .cutting, .onlyOne, .howLong, .bookmark,
+                         .secondHalf, .knock, .rehearsal, .exactWord, .hanger, .stayGood, .niceGuess])
         #expect(!calm.contains(.tomorrow))
         #expect(MiniPicker.candidates(.init(intensity: 1, hour: 23)).map(\.id).contains(.tomorrow))
         #expect(MiniPicker.candidates(.init(hour: 22)).count == MiniCatalog.all.count)
@@ -878,6 +879,19 @@ struct MiniStoreTests {
         #expect(!item.isStale(Date(timeIntervalSince1970: twoWeeks + 100)))
     }
 
+    @Test func aThreadIsKeptOnceAndDeletedAtOnce() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        #expect(ThreadStore.current(context) == nil)
+        ThreadStore.keep(["coffee", "two\nlines"], context)
+        #expect(ThreadStore.current(context)?.beads == ["coffee", "two lines"])
+        ThreadStore.keep(["cats"], context)
+        #expect(ThreadStore.current(context)?.beads == ["cats"])
+        #expect(try context.fetchCount(FetchDescriptor<KeptThread>()) == 1, "The old thread is still there")
+        ThreadStore.remove(context)
+        #expect(ThreadStore.current(context) == nil)
+    }
+
     /// A new model that the eraser forgets would leave private words behind.
     @Test func deleteAllDataLeavesNothingOfAnyModel() throws {
         let container = try makeContainer()
@@ -887,6 +901,7 @@ struct MiniStoreTests {
         context.insert(Keepsake(person: "Sam", words: "a", photo: Data([1])))
         context.insert(Guess(id: UUID(), gameID: .howLong, what: "", expected: 5))
         context.insert(GoodMoment(MomentPicture([0])))
+        ThreadStore.keep(["a lullaby"], context)
         context.insert(JournalEntry(intensity: 3))
         context.insert(TriggerItem(name: "a"))
         context.insert(ToolkitItem(kind: ToolkitItem.planKind))
@@ -919,7 +934,7 @@ struct MiniStoreTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("Steady.store")
-        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self, Guess.self, GoodMoment.self]
+        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self, Guess.self, GoodMoment.self, KeptThread.self]
         do {
             let older = Schema(PersistenceController.modelTypes.filter { type in !added.contains { $0 == type } })
             let container = try ModelContainer(for: older, configurations: ModelConfiguration("Steady", schema: older, url: url))

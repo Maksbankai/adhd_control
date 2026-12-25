@@ -77,6 +77,9 @@ enum TestSeeder {
             context.insert(Keepsake(person: "Ola", words: "Fajnie, że jesteś. Bez ciebie byłoby pusto.", photo: nil))
             context.insert(Keepsake(person: "Kuba", words: "Dobrze się z tobą gada.", photo: nil))
         }
+        if launch.seed.contains("thread") {
+            ThreadStore.keep(["stary rock", "deszcz na asfalcie", "głupie memy", "rozplątać kable"], context)
+        }
         if launch.seed.contains("miniFavourites") {
             for game in [MiniGameID.waitingRoom, .cutting] { MiniStore.toggleFavourite(game, context) }
         }

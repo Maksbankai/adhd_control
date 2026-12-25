@@ -131,6 +131,13 @@ struct MiniHost: View {
             case .exactWord: ExactWordView()
             case .stayGood: StayGoodView()
             case .niceGuess: NiceGuessView(item: waitingItem)
+            case .spotlight: SpotlightView()
+            case .secondHalf: SecondHalfView()
+            case .sieve: SieveView()
+            case .hanger: HangerView()
+            case .knock: KnockView()
+            case .doorChain: DoorChainView()
+            case .thread: ThreadView()
             }
         case .result(let id, let title, let subtitle, let asks):
             MiniResultView(game: id, title: title, subtitle: subtitle, asks: asks, onClose: leave)
@@ -509,6 +516,13 @@ struct MiniKeepsake: View {
             case .exactWord: ExactWordKeepsake()
             case .stayGood: MomentView(picture: MomentPicture([0, 1, 0, 0])).frame(height: 260)
             case .niceGuess: GlassView(level: 6).frame(height: 230)
+            case .spotlight: SpotlightKeepsake()
+            case .secondHalf: SecondHalfKeepsake()
+            case .sieve: SieveKeepsake()
+            case .hanger: HangerKeepsake()
+            case .knock: KnockKeepsake()
+            case .doorChain: DoorChainKeepsake()
+            case .thread: ThreadKeepsake()
             }
         }
         .accessibilityHidden(true)
