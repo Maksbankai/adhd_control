@@ -1,0 +1,87 @@
+name: Run tests
+description: Runs tests from products that are already built, on a simulator that is already picked (SIM_UDID).
+
+inputs:
+  only:
+    description: -only-testing arguments
+    required: true
+  slug:
+    description: Name of the result bundle
+    required: true
+  leave:
+    description: The "leave at once" tests open only these activities; empty means all
+    default: ""
+  times:
+    description: How often a test may run. 3 means two more tries for a red one, more than 3 repeats green ones too
+    default: "3"
+  minutes:
+    description: Stop before the job does, so that the log is kept
+    default: "70"
+
+runs:
+  using: composite
+  steps:
+    - name: Wait for simulator
+      shell: bash
+      run: |
+        xcrun simctl bootstatus "$SIM_UDID" -b
+        cat "$RUNNER_TEMP/sim-boot.log" || true
+
+    - name: Tests
+      shell: bash
+      env:
+        ONLY: ${{ inputs.only }}
+        SLUG: ${{ inputs.slug }}
+        TEST_RUNNER_LEAVE_GAMES: ${{ inputs.leave }}
+        TIMES: ${{ inputs.times }}
+        MINUTES: ${{ inputs.minutes }}
+      run: |
+        set -o pipefail
+        FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
+        # macOS has no "timeout": stop xcodebuild by hand when it takes too long.
+        ( sleep $((MINUTES * 60)) > /dev/null 2>&1; echo "::error::Out of time after $MINUTES minutes"; pkill -INT xcodebuild ) &
+        WATCH=$!
+        trap 'kill $WATCH 2>/dev/null || true' EXIT
+        RETRY=-retry-tests-on-failure
+        if [ "$TIMES" -gt 3 ]; then RETRY=""; fi
+        run() {
+          # $ONLY is a list of arguments, so it is not quoted.
+          xcodebuild test-without-building \
+            -testProductsPath build/Steady.xctestproducts \
+            -destination "id=$SIM_UDID" \
+            $ONLY \
+            -parallel-testing-enabled NO \
+            -enableCodeCoverage NO \
+            $RETRY -test-iterations "$TIMES" \
+            -resultBundlePath "build/results/$SLUG-$1.xcresult" \
+            2>&1 | tee "$RUNNER_TEMP/tests-$1.log" | $FMT
+        }
+        run 1 && exit 0
+        # A tired simulator may refuse before the first test. That says nothing about the app: restart it, once.
+        if grep -qE "failed to initialize for UI testing|crashed while preparing to run tests" "$RUNNER_TEMP/tests-1.log" \
+            && ! grep -qE "Test Case .* (passed|failed)" "$RUNNER_TEMP/tests-1.log"; then
+          echo "::warning::The simulator was not ready for UI tests; restarting it"
+          xcrun simctl shutdown "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          run 2
+        else
+          exit 1
+        fi
+
+    - name: Test summary
+      if: always()
+      shell: bash
+      run: |
+        for r in build/results/*.xcresult; do
+          [ -d "$r" ] || continue
+          xcrun xcresulttool get test-results summary --path "$r" 2>/dev/null || true
+        done
+
+    - name: Upload test results
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: xcresults-${{ inputs.slug }}-${{ github.run_number }}-${{ github.run_attempt }}
+        path: build/results/
+        if-no-files-found: warn
+        retention-days: 14

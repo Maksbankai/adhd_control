@@ -99,3 +99,12 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
   общий холст `MiniBoard`. Единственное, что хранится, это нить (`KeptThread`), и только по кнопке; «Usuń wszystko» чистит и её.
 - `WordGuard` больше не принимает «pociąg», «zabierasz» и «hang out» за слова о смерти: в новых играх люди пишут обычные просьбы.
 - Тесты: `MiniConceptTests` (логика, тексты) и `MiniConceptUITests` (каждая игра руками, боковые выходы, закрытие на середине).
+
+## 2026-12-26: CI in two levels
+- The link waits for the build, the unit tests, SOS and touches. The other screens and the changed activities follow. `Scripts/select-game-tests.py`
+  chooses them against the last commit whose `activities` status is green; shared code or `[all games]` means all of them.
+- A push without a green `activities` status leaves its activities for the next push. Nobody else reports it, so look at the status after each run.
+- Measured, from push to the end of the first level: 26, 31, 33, 46 and 56 minutes, mostly waiting for a Mac; 74 minutes when GitHub had no fast Mac at all.
+- A Mac that never came has `needs.<job>.result == 'abandoned'`, although the page says "cancelled". `[try intel]` tests the spare way.
+- Intel Macs sometimes vanish or start with a dead simulator. The simulator is restarted once; a vanished Mac needs "Re-run failed jobs",
+  which keeps the green ones and uses the same build (the built tests are kept for one day).

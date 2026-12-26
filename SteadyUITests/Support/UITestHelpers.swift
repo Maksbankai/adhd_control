@@ -120,4 +120,10 @@ class SteadyUITestCase: XCTestCase {
         field.tap()
         field.typeText(words)
     }
+
+    /// CI names the activities that changed (LEAVE_GAMES), so that a test over all of them opens only those.
+    func onlyAsked(_ games: [String]) -> [String] {
+        let asked = (ProcessInfo.processInfo.environment["LEAVE_GAMES"] ?? "").split(separator: ",").map(String.init)
+        return asked.isEmpty ? games : games.filter(asked.contains)
+    }
 }
