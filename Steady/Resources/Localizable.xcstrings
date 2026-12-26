@@ -8920,6 +8920,142 @@
         }
       }
     },
+    "mini.away.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już po"
+          }
+        }
+      }
+    },
+    "mini.away.door" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to another room and come back."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do innego pokoju i wróć."
+          }
+        }
+      }
+    },
+    "mini.away.door.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the phone. I will wait here."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez telefonu. Poczekam tutaj."
+          }
+        }
+      }
+    },
+    "mini.away.here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I would rather do something here"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolę coś tutaj"
+          }
+        }
+      }
+    },
+    "mini.away.water" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the phone for three sips of water."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostaw telefon na trzy łyki wody."
+          }
+        }
+      }
+    },
+    "mini.away.water.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real ones, from a real glass. I will wait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawdziwe, z prawdziwej szklanki. Poczekam."
+          }
+        }
+      }
+    },
+    "mini.away.window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a window and stay there for a moment."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz okno i zostań przy nim chwilę."
+          }
+        }
+      }
+    },
+    "mini.away.window.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The phone can lie here. I will wait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon może tu poleżeć. Poczekam."
+          }
+        }
+      }
+    },
     "mini.bookmark.duration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9069,23 +9205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jutro o tej samej porze"
-          }
-        }
-      }
-    },
-    "mini.box.end.tomorrow.sub" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If it comes back every day, it is worth talking to someone about it."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli wraca codziennie, warto o tym z kimś pogadać."
           }
         }
       }
@@ -9691,13 +9810,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My head added it"
+            "value" : "Filled in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopisała głowa"
+            "value" : "Dopowiedziane"
           }
         }
       }
@@ -9800,6 +9919,431 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Co się stało?"
+          }
+        }
+      }
+    },
+    "mini.chain.afraid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am afraid to refuse this person"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boję się odmówić tej osobie"
+          }
+        }
+      }
+    },
+    "mini.chain.door.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the door. The chain holds."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń drzwi. Łańcuszek trzyma."
+          }
+        }
+      }
+    },
+    "mini.chain.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The door is in one piece. So are you."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzwi są całe. Ty też."
+          }
+        }
+      }
+    },
+    "mini.chain.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between wide open and slammed shut there is also a chain."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Między „na oścież” a „trzask” jest jeszcze łańcuszek."
+          }
+        }
+      }
+    },
+    "mini.chain.move" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "help with moving"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pomoc w przeprowadzce"
+          }
+        }
+      }
+    },
+    "mini.chain.move.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will not help this time. Fingers crossed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tym razem nie pomogę. Trzymam kciuki."
+          }
+        }
+      }
+    },
+    "mini.chain.move.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not this Saturday. Next week, yes."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tę sobotę nie. Za tydzień już tak."
+          }
+        }
+      }
+    },
+    "mini.chain.move.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can do two hours, in the morning."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogę na dwie godziny, rano."
+          }
+        }
+      }
+    },
+    "mini.chain.out" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "going out tonight"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wyjście dziś wieczorem"
+          }
+        }
+      }
+    },
+    "mini.chain.out.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks for asking. Not this time."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki, że pytasz. Tym razem nie."
+          }
+        }
+      }
+    },
+    "mini.chain.out.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am staying home today. Gladly at the weekend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś zostaję w domu. Chętnie w weekend."
+          }
+        }
+      }
+    },
+    "mini.chain.out.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will drop by, but only for an hour."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpadnę, ale tylko na godzinę."
+          }
+        }
+      }
+    },
+    "mini.chain.own" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or something else"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "albo coś innego"
+          }
+        }
+      }
+    },
+    "mini.chain.own.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks for asking. Not this time."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki, że pytasz. Tym razem nie."
+          }
+        }
+      }
+    },
+    "mini.chain.own.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I cannot do it today. Let us come back to it later."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś nie dam rady. Wróćmy do tego później."
+          }
+        }
+      }
+    },
+    "mini.chain.own.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can, but only a part of it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogę, ale tylko kawałek."
+          }
+        }
+      }
+    },
+    "mini.chain.picture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A door on a chain"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzwi na łańcuszku"
+          }
+        }
+      }
+    },
+    "mini.chain.place.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie"
+          }
+        }
+      }
+    },
+    "mini.chain.place.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not today"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie dziś"
+          }
+        }
+      }
+    },
+    "mini.chain.place.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trochę"
+          }
+        }
+      }
+    },
+    "mini.chain.task" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "one more task"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jeszcze jedno zadanie"
+          }
+        }
+      }
+    },
+    "mini.chain.task.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will not take this one."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego już nie wezmę."
+          }
+        }
+      }
+    },
+    "mini.chain.task.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not today. Let us come back to it tomorrow."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś nie. Wróćmy do tego jutro."
+          }
+        }
+      }
+    },
+    "mini.chain.task.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will take it if something else can wait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wezmę, jeśli coś innego poczeka."
+          }
+        }
+      }
+    },
+    "mini.chain.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What are they asking you for?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O co cię proszą?"
           }
         }
       }
@@ -10684,6 +11228,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trzeba posprzątać. Dlatego leżę."
+          }
+        }
+      }
+    },
+    "mini.doorChain.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        }
+      }
+    },
+    "mini.doorChain.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Door chain"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łańcuszek"
+          }
+        }
+      }
+    },
+    "mini.doorChain.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Yes” on my tongue again, and “no” inside."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znów na końcu języka „tak”, a w środku „nie”."
           }
         }
       }
@@ -11589,6 +12184,720 @@
         }
       }
     },
+    "mini.half.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today starts at %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś zaczyna się o %@."
+          }
+        }
+      }
+    },
+    "mini.half.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That piece is over. This one is clean."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamten kawałek już był. Ten jest czysty."
+          }
+        }
+      }
+    },
+    "mini.half.from" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today, from %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś, od %@"
+          }
+        }
+      }
+    },
+    "mini.half.go" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I start like this"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak zaczynam"
+          }
+        }
+      }
+    },
+    "mini.half.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coś innego"
+          }
+        }
+      }
+    },
+    "mini.half.own" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or in your own words"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "albo swoimi słowami"
+          }
+        }
+      }
+    },
+    "mini.half.sheet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calendar page. You can use the button too."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartka z kalendarza. Możesz też użyć przycisku."
+          }
+        }
+      }
+    },
+    "mini.half.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is enough to start."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyle na początek."
+          }
+        }
+      }
+    },
+    "mini.half.tear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tear it off"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oderwij"
+          }
+        }
+      }
+    },
+    "mini.half.thing.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "one message"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jedna wiadomość"
+          }
+        }
+      }
+    },
+    "mini.half.thing.shower" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a shower"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prysznic"
+          }
+        }
+      }
+    },
+    "mini.half.thing.sit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a moment sitting down"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chwila na siedząco"
+          }
+        }
+      }
+    },
+    "mini.half.thing.water" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a glass of water"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "szklanka wody"
+          }
+        }
+      }
+    },
+    "mini.half.thing.window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "open a window"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "otworzyć okno"
+          }
+        }
+      }
+    },
+    "mini.half.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A piece of the day got ruined."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepsuł się kawałek dnia."
+          }
+        }
+      }
+    },
+    "mini.half.title.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tear off what was before %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oderwij to, co było do %@."
+          }
+        }
+      }
+    },
+    "mini.half.what" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A clean page. What will you put on it?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czysta kartka. Co na niej położysz?"
+          }
+        }
+      }
+    },
+    "mini.half.what.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One small thing."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedną małą rzecz."
+          }
+        }
+      }
+    },
+    "mini.hanger.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        }
+      }
+    },
+    "mini.hanger.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shift is over."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana skończona."
+          }
+        }
+      }
+    },
+    "mini.hanger.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mask is work clothing. Nobody sleeps in it at home."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maska to strój do pracy. W domu się w nim nie śpi."
+          }
+        }
+      }
+    },
+    "mini.hanger.glass" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I feel as if behind glass"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czuję się jak za szybą"
+          }
+        }
+      }
+    },
+    "mini.hanger.hang" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hang it up"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odwieś"
+          }
+        }
+      }
+    },
+    "mini.hanger.have" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mam"
+          }
+        }
+      }
+    },
+    "mini.hanger.mask.ease" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "forced ease"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "luz na siłę"
+          }
+        }
+      }
+    },
+    "mini.hanger.mask.hear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pretending I heard"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "udawanie, że słyszę"
+          }
+        }
+      }
+    },
+    "mini.hanger.mask.interrupt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "watching myself not to interrupt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pilnowanie, żeby nie przerywać"
+          }
+        }
+      }
+    },
+    "mini.hanger.mask.smile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a polite smile"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uśmiech z grzeczności"
+          }
+        }
+      }
+    },
+    "mini.hanger.mask.still" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sitting still"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "siedzenie bez ruchu"
+          }
+        }
+      }
+    },
+    "mini.hanger.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanger"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieszak"
+          }
+        }
+      }
+    },
+    "mini.hanger.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take off: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdejmij: %@."
+          }
+        }
+      }
+    },
+    "mini.hanger.off.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is heavy. Lift it slowly onto the hook."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciężkie. Podnieś powoli na wieszak."
+          }
+        }
+      }
+    },
+    "mini.hanger.rack" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rack and the clothes of the whole day. You can use the button too."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieszak i ubrania z całego dnia. Możesz też użyć przycisku."
+          }
+        }
+      }
+    },
+    "mini.hanger.real.hair" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a hair tie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gumkę z włosów"
+          }
+        }
+      }
+    },
+    "mini.hanger.real.shoes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shoes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buty"
+          }
+        }
+      }
+    },
+    "mini.hanger.real.tight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "something tight"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coś ciasnego"
+          }
+        }
+      }
+    },
+    "mini.hanger.real.watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zegarek"
+          }
+        }
+      }
+    },
+    "mini.hanger.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A whole day on display. No strength left."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cały dzień na pokaz. Zero sił."
+          }
+        }
+      }
+    },
+    "mini.hanger.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did you wear for others today?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co było dziś na tobie?"
+          }
+        }
+      }
+    },
+    "mini.hanger.title.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take up to four things."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weź do czterech rzeczy."
+          }
+        }
+      }
+    },
+    "mini.hanger.you" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is underneath is you too."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pod spodem to też ty."
+          }
+        }
+      }
+    },
+    "mini.hanger.you.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And now for real. Take one thing off."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A teraz naprawdę. Zdejmij z siebie jedną rzecz."
+          }
+        }
+      }
+    },
     "mini.hard.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12218,19 +13527,852 @@
         }
       }
     },
+    "mini.knock.box.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "too much time has passed"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minęło za dużo czasu"
+          }
+        }
+      }
+    },
+    "mini.knock.box.0.answer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time passes the same way on the other side."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas po drugiej stronie płynie tak samo."
+          }
+        }
+      }
+    },
+    "mini.knock.box.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I have to explain everything"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trzeba wszystko wyjaśnić"
+          }
+        }
+      }
+    },
+    "mini.knock.box.1.answer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start without explaining."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Można zacząć bez tłumaczenia."
+          }
+        }
+      }
+    },
+    "mini.knock.box.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "they are probably angry"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pewnie jest złość"
+          }
+        }
+      }
+    },
+    "mini.knock.box.2.answer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maybe. Or maybe just “oh, hey”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może. A może zwykłe „o, hej”."
+          }
+        }
+      }
+    },
+    "mini.knock.boxes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move what stands in front of the door."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odsuń, co stoi przed drzwiami."
+          }
+        }
+      }
+    },
+    "mini.knock.boxes.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every box to the side."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy karton w bok."
+          }
+        }
+      }
+    },
+    "mini.knock.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        }
+      }
+    },
+    "mini.knock.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The boxes stood on your side."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartony stały po twojej stronie."
+          }
+        }
+      }
+    },
+    "mini.knock.end.shut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing them can stay on this side."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tęsknota może zostać po tej stronie."
+          }
+        }
+      }
+    },
+    "mini.knock.end.shut.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not have to do anything with it today."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie trzeba nic z nią dziś robić."
+          }
+        }
+      }
+    },
+    "mini.knock.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An answer will come or not. Knocking is already a lot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedź przyjdzie albo nie. Zapukać to już dużo."
+          }
+        }
+      }
+    },
+    "mini.knock.fine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All right"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze"
+          }
+        }
+      }
+    },
+    "mini.knock.knock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knock three times."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapukaj trzy razy."
+          }
+        }
+      }
+    },
+    "mini.knock.message.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hey, I still think of you. How are you?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hej, ciągle o tobie pamiętam. Co u ciebie?"
+          }
+        }
+      }
+    },
+    "mini.knock.message.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi! I have been away for a long time. How are you?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cześć! Długo mnie nie było. Jak się masz?"
+          }
+        }
+      }
+    },
+    "mini.knock.message.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something reminded me of you today. What is new?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coś mi się dziś z tobą skojarzyło. Co słychać?"
+          }
+        }
+      }
+    },
+    "mini.knock.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapukaj"
+          }
+        }
+      }
+    },
+    "mini.knock.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is enough to start."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyle wystarczy na początek."
+          }
+        }
+      }
+    },
+    "mini.knock.open.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No apologies and no explanations."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez przepraszania i bez wyjaśnień."
+          }
+        }
+      }
+    },
+    "mini.knock.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another way"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inaczej"
+          }
+        }
+      }
+    },
+    "mini.knock.push" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move a box"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odsuń karton"
+          }
+        }
+      }
+    },
+    "mini.knock.shut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The door stays closed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drzwi zostają zamknięte."
+          }
+        }
+      }
+    },
+    "mini.knock.shut.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a good ending too. You can miss someone and not write."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To też dobry koniec. Można za kimś tęsknić i nie pisać."
+          }
+        }
+      }
+    },
+    "mini.knock.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three months of silence. Now I am ashamed to write."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzy miesiące ciszy. Teraz wstyd się odezwać."
+          }
+        }
+      }
+    },
+    "mini.knock.tap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puk"
+          }
+        }
+      }
+    },
+    "mini.knock.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did this person ask you not to write?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy ta osoba prosiła, żeby nie pisać?"
+          }
+        }
+      }
+    },
+    "mini.knock.title.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Think of one particular person."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomyśl o jednej konkretnej."
+          }
+        }
+      }
+    },
+    "mini.knock.unsafe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is not safe around them"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jest przy niej bezpiecznie"
+          }
+        }
+      }
+    },
+    "mini.light.each" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone is busy inside their own head."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy siedzi we własnej głowie."
+          }
+        }
+      }
+    },
+    "mini.light.each.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light up someone else too."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poświeć jeszcze na kogoś."
+          }
+        }
+      }
+    },
+    "mini.light.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lamp was in your hands all along."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reflektor cały czas był w twoich rękach."
+          }
+        }
+      }
+    },
+    "mini.light.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hall looked for less time than it seemed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sala patrzyła krócej, niż się wydawało."
+          }
+        }
+      }
+    },
+    "mini.light.hall" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A stage and a hall. You can move the lamp with the button too."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scena i sala. Reflektor możesz też przesuwać przyciskiem."
+          }
+        }
+      }
+    },
+    "mini.light.hurt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It really hurt someone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naprawdę kogoś to dotknęło"
+          }
+        }
+      }
+    },
+    "mini.light.move" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the light"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń światło"
+          }
+        }
+      }
+    },
+    "mini.light.nobody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody here is watching the replay."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikt tu nie ogląda powtórki."
+          }
+        }
+      }
+    },
+    "mini.light.nobody.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is only on at your place."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leci tylko u ciebie."
+          }
+        }
+      }
+    },
+    "mini.light.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I put the lamp down"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkładam reflektor"
+          }
+        }
+      }
+    },
+    "mini.light.thought.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did I lock the gate?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy brama jest zamknięta?"
+          }
+        }
+      }
+    },
+    "mini.light.thought.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something slipped out of me today too…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Też mi się dziś coś wyrwało…"
+          }
+        }
+      }
+    },
+    "mini.light.thought.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My stomach is rumbling."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burczy mi w brzuchu."
+          }
+        }
+      }
+    },
+    "mini.light.thought.3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hm? What was that just now?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hm? Co było przed chwilą?"
+          }
+        }
+      }
+    },
+    "mini.light.thought.4" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I hope nobody asks me."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oby nikt mnie nie zapytał."
+          }
+        }
+      }
+    },
+    "mini.light.thought.5" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need to buy a light bulb."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muszę kupić żarówkę."
+          }
+        }
+      }
+    },
+    "mini.light.thought.6" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is there something in my teeth?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mam coś na zębach?"
+          }
+        }
+      }
+    },
+    "mini.light.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All the light is on you."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Całe światło jest na tobie."
+          }
+        }
+      }
+    },
+    "mini.light.title.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the lamp and turn it to the hall."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Złap reflektor i skieruj go na salę."
+          }
+        }
+      }
+    },
     "mini.long.advice.longer" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is your own ruler. Next time add %@ to spare."
+            "value" : "Almost everyone guesses too short. Your ruler for things like this: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To twoja miarka. Następnym razem dolicz %@ zapasu."
+            "value" : "Prawie każdy zgaduje za krótko. Twoja miarka na takie rzeczy: %@."
           }
         }
       }
@@ -12241,13 +14383,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is your own ruler. This time it came out almost the same."
+            "value" : "This time it came out almost the same."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To twoja miarka. Tym razem wyszło prawie tyle samo."
+            "value" : "Tym razem wyszło prawie tyle samo."
           }
         }
       }
@@ -12258,13 +14400,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is your own ruler. It went faster than your head said."
+            "value" : "It went faster than it looked."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To twoja miarka. Poszło szybciej, niż mówiła głowa."
+            "value" : "Poszło szybciej, niż się zapowiadało."
           }
         }
       }
@@ -12428,13 +14570,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How long did it really take?"
+            "value" : "How long did it take?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ile to trwało naprawdę?"
+            "value" : "Ile to trwało?"
           }
         }
       }
@@ -12445,13 +14587,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "guessed"
+            "value" : "rough guess"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zgadywane"
+            "value" : "na oko"
           }
         }
       }
@@ -12513,13 +14655,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The time you guessed has passed."
+            "value" : "No rush, I am still counting."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czas z twojej oceny minął."
+            "value" : "Spokojnie, liczę dalej."
           }
         }
       }
@@ -12530,13 +14672,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was going to be %@. No rush, I am still counting."
+            "value" : "%@ so far."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miało być %@. Spokojnie, liczę dalej."
+            "value" : "Minęło już %@."
           }
         }
       }
@@ -12547,13 +14689,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "really"
+            "value" : "on the clock"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "naprawdę"
+            "value" : "na zegarze"
           }
         }
       }
@@ -12581,13 +14723,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was going to be %1$@. It took %2$@."
+            "value" : "Done. That was %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miało być %1$@. Wyszło %2$@."
+            "value" : "Zrobione. To było %@."
           }
         }
       }
@@ -12615,13 +14757,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guessed: %@. You can close the app."
+            "value" : "Rough guess: %@. You can close the app."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zgadywane: %@. Można zamknąć aplikację."
+            "value" : "Na oko: %@. Można zamknąć aplikację."
           }
         }
       }
@@ -12649,13 +14791,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A guess like this usually turns into about %@ for you."
+            "value" : "Things like this usually take you about %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z takiej oceny wychodzi ci zwykle około %@."
+            "value" : "Takie rzeczy zajmują ci zwykle około %@."
           }
         }
       }
@@ -13771,13 +15913,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And how was it really?"
+            "value" : "So how was it?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A jak było naprawdę?"
+            "value" : "I jak było?"
           }
         }
       }
@@ -13788,13 +15930,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dots show the guess."
+            "value" : "The dots show how much you poured at the start."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kropki pokazują, ile było zgadywane."
+            "value" : "Kropki pokazują, ile było nalane na początku."
           }
         }
       }
@@ -14179,13 +16321,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It was nicer than your head said."
+            "value" : "It was nicer than it looked."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Było milej, niż mówiła głowa."
+            "value" : "Było milej, niż się zapowiadało."
           }
         }
       }
@@ -14196,13 +16338,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I will remind you when it says again that nothing helps."
+            "value" : "I will remind you when it feels empty again."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przypomnę ci o tym, kiedy znowu powie, że nic nie pomoże."
+            "value" : "Przypomnę ci o tym, kiedy znowu będzie pusto."
           }
         }
       }
@@ -14230,13 +16372,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It does not mean it will always be like this. If it has been like this for weeks, it is worth telling a doctor."
+            "value" : "Days like this happen. Five minutes for yourself still count."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To nie znaczy, że zawsze tak będzie. Jeśli tak jest od tygodni, warto powiedzieć o tym lekarzowi."
+            "value" : "Takie dni się zdarzają. Pięć minut dla ciebie i tak się liczy."
           }
         }
       }
@@ -14247,13 +16389,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It came out just as guessed."
+            "value" : "It came out just as it looked."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyszło tak, jak w zgadywaniu."
+            "value" : "Wyszło tak, jak się zapowiadało."
           }
         }
       }
@@ -14315,13 +16457,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last time this was nicer than your head said: %@."
+            "value" : "Last time this was nicer than it looked: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnio było milej, niż mówiła głowa: %@."
+            "value" : "Ostatnio było milej, niż się zapowiadało: %@."
           }
         }
       }
@@ -17437,36 +19579,206 @@
         }
       }
     },
-    "mini.same.subtitle" : {
+    "mini.sack.again" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can try something else."
+            "value" : "Reach in again"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możesz spróbować czegoś innego."
+            "value" : "Sięgnij jeszcze raz"
           }
         }
       }
     },
-    "mini.same.title" : {
+    "mini.sack.reach" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It happens. It does not mean you are doing something wrong."
+            "value" : "Reach in"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tak bywa. To nie znaczy, że robisz coś źle."
+            "value" : "Sięgnij"
+          }
+        }
+      }
+    },
+    "mini.sack.take" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I will take it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biorę"
+          }
+        }
+      }
+    },
+    "mini.same.sack.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is all right. Let the sack decide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nic. Zdajmy się na worek."
+          }
+        }
+      }
+    },
+    "mini.same.sack.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No choosing. The sack will choose."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez wybierania. Worek wybierze."
+          }
+        }
+      }
+    },
+    "mini.same.sack.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reach inside without looking."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sięgnij do środka, nie patrząc."
+          }
+        }
+      }
+    },
+    "mini.same.things.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is all right. Let us take something else."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nic. Weźmy coś innego."
+          }
+        }
+      }
+    },
+    "mini.same.things.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No harm done. Let us switch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie szkodzi. Zmieńmy zabawkę."
+          }
+        }
+      }
+    },
+    "mini.same.things.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which one pulls you more?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co cię bardziej ciągnie?"
+          }
+        }
+      }
+    },
+    "mini.secondHalf.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        }
+      }
+    },
+    "mini.secondHalf.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Second half"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druga połowa"
+          }
+        }
+      }
+    },
+    "mini.secondHalf.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day is ruined anyway."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten dzień i tak już stracony."
           }
         }
       }
@@ -18525,6 +20837,618 @@
         }
       }
     },
+    "mini.sieve.abuse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was contempt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To było poniżanie."
+          }
+        }
+      }
+    },
+    "mini.sieve.abuse.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not have to look for anything useful in it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie musisz szukać w tym niczego dla siebie."
+          }
+        }
+      }
+    },
+    "mini.sieve.answer.ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ask what they meant"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dopytam, o co chodzi"
+          }
+        }
+      }
+    },
+    "mini.sieve.answer.fix" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fix it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poprawię to"
+          }
+        }
+      }
+    },
+    "mini.sieve.answer.know" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nothing, it is enough to know"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nic, wystarczy wiedzieć"
+          }
+        }
+      }
+    },
+    "mini.sieve.answer.tomorrow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "come back to it tomorrow"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wrócę do tego jutro"
+          }
+        }
+      }
+    },
+    "mini.sieve.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        }
+      }
+    },
+    "mini.sieve.dust" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dust"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kurz"
+          }
+        }
+      }
+    },
+    "mini.sieve.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The grain is yours. The dust is not."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziarno jest twoje. Kurz nie."
+          }
+        }
+      }
+    },
+    "mini.sieve.end.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was only dust."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To był sam kurz."
+          }
+        }
+      }
+    },
+    "mini.sieve.end.none.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not have to carry it with you."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie trzeba go nosić przy sobie."
+          }
+        }
+      }
+    },
+    "mini.sieve.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can take the use and leave the blow."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Można wziąć pożytek i nie brać ciosu."
+          }
+        }
+      }
+    },
+    "mini.sieve.fine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All right"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze"
+          }
+        }
+      }
+    },
+    "mini.sieve.grain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grain"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ziarno"
+          }
+        }
+      }
+    },
+    "mini.sieve.many" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some grains are left."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostały ziarna."
+          }
+        }
+      }
+    },
+    "mini.sieve.many.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest was dust. Not right? Tap a piece."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reszta to był kurz. Nie zgadza się? Dotknij kawałka."
+          }
+        }
+      }
+    },
+    "mini.sieve.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieve"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitko"
+          }
+        }
+      }
+    },
+    "mini.sieve.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What I will do with it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co z tym zrobię"
+          }
+        }
+      }
+    },
+    "mini.sieve.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is left."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zostało."
+          }
+        }
+      }
+    },
+    "mini.sieve.none.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That happens too. Not right? Tap a piece."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak też bywa. Nie zgadza się? Dotknij kawałka."
+          }
+        }
+      }
+    },
+    "mini.sieve.notCriticism" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was not criticism"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie była krytyka"
+          }
+        }
+      }
+    },
+    "mini.sieve.one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One grain is left."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało jedno ziarno."
+          }
+        }
+      }
+    },
+    "mini.sieve.one.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest was dust. Not right? Tap a piece."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reszta to był kurz. Nie zgadza się? Dotknij kawałka."
+          }
+        }
+      }
+    },
+    "mini.sieve.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write what was said"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz, co padło"
+          }
+        }
+      }
+    },
+    "mini.sieve.pour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour it into the sieve"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wsyp do sitka"
+          }
+        }
+      }
+    },
+    "mini.sieve.sample" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take an example"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weź przykład"
+          }
+        }
+      }
+    },
+    "mini.sieve.sample.text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report is late again. It is always like this with you, you can keep track of nothing."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znowu spóźniony raport. Z tobą to zawsze tak, nic nie umiesz dopilnować."
+          }
+        }
+      }
+    },
+    "mini.sieve.shake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shake the sieve"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrząśnij sitkiem"
+          }
+        }
+      }
+    },
+    "mini.sieve.shake.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left and right."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W lewo i w prawo."
+          }
+        }
+      }
+    },
+    "mini.sieve.shakeIt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shake"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrząśnij"
+          }
+        }
+      }
+    },
+    "mini.sieve.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone criticised me and everything hurts at once."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ktoś mnie skrytykował i boli wszystko naraz."
+          }
+        }
+      }
+    },
+    "mini.sieve.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was said?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jakie słowa padły?"
+          }
+        }
+      }
+    },
+    "mini.sieve.title.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The way you remember it. It disappears when you finish."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak, jak je pamiętasz. Znikną, kiedy skończysz."
+          }
+        }
+      }
+    },
+    "mini.sieve.turn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move it to the other side"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełóż na drugą stronę"
+          }
+        }
+      }
+    },
+    "mini.sieve.use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What will you do with it?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co z tym zrobisz?"
+          }
+        }
+      }
+    },
+    "mini.sieve.use.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One answer is enough."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedna odpowiedź wystarczy."
+          }
+        }
+      }
+    },
     "mini.silent.again" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19426,6 +22350,57 @@
         }
       }
     },
+    "mini.spotlight.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        }
+      }
+    },
+    "mini.spotlight.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reflektor"
+          }
+        }
+      }
+    },
+    "mini.spotlight.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something slipped out and now I am burning with shame."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coś mi się wyrwało i teraz płonę ze wstydu."
+          }
+        }
+      }
+    },
     "mini.stage.action" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19881,6 +22856,686 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chcę z kimś pogadać"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A song that has stayed for years"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piosenka, która zostaje od lat"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.0.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the one from the holidays"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ta z wakacji"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.0.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "old rock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stary rock"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.0.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a lullaby"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kołysanka"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A smell you would always know"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapach, który zawsze poznasz"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.1.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rain on asphalt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deszcz na asfalcie"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.1.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coffee"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kawa"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.1.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fresh paint"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "świeża farba"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What makes you laugh"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co cię rozśmiesza"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.2.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "silly memes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "głupie memy"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.2.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cats"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "koty"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.2.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "my own jokes"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "własne żarty"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your hands can do"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co umieją twoje ręce"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.3.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "untangle cables"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rozplątać kable"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.3.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "draw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rysować"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.3.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fix things"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "naprawiać"
+          }
+        }
+      }
+    },
+    "mini.thread.ask.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on the thread what has long been yours."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nawlecz na nić to, co od dawna twoje."
+          }
+        }
+      }
+    },
+    "mini.thread.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this thread"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń tę nić"
+          }
+        }
+      }
+    },
+    "mini.thread.duration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        }
+      }
+    },
+    "mini.thread.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A thread and a needle"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nić i igła"
+          }
+        }
+      }
+    },
+    "mini.thread.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All of this is you, for a long time now."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To wszystko ty, od dawna."
+          }
+        }
+      }
+    },
+    "mini.thread.end.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mood changes five times a day. The thread is one."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastrój zmienia się pięć razy dziennie. Nić jest jedna."
+          }
+        }
+      }
+    },
+    "mini.thread.good" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze"
+          }
+        }
+      }
+    },
+    "mini.thread.holds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It holds."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzyma się."
+          }
+        }
+      }
+    },
+    "mini.thread.holds.instead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it instead of the last one?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachować ją zamiast poprzedniej?"
+          }
+        }
+      }
+    },
+    "mini.thread.holds.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it on the phone? Only you will see it."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachować ją w telefonie? Zobaczysz ją tylko ty."
+          }
+        }
+      }
+    },
+    "mini.thread.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj"
+          }
+        }
+      }
+    },
+    "mini.thread.kept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your thread still holds."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja nić nadal się trzyma."
+          }
+        }
+      }
+    },
+    "mini.thread.leave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not save it"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez zapisywania"
+          }
+        }
+      }
+    },
+    "mini.thread.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thread"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nić"
+          }
+        }
+      }
+    },
+    "mini.thread.new" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a new one"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nawlecz nową"
+          }
+        }
+      }
+    },
+    "mini.thread.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing comes to mind today."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś nic nie przychodzi do głowy."
+          }
+        }
+      }
+    },
+    "mini.thread.none.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is all right too. The thread can wait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To też jest w porządku. Nić poczeka."
+          }
+        }
+      }
+    },
+    "mini.thread.own" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in your own words"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "swoimi słowami"
+          }
+        }
+      }
+    },
+    "mini.thread.pull" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull the thread."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pociągnij za nić."
+          }
+        }
+      }
+    },
+    "mini.thread.pull.sub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By the needle, to the right."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za igłę, w prawo."
+          }
+        }
+      }
+    },
+    "mini.thread.pullIt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pociągnij"
+          }
+        }
+      }
+    },
+    "mini.thread.situation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty. I do not know who I am."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusto. Nie wiem, kim jestem."
+          }
+        }
+      }
+    },
+    "mini.thread.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
+          }
+        }
+      }
+    },
+    "mini.thread.with" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A thread with beads: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nić z koralikami: %@"
           }
         }
       }
@@ -25274,19 +28929,36 @@
         }
       }
     },
-    "mini.worse.title" : {
+    "mini.worse.title.1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I am glad you said it. The method did not work. It is not you."
+            "value" : "I am glad you said it. Let us change the way."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobrze, że mówisz. To sposób nie zadziałał, nie ty."
+            "value" : "Dobrze, że mówisz. Zmieńmy sposób."
+          }
+        }
+      }
+    },
+    "mini.worse.title.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am glad you said it. Let us take something simpler."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze, że mówisz. Weźmy coś prostszego."
           }
         }
       }
@@ -29184,13 +32856,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facts are what a camera would see. The story is what your mind adds. A few words is enough. No need to go over details. Both are optional."
+            "value" : "Facts are what a camera would see. The story is guesses and worries. A few words is enough. No need to go over details. Both are optional."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fakty to to, co nagrałaby kamera. Opowieść to to, co dopowiada głowa. Wystarczy kilka słów. Bez wracania do szczegółów. Oba pola są opcjonalne."
+            "value" : "Fakty to to, co nagrałaby kamera. Opowieść to domysły i obawy. Wystarczy kilka słów. Bez wracania do szczegółów. Oba pola są opcjonalne."
           }
         }
       }
@@ -29440,13 +33112,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What my mind is telling me"
+            "value" : "My guesses and worries"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co podpowiada mi głowa"
+            "value" : "Moje domysły i obawy"
           }
         }
       }

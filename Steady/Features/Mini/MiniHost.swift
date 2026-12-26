@@ -18,6 +18,7 @@ struct MiniHost: View {
     var body: some View {
         ZStack {
             backdrop
+            endingPearl
             MiniSteps(step: stepKey) { _ in
                 phaseView
                     // Steps of a game animate inside it; here only whole phases change.
@@ -51,6 +52,28 @@ struct MiniHost: View {
         .onDisappear { env.sound.stop() }
     }
 
+    /// The last pearl lies exactly where the one on Start does. The rest of this screen shrinks away around it
+    /// and the buttons of Start fly in; the pearl itself never moves.
+    @ViewBuilder private var endingPearl: some View {
+        if flow.phase == .ending, let place = env.router.pearlBelow {
+            GeometryReader { geo in
+                let frame = geo.frame(in: .global)
+                PearlView(size: place.size)
+                    // Only UI tests look for its place, without the floating; VoiceOver has nothing to say about it.
+                    .overlay {
+                        Color.clear
+                            .accessibilityElement()
+                            .accessibilityHidden(!env.launch.countsFeedback)
+                            .accessibilityIdentifier("test.endingPearl")
+                    }
+                    .position(x: place.center.x - frame.minX, y: place.center.y - frame.minY)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .transition(.opacity)
+        }
+    }
+
     /// Only for UI tests: a switch has to silence the phone, not just change its picture.
     @ViewBuilder private var feedbackCount: some View {
         if env.launch.countsFeedback, let sound = env.sound as? NoopMiniSound, let haptics = env.haptics as? NoopHaptics {
@@ -70,7 +93,7 @@ struct MiniHost: View {
         case .draw: return "draw"
         case .playing(let id): return "play-\(id.rawValue)-\(flow.round)"
         case .result: return "result"
-        case .other: return "other"
+        case .other: return "other-\(flow.otherLook)"
         case .hard: return "hard"
         case .ending: return "ending"
         }
@@ -111,11 +134,18 @@ struct MiniHost: View {
             case .exactWord: ExactWordView()
             case .stayGood: StayGoodView()
             case .niceGuess: NiceGuessView(item: waitingItem)
+            case .spotlight: SpotlightView()
+            case .secondHalf: SecondHalfView()
+            case .sieve: SieveView()
+            case .hanger: HangerView()
+            case .knock: KnockView()
+            case .doorChain: DoorChainView()
+            case .thread: ThreadView()
             }
         case .result(let id, let title, let subtitle, let asks):
             MiniResultView(game: id, title: title, subtitle: subtitle, asks: asks, onClose: leave)
         case .other(let worse):
-            MiniOtherView(worse: worse, onClose: leave)
+            MiniOtherView(worse: worse, look: flow.otherLook, onClose: leave)
         case .hard:
             MiniHardView(onClose: leave)
         case .ending:
@@ -409,50 +439,6 @@ struct MiniResultView: View {
     }
 }
 
-/// "The same" or "worse": it was the method, not the person. Only things that need no thinking.
-struct MiniOtherView: View {
-    let worse: Bool
-    let onClose: () -> Void
-
-    @Environment(MiniFlow.self) private var flow
-    @Environment(AppEnvironment.self) private var env
-
-    var body: some View {
-        MiniScreen(title: L10n.tr(worse ? "mini.worse.title" : "mini.same.title"),
-                   subtitle: L10n.tr(worse ? "mini.worse.subtitle" : "mini.same.subtitle")) {
-            VStack(spacing: Spacing.s) {
-                ForEach(flow.offers) { offer in
-                    switch offer {
-                    case .game(let id):
-                        Button(MiniCatalog.game(id).name) { flow.play(id) }
-                            .buttonStyle(MiniRowStyle())
-                            .accessibilityIdentifier("mini.offer")
-                    case .exercise(let id):
-                        Button(ExerciseCatalog.exercise(id).name) { env.open(.exercise(id)) }
-                            .buttonStyle(MiniRowStyle())
-                            .accessibilityIdentifier("mini.offer")
-                    }
-                }
-            }
-        } footer: {
-            if worse {
-                Button(L10n.tr("mini.talk")) {
-                    env.router.present(.crisis(showPersonal: !env.appLock.isLocked))
-                }
-                .buttonStyle(PillButtonStyle(kind: .primary))
-                .accessibilityIdentifier("mini.talk")
-                Button(L10n.tr("mini.enough")) { flow.showPeopleAndPlan() }
-                    .buttonStyle(MiniLinkStyle())
-                    .accessibilityIdentifier("mini.enough")
-            } else {
-                Button(L10n.tr("mini.enough"), action: onClose)
-                    .buttonStyle(PillButtonStyle(kind: .primary))
-                    .accessibilityIdentifier("mini.enough")
-            }
-        }
-    }
-}
-
 /// Worse, and nothing more for today: nobody is left with a "closed" screen alone.
 struct MiniHardView: View {
     let onClose: () -> Void
@@ -482,9 +468,12 @@ struct MiniHardView: View {
 struct MiniEndingView: View {
     let onClose: () -> Void
 
+    @Environment(AppEnvironment.self) private var env
+
     var body: some View {
         MiniScreen(title: L10n.tr("mini.ending.title"), subtitle: L10n.tr("mini.ending.subtitle")) {
-            PearlView(size: 200)
+            // Over Start the host draws the pearl, in the place of the one below.
+            PearlView(size: 200).opacity(env.router.pearlBelow == nil ? 1 : 0)
         } footer: {
             Button(L10n.tr("common.done"), action: onClose)
                 .buttonStyle(PillButtonStyle(kind: .primary))
@@ -530,6 +519,13 @@ struct MiniKeepsake: View {
             case .exactWord: ExactWordKeepsake()
             case .stayGood: MomentView(picture: MomentPicture([0, 1, 0, 0])).frame(height: 260)
             case .niceGuess: GlassView(level: 6).frame(height: 230)
+            case .spotlight: SpotlightKeepsake()
+            case .secondHalf: SecondHalfKeepsake()
+            case .sieve: SieveKeepsake()
+            case .hanger: HangerKeepsake()
+            case .knock: KnockKeepsake()
+            case .doorChain: DoorChainKeepsake()
+            case .thread: ThreadKeepsake()
             }
         }
         .accessibilityHidden(true)

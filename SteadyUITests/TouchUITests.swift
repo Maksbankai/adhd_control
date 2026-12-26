@@ -51,6 +51,28 @@ final class TouchUITests: SteadyUITestCase {
         }
     }
 
+    /// The last pearl of an activity and the pearl of Start are one to the eye: same place, same size.
+    @MainActor
+    func testTheLastPearlLiesWhereTheOneOnStartDoes() {
+        let app = launch(["-countFeedback", "-openMini", "slowerRhythm"])
+        app.tapElement("mini.rhythm.lead")
+        XCTAssertTrue(app.waitForLabel("mini.title", "It is slower here.", timeout: 40))
+        app.tapElement("mini.rhythm.enough")
+        app.tapElement("mini.rate.lighter")
+        let last = app.node("test.endingPearl")
+        XCTAssertTrue(last.waitForExistence(timeout: 10), "No pearl on the last screen")
+        Thread.sleep(forTimeInterval: 1)
+        let ending = last.frame
+        app.tapElement("mini.done")
+        XCTAssertTrue(app.waitFor("home.pearl"))
+        Thread.sleep(forTimeInterval: 1)
+        // The one on Start answers a little outside of itself.
+        let start = app.node("home.pearl").frame.insetBy(dx: 12, dy: 12)
+        XCTAssertEqual(ending.midX, start.midX, accuracy: 1.5)
+        XCTAssertEqual(ending.midY, start.midY, accuracy: 1.5)
+        XCTAssertEqual(ending.width, start.width, accuracy: 1.5)
+    }
+
     /// A switch has to silence the drum that already beats, not just change its picture. The finger rests on it
     /// for a moment, as a real one does.
     @MainActor

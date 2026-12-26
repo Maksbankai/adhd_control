@@ -39,6 +39,12 @@ struct HomeView: View {
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
+                .onChange(of: useFallback, initial: true) { _, list in if list { env.router.homePearl = nil } }
+                .onChange(of: orbitRadius) { _, radius in
+                    if let place = env.router.homePearl {
+                        env.router.homePearl = PearlPlace(center: place.center, size: radius)
+                    }
+                }
 
                 if releaseOpen {
                     PearlReleaseView(hapticsOn: profiles.first?.hapticsEnabled ?? true) {
@@ -89,8 +95,12 @@ struct HomeView: View {
                 Spacer(minLength: Spacing.s)
                 OrbitView(targets: targets, phase: $phase, radius: orbitRadius, pearlSize: orbitRadius,
                           scattered: releaseOpen || env.router.mini != nil,
+                          swells: releaseOpen,
                           onPearlTap: { env.openMini(.draw, origin: pearlCenter, size: orbitRadius) },
-                          onPearlCenter: { pearlCenter = $0 },
+                          onPearlCenter: {
+                              pearlCenter = $0
+                              env.router.homePearl = PearlPlace(center: $0, size: orbitRadius)
+                          },
                           launchingIndex: launch?.index,
                           onLaunch: { activate($0, at: $1) })
                     .frame(maxWidth: .infinity)
@@ -106,6 +116,8 @@ struct HomeView: View {
                         hint
                     }
                 }
+                // The same height for all of them: the pearl above must not move when one takes another's place.
+                .frame(minHeight: HitTarget.minimum)
                 .padding(.bottom, Spacing.sm)
                 emergencyButton
             }

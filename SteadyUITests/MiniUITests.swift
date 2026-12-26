@@ -386,6 +386,30 @@ final class MiniTimingUITests: SteadyUITestCase {
         XCTAssertTrue(app.waitFor("safety.inDanger"), "The safety plan did not open")
     }
 
+    /// After "the same" the way to something else changes: a sack to reach into, a small thing without the phone.
+    @MainActor
+    func test34_theSameNeverLooksLikeAList() {
+        for turn in ["1", "2"] {
+            let app = launch(["-openMini", "slowerRhythm", "-miniOtherTurn", turn])
+            app.tapElement("mini.rhythm.lead")
+            XCTAssertTrue(app.waitForLabel("mini.title", "It is slower here.", timeout: 40))
+            app.tapElement("mini.rhythm.enough")
+            app.tapElement("mini.rate.same")
+            if turn == "1" {
+                app.tapElement("mini.sack.reach")
+                app.tapElement("mini.sack.again")
+                app.tapElement("mini.sack.take")
+                XCTAssertTrue(app.waitFor("mini.favourite"), "What came out of the sack did not open")
+            } else {
+                app.tapElement("mini.away.here")
+                XCTAssertTrue(app.waitFor("mini.offer"), "No way back to something on the phone")
+                app.tapElement("mini.enough")
+                XCTAssertTrue(app.waitFor("home.emergency"))
+            }
+            app.terminate()
+        }
+    }
+
     @MainActor
     func test37_loafIsCutByHandAndByButtonThenTwoMinutes() {
         let app = launch()

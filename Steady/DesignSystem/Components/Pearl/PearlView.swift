@@ -13,7 +13,6 @@ struct PearlView: View {
     @Environment(\.sensoryMode) private var sensoryMode
     @Environment(\.ambientPaused) private var ambientPaused
     @Environment(\.lowPower) private var lowPower
-    @SwiftUI.State private var floating = false
 
     private var calm: Bool { reduceMotion || sensoryMode }
 
@@ -37,18 +36,26 @@ struct PearlView: View {
     }
 
     var body: some View {
-        body3D
-            .scaleEffect(scale)
-            .animation(stateAnimation, value: state)
-            .scaleEffect(floating ? 1.04 : 1)
-            .offset(y: floating ? -3 : 0)
-            .onAppear(perform: startFloating)
-            .onChange(of: calm) { _, _ in startFloating() }
-            .onChange(of: ambientPaused) { _, _ in startFloating() }
-            .accessibilityHidden(true)
+        // Floating and sheen follow the clock and not a start of their own, so two pearls in the same place
+        // on two screens look like one.
+        TimelineView(.animation(minimumInterval: Motion.ambientFrame(lowPower: lowPower), paused: calm || ambientPaused)) { context in
+            let time = context.date.timeIntervalSinceReferenceDate
+            let lift = calm ? 0 : Self.lift(at: time)
+            body3D(turn: calm ? 0 : (time / 14).truncatingRemainder(dividingBy: 1) * 360)
+                .scaleEffect(1 + 0.04 * lift)
+                .offset(y: -3 * lift)
+        }
+        .scaleEffect(scale)
+        .animation(stateAnimation, value: state)
+        .accessibilityHidden(true)
     }
 
-    private var body3D: some View {
+    /// 0 at rest, 1 at the top.
+    static func lift(at time: TimeInterval) -> Double {
+        (1 - cos(time / Tokens.Motion.ambient * 2 * .pi)) / 2
+    }
+
+    private func body3D(turn: Double) -> some View {
         ZStack {
             MeshGradient(width: 3, height: 3, points: [
                 [0, 0], [0.5, 0], [1, 0],
@@ -69,39 +76,20 @@ struct PearlView: View {
                 .fill(RadialGradient(colors: [.clear, Color(red: 0.24, green: 0.16, blue: 0.04).opacity(0.12)],
                                      center: UnitPoint(x: 0.4, y: 0.35),
                                      startRadius: size * 0.25, endRadius: size * 0.62))
-            sheen
+            sheen(turn: turn)
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
         .shadow(color: Color.steady.accentPrimary.opacity(0.55), radius: size * 0.17, y: size * 0.14)
     }
 
-    @ViewBuilder
-    private var sheen: some View {
-        let gradient = AngularGradient(colors: [
-            .clear, Color.steady.accentPrimary.opacity(0.35), .clear, .white.opacity(0.5), .clear,
-        ], center: .center)
-        if calm {
-            Circle().fill(gradient).blendMode(.softLight)
-        } else {
-            TimelineView(.animation(minimumInterval: Motion.ambientFrame(lowPower: lowPower), paused: ambientPaused)) { context in
-                let t = context.date.timeIntervalSinceReferenceDate
-                Circle().fill(gradient)
-                    .rotationEffect(.degrees((t / 14).truncatingRemainder(dividingBy: 1) * 360))
-                    .blendMode(.softLight)
-            }
-        }
-    }
-
-    private func startFloating() {
-        guard !calm, !ambientPaused else {
-            withAnimation(nil) { floating = false }
-            return
-        }
-        floating = false
-        withAnimation(.easeInOut(duration: Tokens.Motion.ambient / 2).repeatForever(autoreverses: true)) {
-            floating = true
-        }
+    private func sheen(turn: Double) -> some View {
+        Circle()
+            .fill(AngularGradient(colors: [
+                .clear, Color.steady.accentPrimary.opacity(0.35), .clear, .white.opacity(0.5), .clear,
+            ], center: .center))
+            .rotationEffect(.degrees(turn))
+            .blendMode(.softLight)
     }
 }
 

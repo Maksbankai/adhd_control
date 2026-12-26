@@ -42,8 +42,9 @@ struct MiniPickerTests {
 
     @Test func aKnownRatingLimitsToActivitiesMadeForIt() {
         let calm = MiniPicker.candidates(.init(intensity: 1)).map(\.id)
-        #expect(calm == [.weekAhead, .noReply, .camera, .twoTruths, .oneSentence, .repair, .voiceNote, .byName, .worryBox, .justSound,
-                         .cutting, .onlyOne, .howLong, .bookmark, .rehearsal, .exactWord, .stayGood, .niceGuess])
+        #expect(calm == [.weekAhead, .doorChain, .noReply, .camera, .twoTruths, .oneSentence, .repair, .spotlight, .sieve,
+                         .voiceNote, .byName, .worryBox, .justSound, .thread, .cutting, .onlyOne, .howLong, .bookmark,
+                         .secondHalf, .knock, .rehearsal, .exactWord, .hanger, .stayGood, .niceGuess])
         #expect(!calm.contains(.tomorrow))
         #expect(MiniPicker.candidates(.init(intensity: 1, hour: 23)).map(\.id).contains(.tomorrow))
         #expect(MiniPicker.candidates(.init(hour: 22)).count == MiniCatalog.all.count)
@@ -370,12 +371,14 @@ struct MiniLoopTests {
         #expect(try WorryHour.tomorrow(like: at(20, 18), now: at(24, 18, 5), calendar: calendar) == at(25, 18))
     }
 
-    @Test(arguments: ["porażka", "leń", "dziwak", "za dużo", "śmieć", "żart", "loser", "father", "deadline", "studied", "powieść"])
+    @Test(arguments: ["porażka", "leń", "dziwak", "za dużo", "śmieć", "żart", "loser", "father", "deadline", "studied", "powieść",
+                      "zdążyć na pociąg", "zabierasz mi czas", "zabieg", "hang out with them"])
     func ordinaryWordsAreFine(word: String) {
         #expect(WordGuard.check(word) == .fine)
     }
 
-    @Test(arguments: ["śmierć", "Smierc", "zabić się", "umrzeć", "samobójca", "kill myself", "self-harm", "DEAD"])
+    @Test(arguments: ["śmierć", "Smierc", "zabić się", "umrzeć", "samobójca", "kill myself", "self-harm", "DEAD",
+                      "zabiję się", "chcę się pociąć", "pocięłam się", "hang myself"])
     func deathAndSelfHarmLeadToHelp(word: String) {
         #expect(WordGuard.check(word) == .danger)
     }
@@ -683,12 +686,35 @@ struct MiniStoreTests {
         flow.rate(.worse)
         #expect(flow.phase == .other(worse: true))
         #expect(flow.offers.count == 2)
-        for offer in flow.offers {
-            switch offer {
-            case .game(let id): #expect(MiniCatalog.game(id).moment == .burst)
-            case .exercise(let id): #expect(ExerciseCatalog.exercise(id).kind != .thinking)
+        #expect(Set(flow.offers).count == 2)
+        for offer in flow.offers { #expect(MiniCatalog.game(offer).moment == .burst) }
+        #expect(flow.otherLook == .things, "Nothing is hidden in a sack when it got worse")
+    }
+
+    @Test func theSameLooksDifferentEveryTime() throws {
+        let looks = (0..<6).map(MiniFlow.look)
+        for (one, next) in zip(looks, looks.dropFirst()) { #expect(one != next) }
+        #expect(Set(looks) == Set(MiniFlow.OtherLook.allCases))
+        #expect(Set((0..<9).map { MiniFlow.title($0, worse: false) }).count == 7)
+        for turn in 0..<12 {
+            for worse in [true, false] {
+                let key = MiniFlow.title(turn, worse: worse)
+                #expect(L10n.tr(key) != key, "\(key) has no text")
             }
         }
+        for thing in AwayThing.allCases {
+            #expect(L10n.tr("mini.away.\(thing).sub") != "mini.away.\(thing).sub")
+        }
+    }
+
+    @Test func theSackGoesThroughEverythingBeforeRepeating() throws {
+        let container = try makeContainer()
+        let flow = MiniFlow(.game(.cutting), context: container.mainContext)
+        flow.finish("Done")
+        flow.rate(.same)
+        let burst = MiniCatalog.all.filter { $0.moment == .burst }.count
+        let drawn = flow.offers + (2..<burst).map { _ in flow.nextOffer() }
+        #expect(Set(drawn).count == burst)
     }
 
     @Test func aSuggestionIsForgottenWithTheNextActivity() throws {
@@ -855,6 +881,19 @@ struct MiniStoreTests {
         #expect(!item.isStale(Date(timeIntervalSince1970: twoWeeks + 100)))
     }
 
+    @Test func aThreadIsKeptOnceAndDeletedAtOnce() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        #expect(ThreadStore.current(context) == nil)
+        ThreadStore.keep(["coffee", "two\nlines"], context)
+        #expect(ThreadStore.current(context)?.beads == ["coffee", "two lines"])
+        ThreadStore.keep(["cats"], context)
+        #expect(ThreadStore.current(context)?.beads == ["cats"])
+        #expect(try context.fetchCount(FetchDescriptor<KeptThread>()) == 1, "The old thread is still there")
+        ThreadStore.remove(context)
+        #expect(ThreadStore.current(context) == nil)
+    }
+
     /// A new model that the eraser forgets would leave private words behind.
     @Test func deleteAllDataLeavesNothingOfAnyModel() throws {
         let container = try makeContainer()
@@ -864,6 +903,7 @@ struct MiniStoreTests {
         context.insert(Keepsake(person: "Sam", words: "a", photo: Data([1])))
         context.insert(Guess(id: UUID(), gameID: .howLong, what: "", expected: 5))
         context.insert(GoodMoment(MomentPicture([0])))
+        ThreadStore.keep(["a lullaby"], context)
         context.insert(JournalEntry(intensity: 3))
         context.insert(TriggerItem(name: "a"))
         context.insert(ToolkitItem(kind: ToolkitItem.planKind))
@@ -896,7 +936,7 @@ struct MiniStoreTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("Steady.store")
-        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self, Guess.self, GoodMoment.self]
+        let added: [any PersistentModel.Type] = [MiniState.self, ReturnItem.self, Keepsake.self, Guess.self, GoodMoment.self, KeptThread.self]
         do {
             let older = Schema(PersistenceController.modelTypes.filter { type in !added.contains { $0 == type } })
             let container = try ModelContainer(for: older, configurations: ModelConfiguration("Steady", schema: older, url: url))

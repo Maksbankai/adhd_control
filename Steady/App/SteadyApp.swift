@@ -17,7 +17,9 @@ struct SteadyApp: App {
             LanguageStore.shared.reload()
         }
         #endif
-        _env = State(initialValue: AppEnvironment(launch: launch))
+        let env = AppEnvironment(launch: launch)
+        if let mini = launch.mini { env.router.incoming = .mini(mini) }
+        _env = State(initialValue: env)
     }
 
     var body: some Scene {

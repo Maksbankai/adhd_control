@@ -54,8 +54,8 @@ xcodebuild test -project Steady.xcodeproj -scheme Steady \
 `.github/workflows/ios.yml` runs on every push and on manual dispatch. It:
 
 1. **Before the link:** builds the app, checks that the code has no network APIs, and runs the unit tests, the SOS path and the touch tests (iOS 27). Then the unsigned `.ipa` is published. If GitHub has no fast Mac within 15 minutes, these tests ask for one again and start on Intel Macs at the same time (`[try intel]` in the commit message tests that way).
-2. **After it:** the other screens, and the mini activities that changed since the last commit with a green `activities` status. A change in shared code, or `[all games]` in the commit message, tests all 28.
-3. **Last, on `claude/experimental-*`:** photographs every screen in Polish (normal and very large text) into `screenshots.zip` on the release.
+2. **After it:** the other screens, and the mini activities that changed since the last commit with a green `activities` status. A change in shared code, or `[all games]` in the commit message, tests all of them.
+3. **After SOS, on `claude/experimental-*`:** photographs every screen in Polish (normal and very large text) into `screenshots.zip` on the release.
 
 Only `main` (release `latest`) and `claude/experimental-*` (release `experimental`) publish. `Scripts/select-game-tests.py` chooses the activities; a new activity without a test, or with a view not named `<Id>View.swift`, fails the run.
 

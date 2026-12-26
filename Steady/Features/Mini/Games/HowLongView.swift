@@ -144,7 +144,8 @@ struct HowLongView: View {
             let minutes = elapsed(timeline.date)
             let isOver = minutes >= Double(guess)
             MiniScreen(title: L10n.tr(isOver ? "mini.long.over" : "mini.long.running"),
-                       subtitle: L10n.f(isOver ? "mini.long.over.sub" : "mini.long.running.sub", TimeRuler.text(guess)),
+                       subtitle: isOver ? L10n.f("mini.long.over.sub", TimeRuler.text(Int(minutes)))
+                           : L10n.f("mini.long.running.sub", TimeRuler.text(guess)),
                        fixed: true) {
                 ClockDial(guess: guess, live: minutes)
                     .aspectRatio(1, contentMode: .fit)
@@ -185,7 +186,7 @@ struct HowLongView: View {
     // MARK: How it turned out
 
     private var result: some View {
-        MiniScreen(title: L10n.f("mini.long.result", TimeRuler.text(guess), TimeRuler.text(real))) {
+        MiniScreen(title: L10n.f("mini.long.result", TimeRuler.text(real))) {
             VStack(spacing: Spacing.m) {
                 TimeResult(guess: guess, real: real)
                 NotAGradeNote(text: advice)
@@ -207,7 +208,7 @@ struct HowLongView: View {
 
     private var advice: String {
         if TimeRuler.isClose(Double(guess), Double(real)) { return L10n.tr("mini.long.advice.same") }
-        return real > guess ? L10n.f("mini.long.advice.longer", TimeRuler.text(real - guess))
+        return real > guess ? L10n.f("mini.long.advice.longer", TimeRuler.text(real))
             : L10n.tr("mini.long.advice.shorter")
     }
 

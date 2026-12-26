@@ -30,11 +30,14 @@ final class MiniFlow: Identifiable {
 
     enum Rating { case lighter, same, worse }
 
-    /// Something that needs no thinking.
-    enum Offer: Hashable, Identifiable {
-        case game(MiniGameID)
-        case exercise(ExerciseID)
-        var id: Self { self }
+    /// Three ways to offer something else after "the same".
+    enum OtherLook: Int, CaseIterable, Hashable {
+        /// Two things to pick up.
+        case things
+        /// A sack: reach in and see what comes out.
+        case sack
+        /// One small thing to do away from the phone.
+        case away
     }
 
     let id = UUID()
@@ -49,7 +52,11 @@ final class MiniFlow: Identifiable {
     var itemID: UUID?
     /// Closing the activity gives that thing up, e.g. a running two-minute timer.
     @ObservationIgnored var dropsItemOnClose = false
-    private(set) var offers: [Offer] = []
+    /// Two activities that need no thinking, after "the same" or "worse".
+    private(set) var offers: [MiniGameID] = []
+    /// How "the same" looks this time. Never twice in a row the same way.
+    private(set) var otherLook: OtherLook = .things
+    private(set) var otherTitle = "mini.same.things.1"
     /// Changes with every start, so "once more" begins from scratch.
     private(set) var round = 0
     /// Typed text that is not kept anywhere yet: ask before closing.
@@ -165,28 +172,48 @@ final class MiniFlow: Identifiable {
         case .lighter:
             phase = .ending
         case .same, .worse:
-            offers = makeOffers()
+            shownOffers = []
+            offers = [nextOffer(), nextOffer()]
+            let turn = UserDefaults.standard.integer(forKey: Self.turnKey)
+            UserDefaults.standard.set(turn + 1, forKey: Self.turnKey)
+            // At "worse" nothing is hidden in a sack: it looks the same way every time.
+            otherLook = rating == .worse ? .things : Self.look(turn)
+            otherTitle = Self.title(turn, worse: rating == .worse)
             phase = .other(worse: rating == .worse)
         }
     }
 
+    private static let turnKey = "miniOtherTurn"
+
+    static func look(_ turn: Int) -> OtherLook { OtherLook.allCases[abs(turn) % OtherLook.allCases.count] }
+
+    static func title(_ turn: Int, worse: Bool) -> String {
+        if worse { return "mini.worse.title.\(abs(turn) % 2 + 1)" }
+        let look = look(turn), round = abs(turn) / OtherLook.allCases.count
+        if look == .away { return "mini.away.\(AwayThing.allCases[round % AwayThing.allCases.count])" }
+        return "mini.same.\(look).\(round % 2 + 1)"
+    }
+
+    /// From the thing away from the phone back to something here.
+    func showThings() {
+        otherLook = .things
+        otherTitle = "mini.same.things.1"
+    }
+
+    /// The small thing away from the phone is done.
+    func doneAway() { phase = .ending }
+
     func showPeopleAndPlan() { phase = .hard }
 
-    /// Two things that need no thinking: other activities for a very strong moment first, then the exercises
-    /// Emergency Mode would choose for this person.
-    private func makeOffers() -> [Offer] {
-        var result = MiniCatalog.all
-            .filter { $0.moment == .burst && $0.id != last }
-            .shuffled()
-            .map { Offer.game($0.id) }
-        if result.count < 2 {
-            var state = EmergencyState()
-            state.latestIntensity = MiniPicker.strong
-            let recommender = EngineRecommender(profile: ProfileStore.current(context).flags,
-                                                stats: ProfileStore.feedbackStats(context),
-                                                favourites: ProfileStore.favourites(context))
-            result += recommender.alternatives(for: .regulate, state: state).map { Offer.exercise($0) }
-        }
-        return Array(result.prefix(2))
+    @ObservationIgnored private var shownOffers: [MiniGameID] = []
+
+    /// An activity for a very strong moment: it needs no thinking. All of them come up before one comes back.
+    func nextOffer() -> MiniGameID {
+        var rng = SystemRandomNumberGenerator()
+        let games = MiniCatalog.all.filter { $0.id != last }
+        let game = MiniPicker.pick(MiniStore.pickerContext(context, strongOnly: true), shown: shownOffers,
+                                   games: games, using: &rng) ?? .slowerRhythm
+        shownOffers.append(game)
+        return game
     }
 }

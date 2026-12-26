@@ -71,6 +71,20 @@ struct LocalizationTests {
         }
     }
 
+    /// The activities do not send anyone to a doctor and never speak as if something was wrong with the person's head.
+    /// Help stays where it belongs: SOS, the safety plan and the note on Start.
+    @Test func theActivitiesNeitherLectureNorSendToADoctor() {
+        let unwanted: [AppLanguage: [String]] = [
+            .pl: ["lekarz", "specjalist", "psycholog", "psychiatr", "terapeut", "mówiła głowa", "dopisała głowa", "zgadywane"],
+            .en: ["doctor", "specialist", "therapist", "psycholog", "psychiatr", "your head said", "my head added"],
+        ]
+        for (language, words) in unwanted {
+            for (key, value) in compiled(language) where key.hasPrefix("mini.") {
+                for word in words { #expect(!value.lowercased().contains(word), "\(key): \(value)") }
+            }
+        }
+    }
+
     @Test func defaultLanguageIsPolish() throws {
         #expect(AppLanguage.default == .pl)
         let defaults = try #require(UserDefaults(suiteName: "l10n-test-\(UUID().uuidString)"))

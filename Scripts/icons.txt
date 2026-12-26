@@ -122,3 +122,10 @@ book-bookmark-bold-duotone
 masks-bold-duotone
 sunrise-bold-duotone
 cup-paper-bold-duotone
+floor-lamp-minimalistic-bold-duotone
+filter-bold-duotone
+dna-bold-duotone
+calendar-minimalistic-bold-duotone
+door-closed-bold-duotone
+hanger-2-bold-duotone
+link-minimalistic-2-bold-duotone

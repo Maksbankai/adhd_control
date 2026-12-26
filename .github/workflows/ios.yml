@@ -452,12 +452,11 @@ jobs:
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
     name: Screenshots
-    needs: [gate, gate-again, activities, activities-fast, activities-fast-again]
-    if: >-
-      ${{ !cancelled() && startsWith(github.ref_name, 'claude/experimental-')
-      && (needs.gate.result == 'success' || needs.gate-again.result == 'success') }}
-    runs-on: macos-26
-    timeout-minutes: 120
+    # Not after the activities: a design review should not wait for them.
+    needs: [gate, gate-again, build-intel]
+    if: ${{ !cancelled() && needs.build-intel.result == 'success' && startsWith(github.ref_name, 'claude/experimental-') }}
+    runs-on: macos-26-intel
+    timeout-minutes: 150
     permissions:
       contents: write
     steps:
@@ -475,7 +474,7 @@ jobs:
       - name: Get the built tests
         uses: actions/download-artifact@v8
         with:
-          name: products-arm64
+          name: products-x86_64
           path: build
 
       - name: Unpack them

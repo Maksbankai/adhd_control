@@ -24,6 +24,10 @@ extension XCUIApplication {
         node(id).waitForExistence(timeout: timeout)
     }
 
+    func waitForElementToGo(_ id: String, timeout: TimeInterval = 10) -> Bool {
+        node(id).waitForNonExistence(timeout: timeout)
+    }
+
     /// Waits until the element's accessibility label equals the text (labels update after
     /// a language switch without a relaunch).
     func waitForLabel(_ id: String, _ label: String, timeout: TimeInterval = 10) -> Bool {
@@ -103,6 +107,8 @@ class SteadyUITestCase: XCTestCase {
     func launch(_ extra: [String] = [], language: String? = "en") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting"] + (language.map { ["-appLanguage", $0] } ?? []) + extra
+        // The same way to offer something else in every test, unless the test asks for another one.
+        if !extra.contains("-miniOtherTurn") { app.launchArguments += ["-miniOtherTurn", "0"] }
         app.launch()
         return app
     }

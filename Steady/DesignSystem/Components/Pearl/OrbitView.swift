@@ -34,6 +34,9 @@ struct OrbitView: View {
     var radius: CGFloat = 132
     var pearlSize: CGFloat = 128
     var scattered: Bool = false
+    /// The pearl grows while the targets are away. Not under a mini activity: its last screen holds a pearl in
+    /// exactly this place and size, and closing it must not show a second one.
+    var swells: Bool = false
     var onPearlTap: () -> Void
     /// The pearl's centre in global coordinates, for the circle reveal.
     var onPearlCenter: (CGPoint) -> Void = { _ in }
@@ -156,8 +159,8 @@ struct OrbitView: View {
             .rotationEffect(.radians(stretchAngle))
             .scaleEffect(x: 1 + stretch, y: 1 - stretch * 0.7)
             .rotationEffect(.radians(-stretchAngle))
-            .scaleEffect(scattered ? 1.5 : 1)
-            .animation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.75), value: scattered)
+            .scaleEffect(swells ? 1.5 : 1)
+            .animation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.75), value: swells)
             // Opening a target: the pearl dives into it and is absorbed.
             .scaleEffect(launchingIndex != nil ? 0.3 : 1)
             .opacity(launchingIndex != nil ? 0 : 1)
@@ -419,6 +422,8 @@ struct CircleReveal: ViewModifier, Animatable {
     var progress: CGFloat
     let center: CGPoint
     let startDiameter: CGFloat
+    /// The circle starts as the pearl itself and ends as it, so there is no seam between the two.
+    var hasPearl = false
 
     var animatableData: CGFloat {
         get { progress }
@@ -426,7 +431,18 @@ struct CircleReveal: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        content.mask {
+        content.overlay {
+            if hasPearl, progress < 0.5 {
+                GeometryReader { geo in
+                    let frame = geo.frame(in: .global)
+                    PearlView(size: startDiameter)
+                        .position(x: center.x - frame.minX, y: center.y - frame.minY)
+                }
+                .opacity(Double(1 - progress * 2))
+                .allowsHitTesting(false)
+            }
+        }
+        .mask {
             GeometryReader { geo in
                 let frame = geo.frame(in: .global)
                 let local = CGPoint(x: center.x - frame.minX, y: center.y - frame.minY)
@@ -444,9 +460,9 @@ struct CircleReveal: ViewModifier, Animatable {
 }
 
 extension AnyTransition {
-    static func pearlReveal(center: CGPoint, startDiameter: CGFloat) -> AnyTransition {
-        .modifier(active: CircleReveal(progress: 0, center: center, startDiameter: startDiameter),
-                  identity: CircleReveal(progress: 1, center: center, startDiameter: startDiameter))
+    static func pearlReveal(center: CGPoint, startDiameter: CGFloat, hasPearl: Bool = false) -> AnyTransition {
+        .modifier(active: CircleReveal(progress: 0, center: center, startDiameter: startDiameter, hasPearl: hasPearl),
+                  identity: CircleReveal(progress: 1, center: center, startDiameter: startDiameter, hasPearl: hasPearl))
     }
 }
 

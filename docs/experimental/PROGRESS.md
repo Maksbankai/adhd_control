@@ -89,6 +89,17 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
 - Open: a UI query times out about once in a hundred tests, in different places (also outside the activities). 27 runs with a sampler caught no hang. Cause unknown.
 - The release job moves a tag with the job's own token. GitHub refuses that when the branch head has another `ios.yml` than the finished run. So do not change the workflow while a run is about to publish.
 
+## 2026-12-25, вечер: правки после пробы всех игр
+- Последняя перла лежит ровно на месте перлы на Start и того же размера, при закрытии она не двигается. Место Start хранит
+  `AppRouter.homePearl`, качание и блик идут по часам, поэтому две перлы качаются одинаково. Тест сверяет их рамки.
+- После «Tak samo» больше нет списка: по очереди две вещи, мешок, маленькое дело без телефона. После «Gorzej» всегда две вещи.
+- Тексты: ни «mówiła głowa», ни «zgadywane», ни совета идти к врачу внутри игр. Тест ловит эти слова в обоих языках.
+- Maks взял 7 новых игр из HTML-беты (32–38), отказался от 31 Moneta и от игрушек без смысла.
+- Код семи игр: логика в `Core/Mini` (`Spotlight`, `DaySheet`, `CriticismSieve`, `DoorChain`, `BeadString`), экраны в `Features/Mini/Games`,
+  общий холст `MiniBoard`. Единственное, что хранится, это нить (`KeptThread`), и только по кнопке; «Usuń wszystko» чистит и её.
+- `WordGuard` больше не принимает «pociąg», «zabierasz» и «hang out» за слова о смерти: в новых играх люди пишут обычные просьбы.
+- Тесты: `MiniConceptTests` (логика, тексты) и `MiniConceptUITests` (каждая игра руками, боковые выходы, закрытие на середине).
+
 ## 2026-12-26: CI in two levels
 - The link waits for the build, the unit tests, SOS and touches. The other screens and the changed activities follow. `Scripts/select-game-tests.py`
   chooses them against the last commit whose `activities` status is green; shared code or `[all games]` means all of them.
