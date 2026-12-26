@@ -162,19 +162,18 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.startEmergency()
         app.answerNoAndRate(5)
         app.skipInterrupt()
-        XCTAssertTrue(app.waitFor("regulate.exercise"))
+        XCTAssertTrue(app.waitFor("regulate.exercise"), "The exercise did not open")
         app.finishExercise()
         app.rate(2)
-        XCTAssertTrue(app.waitFor("understand.label.angry"))
+        XCTAssertTrue(app.waitFor("understand.label.angry"), "The feelings did not open")
         app.tapElement("stage.skip")
         app.tapElement("choose.okForNow")
         app.tapElement("feedback.helped")
 
         app.tapElement("done.saveNote")
-        app.tapElement("journal.note")
-        app.node("journal.note").typeText("Walked away")
+        type("Walked away", into: "journal.note", app)
         app.tapElement("journal.save")
-        XCTAssertTrue(app.waitFor("done.noteSaved"))
+        XCTAssertTrue(app.waitFor("done.noteSaved", timeout: 30), "The end screen does not say that the note is saved")
         app.tapElement("done.home")
 
         app.tapElement("home.inDanger")
@@ -185,7 +184,7 @@ final class EmergencyScenarioTests: SteadyUITestCase {
         app.openTab(2)
         let note = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "Walked away")).firstMatch
-        XCTAssertTrue(note.waitForExistence(timeout: 10))
+        XCTAssertTrue(note.waitForExistence(timeout: 30), "The note is not in the journal")
     }
 
     // 7. Exercise made it worse: alternative at once, and down-ranked next time

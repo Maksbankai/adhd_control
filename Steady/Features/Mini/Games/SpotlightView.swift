@@ -80,7 +80,7 @@ struct SpotlightView: View {
     }
 
     private func bubble(_ thought: String, over head: CGPoint) -> some View {
-        Text("„\(thought)”")
+        Text(L10n.f("common.quoted", thought))
             .font(.custom("Nunito-Bold", fixedSize: 16))
             .foregroundStyle(MiniPaint.ink)
             .multilineTextAlignment(.center)

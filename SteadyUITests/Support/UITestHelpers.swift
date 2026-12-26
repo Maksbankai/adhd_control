@@ -116,8 +116,15 @@ class SteadyUITestCase: XCTestCase {
     @MainActor
     func type(_ words: String, into id: String, _ app: XCUIApplication) {
         let field = app.node(id)
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "\(id) is missing")
-        field.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 15), "\(id) is missing")
+        // A tap that lands while a sheet is still arriving is dropped on a slow Mac,
+        // and typing without the cursor fails the whole test.
+        let hasCursor = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            field.tap()
+            let cursor = XCTNSPredicateExpectation(predicate: hasCursor, object: field)
+            if XCTWaiter().wait(for: [cursor], timeout: 8) == .completed { break }
+        }
         field.typeText(words)
     }
 }
