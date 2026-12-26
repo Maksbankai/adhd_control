@@ -486,16 +486,28 @@ jobs:
           xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
           FAILED=0
-          for MODE in light large; do
-            xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
-            set -o pipefail
+          set -o pipefail
+          take_round() {
             TEST_RUNNER_SHOT_MODE=$MODE xcodebuild test-without-building \
               -testProductsPath build/Steady.xctestproducts \
               -destination "id=$SIM_UDID" \
               -enableCodeCoverage NO \
               -only-testing:SteadyUITests/ScreenshotTests \
               -parallel-testing-enabled NO \
-              | $FMT || FAILED=1
+              | $FMT
+          }
+          for MODE in light large; do
+            xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
+            if ! take_round; then
+              # A slow Mac can time out right after the simulator starts, before the first picture.
+              # Only a round without any picture is repeated, once; other failures stay failures.
+              if [ -d "/tmp/steady-shots/$MODE" ]; then
+                FAILED=1
+              else
+                echo "::warning::The $MODE round took no picture. Once more."
+                take_round || FAILED=1
+              fi
+            fi
           done
           exit $FAILED
 
