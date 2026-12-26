@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 2. Układanka. Turning shapes in the mind leaves less room for a vivid picture. Something for the eyes and
-/// hands at the peak: no score, no clock on screen, nothing to lose. After three minutes it suggests a break. Pieces turn by a quarter.
+/// hands at the peak: no score, no clock on screen, nothing to lose. After three minutes it suggests a break.
 struct PuzzleView: View {
     static let breakAfter: TimeInterval = 180
 
