@@ -107,7 +107,7 @@ struct HallView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Canvas { context, _ in Self.stage(context) }
+            stage
             ZStack(alignment: .topLeading) {
                 ForEach(Spotlight.heads.indices, id: \.self) { index in
                     Canvas { context, _ in Self.person(context, index) }
@@ -135,11 +135,13 @@ struct HallView: View {
         .accessibilityHidden(true)
     }
 
-    private static func stage(_ context: GraphicsContext) {
-        for (path, colour) in [("M-20 0H42Q34 90 -20 170Z", 0x8E2F4E), ("M380 0H318Q326 90 380 170Z", 0x8E2F4E),
-                               ("M-20 0H20Q16 70 -20 130Z", 0xA93C5E), ("M380 0H340Q344 70 380 130Z", 0xA93C5E),
-                               ("M40 176H320L372 214H-12Z", 0x7A5236), ("M-12 214H372V230H-12Z", 0x573723)] as [(String, UInt32)] {
-            context.fill(Path(svg: path), with: .color(MiniPaint.hex(colour)))
+    /// Shapes and not a canvas: this part never changes, so nothing has to paint it again while the lamp moves.
+    private var stage: some View {
+        ZStack(alignment: .topLeading) {
+            Path(svg: "M0 0H42Q34 90 0 146ZM360 0H318Q326 90 360 146Z").fill(MiniPaint.hex(0x8E2F4E))
+            Path(svg: "M0 0H20Q17 56 0 102ZM360 0H340Q343 56 360 102Z").fill(MiniPaint.hex(0xA93C5E))
+            Path(svg: "M40 176H320L360 206V214H0V206Z").fill(MiniPaint.hex(0x7A5236))
+            Path(svg: "M0 214H360V230H0Z").fill(MiniPaint.hex(0x573723))
         }
     }
 

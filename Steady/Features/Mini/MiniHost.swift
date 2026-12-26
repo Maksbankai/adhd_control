@@ -10,6 +10,7 @@ struct MiniHost: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var confirmClose = false
     @State private var savedHint = 0
 
@@ -200,7 +201,23 @@ struct MiniHost: View {
         }
         .padding(.horizontal, Spacing.margin)
         .padding(.top, Spacing.s)
+        .background { veil }
         .calmAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: savedHint)
+    }
+
+    /// Very large text scrolls: under the buttons it fades into the sky. Usual text does not scroll, and there
+    /// things may fly all the way up.
+    @ViewBuilder private var veil: some View {
+        if typeSize.isAccessibilitySize {
+            let sky = flow.isNight ? MiniPaint.nightTop : flow.cooling > 0.5 ? MiniPaint.coolTop : colours[0]
+            LinearGradient(stops: [.init(color: sky, location: 0), .init(color: sky, location: 0.88), .init(color: sky.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .padding(.bottom, -Spacing.sm)
+                .ignoresSafeArea(edges: .top)
+                .calmAnimation(.easeInOut(duration: 0.8), value: sky)
+                .calmAnimation(Motion.gentle, value: stepKey)
+                .allowsHitTesting(false)
+        }
     }
 
     /// Next to the heart, inside the bar, so it never covers the title below.
