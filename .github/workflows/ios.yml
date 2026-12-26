@@ -248,28 +248,22 @@ jobs:
           source /dev/stdin <<< "$(grep '^SIM_UDID=' "$GITHUB_ENV" | tail -1)"
           nohup xcrun simctl boot "$SIM_UDID" > /dev/null 2>&1 &
 
-      - name: Tests
-        run: |
-          set -o pipefail
-          FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          bash Scripts/watch-for-hangs.sh &
-          WATCH=$!
-          trap 'kill $WATCH' EXIT
-          ONLY="-only-testing:SteadyUITests/TouchUITests -retry-tests-on-failure -test-iterations 2"
-          # "[hunt]" repeats the tests that once got no answer from the app for a minute.
-          if [ "${{ contains(github.event.head_commit.message, '[hunt]') }}" = true ]; then
-            ONLY="-only-testing:SteadyUITests/TouchUITests/testEveryThingInTheRoomAnswers"
-            ONLY="$ONLY -only-testing:SteadyUITests/MiniUITests/test48_activitiesCanBeLeftAtOnceWithoutQuestions"
-            ONLY="$ONLY -only-testing:SteadyUITests/MiniThoughtsUITests/test64_atItsHourEveryWorryGetsAnAnswer -test-iterations 9"
-          fi
-          xcodebuild test \
-            -project "$PROJECT" -scheme "$SCHEME" \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/DerivedData \
-            $ONLY \
-            -parallel-testing-enabled NO \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            | $FMT
+      - name: Build for testing
+        run: bash Scripts/ci-build-for-testing.sh
+
+      - name: Watch for hangs (background)
+        run: nohup bash Scripts/watch-for-hangs.sh > /dev/null 2>&1 &
+
+      # "[hunt]" repeats the tests that once got no answer from the app for a minute.
+      - uses: ./.github/actions/run-ui-tests
+        with:
+          slug: touch
+          minutes: "45"
+          times: ${{ contains(github.event.head_commit.message, '[hunt]') && '9' || '3' }}
+          only: >-
+            ${{ contains(github.event.head_commit.message, '[hunt]')
+            && '-only-testing:SteadyUITests/TouchUITests/testEveryThingInTheRoomAnswers -only-testing:SteadyUITests/MiniUITests/test48_activitiesCanBeLeftAtOnceWithoutQuestions -only-testing:SteadyUITests/MiniThoughtsUITests/test64_atItsHourEveryWorryGetsAnAnswer'
+            || '-only-testing:SteadyUITests/TouchUITests' }}
 
       - name: Where the app was stuck
         if: always()

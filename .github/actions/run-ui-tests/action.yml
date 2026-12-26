@@ -11,6 +11,9 @@ inputs:
   leave:
     description: The "leave at once" tests open only these activities; empty means all
     default: ""
+  times:
+    description: How often a test may run. 3 means two more tries for a red one, more than 3 repeats green ones too
+    default: "3"
   minutes:
     description: Stop before the job does, so that the log is kept
     default: "70"
@@ -30,6 +33,7 @@ runs:
         ONLY: ${{ inputs.only }}
         SLUG: ${{ inputs.slug }}
         TEST_RUNNER_LEAVE_GAMES: ${{ inputs.leave }}
+        TIMES: ${{ inputs.times }}
         MINUTES: ${{ inputs.minutes }}
       run: |
         set -o pipefail
@@ -38,6 +42,8 @@ runs:
         ( sleep $((MINUTES * 60)) > /dev/null 2>&1; echo "::error::Out of time after $MINUTES minutes"; pkill -INT xcodebuild ) &
         WATCH=$!
         trap 'kill $WATCH 2>/dev/null || true' EXIT
+        RETRY=-retry-tests-on-failure
+        if [ "$TIMES" -gt 3 ]; then RETRY=""; fi
         run() {
           # $ONLY is a list of arguments, so it is not quoted.
           xcodebuild test-without-building \
@@ -46,13 +52,13 @@ runs:
             $ONLY \
             -parallel-testing-enabled NO \
             -enableCodeCoverage NO \
-            -retry-tests-on-failure -test-iterations 3 \
+            $RETRY -test-iterations "$TIMES" \
             -resultBundlePath "build/results/$SLUG-$1.xcresult" \
             2>&1 | tee "$RUNNER_TEMP/tests-$1.log" | $FMT
         }
         run 1 && exit 0
         # A tired simulator may refuse before the first test. That says nothing about the app: restart it, once.
-        if grep -q "failed to initialize for UI testing" "$RUNNER_TEMP/tests-1.log" \
+        if grep -qE "failed to initialize for UI testing|crashed while preparing to run tests" "$RUNNER_TEMP/tests-1.log" \
             && ! grep -qE "Test Case .* (passed|failed)" "$RUNNER_TEMP/tests-1.log"; then
           echo "::warning::The simulator was not ready for UI tests; restarting it"
           xcrun simctl shutdown "$SIM_UDID" || true
