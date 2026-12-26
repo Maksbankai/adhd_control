@@ -88,3 +88,12 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
 - `Steady.ipa` in release `experimental` is 3438929: all 28 activities and the widgets. Unit, crisis path, all activity tests and iOS 27 are green.
 - Open: a UI query times out about once in a hundred tests, in different places (also outside the activities). 27 runs with a sampler caught no hang. Cause unknown.
 - The release job moves a tag with the job's own token. GitHub refuses that when the branch head has another `ios.yml` than the finished run. So do not change the workflow while a run is about to publish.
+
+## 2026-12-26: CI in two levels
+- The link waits for the build, the unit tests, SOS and touches. The other screens and the changed activities follow. `Scripts/select-game-tests.py`
+  chooses them against the last commit whose `activities` status is green; shared code or `[all games]` means all of them.
+- A push without a green `activities` status leaves its activities for the next push. Nobody else reports it, so look at the status after each run.
+- Measured, from push to the end of the first level: 26, 31, 33, 46 and 56 minutes, mostly waiting for a Mac; 74 minutes when GitHub had no fast Mac at all.
+- A Mac that never came has `needs.<job>.result == 'abandoned'`, although the page says "cancelled". `[try intel]` tests the spare way.
+- Intel Macs sometimes vanish or start with a dead simulator. The simulator is restarted once; a vanished Mac needs "Re-run failed jobs",
+  which keeps the green ones and uses the same build (the built tests are kept for one day).
