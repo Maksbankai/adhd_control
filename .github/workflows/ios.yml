@@ -21,8 +21,9 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: "1"
 
 jobs:
-  # A job that finds no free Mac within 15 minutes is cancelled. Apple silicon is the scarce kind, so one
-  # job asks for it at a time: the others use Intel (same Xcode, slower), screenshots come last.
+  # A job that finds no free Mac within 15 minutes is cancelled. Apple silicon is the scarce kind and was not
+  # there for whole evenings, so everything here uses Intel (same Xcode, slower). The tests that measure time
+  # need a fast Mac: they go with the iOS 27 ones.
   test:
     name: ${{ matrix.name }}
     if: ${{ !contains(github.event.head_commit.message, '[touch only]') }}
@@ -42,11 +43,10 @@ jobs:
               -only-testing:SteadyUITests/OnboardingNoDiagnosisTests
           - name: Crisis path
             slug: crisis
-            runner: macos-26
+            runner: macos-26-intel
             only: >-
               -only-testing:SteadyUITests/EmergencyScenarioTests
               -only-testing:SteadyUITests/MiniOrderUITests
-              -only-testing:SteadyUITests/MiniTimingUITests
           # An Intel Mac needs two to three minutes for each activity, so they are split.
           - name: Mini activities, basics
             slug: mini1
@@ -160,7 +160,7 @@ jobs:
           bash Scripts/watch-for-hangs.sh &
           WATCH=$!
           trap 'kill $WATCH' EXIT
-          ONLY="-only-testing:SteadyUITests/TouchUITests -only-testing:SteadyUITests/MiniThoughtsUITests -retry-tests-on-failure -test-iterations 2"
+          ONLY="-only-testing:SteadyUITests/TouchUITests -only-testing:SteadyUITests/MiniThoughtsUITests -only-testing:SteadyUITests/MiniTimingUITests -retry-tests-on-failure -test-iterations 2"
           # "[hunt]" repeats the tests that once got no answer from the app for a minute.
           if [ "${{ contains(github.event.head_commit.message, '[hunt]') }}" = true ]; then
             ONLY="-only-testing:SteadyUITests/TouchUITests/testEveryThingInTheRoomAnswers"
@@ -189,10 +189,9 @@ jobs:
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
     name: Screenshots
-    needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' && startsWith(github.ref_name, 'claude/experimental-') }}
-    runs-on: macos-26
-    timeout-minutes: 75
+    if: ${{ !contains(github.event.head_commit.message, '[touch only]') && startsWith(github.ref_name, 'claude/experimental-') }}
+    runs-on: macos-26-intel
+    timeout-minutes: 150
     permissions:
       contents: write
     steps:
