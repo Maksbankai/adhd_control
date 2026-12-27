@@ -208,6 +208,7 @@ struct ChipStyle: ButtonStyle {
             }
             configuration.label
         }
+            .multilineTextAlignment(.center)
             .font(TextRole.nunito(.bold, 17, .body))
             .foregroundStyle(Color.steady.textPrimary)
             .padding(.horizontal, Spacing.m)

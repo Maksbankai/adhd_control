@@ -100,6 +100,13 @@ Crisis flow state machine, recommendation engine, exercise catalogue, crisis dir
 - `WordGuard` больше не принимает «pociąg», «zabierasz» и «hang out» за слова о смерти: в новых играх люди пишут обычные просьбы.
 - Тесты: `MiniConceptTests` (логика, тексты) и `MiniConceptUITests` (каждая игра руками, боковые выходы, закрытие на середине).
 
+### 2026-12-26, релиз
+- `Steady.ipa` в релизе `experimental` собран из 7ea32d8: 35 игр, виджеты, последняя перла на месте перлы Start, новые экраны после
+  «Tak samo». Все задачи CI зелёные. Два теста (`test52`, `testTheLastPearlLiesWhereTheOneOnStartDoes`) прошли со второй попытки.
+- Скриншоты новых экранов просмотрены глазами: польский и английский, обычный и самый крупный шрифт.
+- Набор текста в тестах теперь ждёт курсора в поле: на медленном Mac касание терялось, пока лист ещё выезжал.
+- Не проверено без телефона: вибрация стука в «Zapukaj», плавность перлы и жестов.
+
 ## 2026-12-26: CI in two levels
 - The link waits for the build, the unit tests, SOS and touches. The other screens and the changed activities follow. `Scripts/select-game-tests.py`
   chooses them against the last commit whose `activities` status is green; shared code or `[all games]` means all of them.

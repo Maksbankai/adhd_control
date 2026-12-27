@@ -351,8 +351,14 @@ final class ScreenshotTests: SteadyUITestCase {
         shot("jutro-spi", settle: 1.5)
         app.tapElement("mini.remind.no")
         XCTAssertTrue(app.waitFor("mini.waiting.item"))
-        // The box from before waits for today, so it is the first one.
-        app.descendants(matching: .any).matching(identifier: "mini.waiting.item").element(boundBy: 1).tap()
+        // Two things wait here, and which one comes back first depends on the hour.
+        let waiting = app.descendants(matching: .any).matching(identifier: "mini.waiting.item")
+        waiting.element(boundBy: 1).tap()
+        if !app.node("mini.tomorrow.show").waitForExistence(timeout: 5) {
+            app.tapElement("mini.close")
+            XCTAssertTrue(app.waitFor("mini.waiting.item"))
+            waiting.element(boundBy: 0).tap()
+        }
         app.tapElement("mini.tomorrow.show")
         shot("jutro-lista", settle: 1.5)
     }
