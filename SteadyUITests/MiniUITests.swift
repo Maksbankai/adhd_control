@@ -323,7 +323,7 @@ final class MiniUITests: SteadyUITestCase {
     private func leaveAtOnce(_ games: [String]) {
         let app = launch()
         app.openMiniList()
-        for id in games {
+        for id in onlyAsked(games) {
             app.tapElement("mini.row.\(id)")
             XCTAssertTrue(app.waitFor("mini.title"), "\(id) did not open")
             app.tapElement("mini.close")
