@@ -451,14 +451,17 @@ jobs:
   # Pictures of every screen in Polish: normal and very large text (the app is light only). They go to the
   # "experimental" release so that a design review does not need a Mac.
   screenshots:
-    name: Screenshots
+    name: Screenshots (${{ matrix.mode }})
     # Not after the activities: a design review should not wait for them.
     needs: [gate, gate-again, build-intel]
     if: ${{ !cancelled() && needs.build-intel.result == 'success' && startsWith(github.ref_name, 'claude/experimental-') }}
     runs-on: macos-26-intel
-    timeout-minutes: 150
-    permissions:
-      contents: write
+    timeout-minutes: 120
+    # One Mac for each text size: both rounds on one take two and a half hours, longer than the job may last.
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [light, large]
     steps:
       - uses: actions/checkout@v7
 
@@ -481,11 +484,12 @@ jobs:
         run: tar -xf build/products.tar -C build && rm build/products.tar
 
       - name: Take screenshots
+        env:
+          MODE: ${{ matrix.mode }}
         run: |
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           FMT="cat"; command -v xcbeautify >/dev/null && FMT="xcbeautify --renderer github-actions"
-          FAILED=0
           set -o pipefail
           take_round() {
             TEST_RUNNER_SHOT_MODE=$MODE xcodebuild test-without-building \
@@ -496,28 +500,52 @@ jobs:
               -parallel-testing-enabled NO \
               | $FMT
           }
-          for MODE in light large; do
-            xcrun simctl ui "$SIM_UDID" content_size "$([ $MODE = large ] && echo accessibility-large || echo large)"
-            if ! take_round; then
-              # A slow Mac can time out right after the simulator starts, before the first picture.
-              # Only a round without any picture is repeated, once; other failures stay failures.
-              if [ -d "/tmp/steady-shots/$MODE" ]; then
-                FAILED=1
-              else
-                echo "::warning::The $MODE round took no picture. Once more."
-                take_round || FAILED=1
-              fi
-            fi
-          done
-          exit $FAILED
+          xcrun simctl ui "$SIM_UDID" content_size "$([ "$MODE" = large ] && echo accessibility-large || echo large)"
+          if ! take_round; then
+            # A slow Mac can time out right after the simulator starts, before the first picture.
+            # Only a round without any picture is repeated, once; other failures stay failures.
+            [ ! -d "/tmp/steady-shots/$MODE" ] || exit 1
+            echo "::warning::The $MODE round took no picture. Once more."
+            take_round
+          fi
 
-      - name: Publish screenshots.zip
+      - name: Make them small
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           cd /tmp/steady-shots
           find . -name '*.png' -exec sh -c 'sips -Z 1300 -s format jpeg -s formatOptions 80 "$1" --out "${1%.png}.jpg" >/dev/null && rm "$1"' _ {} \;
+
+      - name: Keep them for the zip
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.mode }}
+          path: /tmp/steady-shots
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  screenshots-zip:
+    name: Publish screenshots.zip
+    needs: screenshots
+    # Pictures of an unfinished round are still worth looking at; the red job says that some are missing.
+    if: ${{ !cancelled() && needs.screenshots.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the pictures
+        uses: actions/download-artifact@v8
+        with:
+          pattern: screenshots-*
+          merge-multiple: true
+          path: shots
+
+      - name: Publish screenshots.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd shots
           echo "$GITHUB_SHA" > commit.txt
           zip -qry "$RUNNER_TEMP/screenshots.zip" .
           gh release view experimental --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
